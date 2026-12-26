@@ -1,0 +1,75 @@
+// Included inside namespace mis in words.cpp. Serialized startup only.
+namespace {
+using Entry = void (*)(const mis_host*);
+std::list<Entry> attempted;
+bool matches(std::span<const Expected> expected) {
+    if (expected.empty()) return true;
+    if (pending->size()!=expected.size()) return false;
+    for (const auto& w:*pending) {
+        if (std::none_of(expected.begin(),expected.end(),[&](const Expected& e){
+            return w.name==e.name && bool(w.test)==e.trigger && bool(w.get)==e.text &&
+                   w.scopes==e.scopes && w.params==e.params;
+        })) return false;
+    }
+    return true;
+}
+}
+bool admit(Entry fn, std::span<const Expected> expected) {
+    if (services::closed() || !fn || !collecting || pending ||
+        std::find(attempted.begin(),attempted.end(),fn)!=attempted.end()) return false;
+    attempted.push_back(fn);
+    std::list<Word> batch;
+    pending=&batch;
+    rejected=false;
+    auto call=[&] {
+        fn(host());
+        if (rejected) return false;
+        if (matches(expected)) return true;
+        diagnostic("declared words mismatch");
+        return false;
+    };
+    bool ok=false;
+    try {
+#ifdef MIS_WITH_life
+        ok=life::stage(fn) && call() && life::valid();
+#else
+        ok=call();
+#endif
+    } catch (...) { ok=false; }
+    pending=nullptr;
+#ifdef MIS_WITH_life
+    const bool scoped=ok && life::staged_world();
+#else
+    constexpr bool scoped=false;
+#endif
+    // Only trusted delivery can classify a local action. Never fence simulation.
+    if (ok) for (const auto& e:expected) if (e.world_effect) {
+        auto i=std::find_if(batch.begin(),batch.end(),[&](const Word& w){return w.name==e.name;});
+        if (!scoped || i==batch.end() || !i->run) { ok=false; break; }
+        i->world_effect=true;
+    }
+#ifdef MIS_WITH_life
+    life::commit(ok);
+#endif
+    if (ok) {
+        for(auto& word:batch) {
+            word.publisher=fn;
+        }
+        words.splice(words.end(),batch);
+    }
+    else diagnostic("registration rolled back");
+    return true; // Retain first reference, even on rejection. No rejected callbacks.
+}
+
+
+bool finish_plugins() {
+    if (!collecting || pending) return false;
+    const bool scripts=has_words();
+#ifdef MIS_WITH_life
+    const bool subscribed=life::seal();
+#else
+    constexpr bool subscribed=false;
+#endif
+    if (words.empty() && !subscribed) diagnostic("no active registrations");
+    return scripts;
+}

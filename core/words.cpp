@@ -1,0 +1,367 @@
+#include "life/bind.h"
+// SPDX-License-Identifier: MPL-2.0
+#include "words.h"
+#include "services.h"
+#include "text/bind.h"
+#include "profile.h"
+#include <algorithm>
+#include <array>
+#include <cstring>
+#include <list>
+#include <map>
+#include <sstream>
+#include <string>
+
+#include "call.h"
+#if defined(MIS_WITH_life) && defined(MIS_WITH_refs) && defined(MIS_WITH_script)
+#define MIS_WORD_BORROW
+#include "refs/word_scope.h"
+#include "life/borrow.h"
+namespace mis::refs {
+namespace {
+PlanetWords source{};
+bool frozen{};
+struct Context {
+    mis_call* call;
+    script::Frame frame;
+    const void* scope;
+    uint32_t raw;
+};
+thread_local Context* active_word{};
+const void* checked(mis_call& c,mis_ref r) noexcept {
+    auto* x=active_word;
+    if(!x || x->call!=&c || life::current()!=x->frame.world ||
+       r.kind!=2 || r.id!=x->frame.subject.id) return nullptr;
+    auto obj=source.resolve(x->scope,x->raw,x->frame.world);
+    return life::planet::valid(r,x->raw,obj) ? obj : nullptr;
+}
+bool live_word(mis_call& c,mis_ref r) noexcept { return checked(c,r)!=nullptr; }
+std::optional<double> read_number(mis_call& c,mis_ref r,std::string_view key) noexcept {
+    auto obj=checked(c,r);
+    if(!obj)return {};
+    auto n=source.number(obj,key);
+    return checked(c,r)==obj ? n : std::nullopt;
+}
+struct Enter {
+    explicit Enter(Context& c) { active_word=&c; }
+    ~Enter(){active_word=nullptr;}
+};
+}
+bool prepare_words(PlanetWords p) noexcept {
+    if(frozen || source.resolve || !p.resolve || !p.authorize ||
+       !prepare({live_word,p.number?read_number:nullptr}))return false;
+    source=p;
+    return true;
+}
+script::Frame word_frame() noexcept {
+    return active_word && life::current()==active_word->frame.world ?
+        active_word->frame : script::Frame{};
+}
+}
+#endif
+
+
+namespace mis {
+namespace {
+using Run = void (*)(mis_call*);
+using Test = int (*)(mis_call*);
+using Getter=const char* (*)(mis_call*);
+struct Word {
+    std::string name, doc;
+    uint64_t scopes;
+    std::string params;
+    Run run;
+    Test test;
+    Getter get;
+    text_source::Publisher publisher{};
+    bool world_effect{};
+    Slot factory[2]{};
+    Slot methods[30]{};
+};
+struct Factory {
+    Slot* methods;
+    const char* doc;
+};
+struct Object {
+    Slot* methods;
+};
+struct Scope {
+    Slot* methods;
+    uint64_t kind;
+    uint32_t id;
+};
+struct String {
+    uint64_t flags[2];
+    union { char local[16]; const char* external; };
+    size_t length, capacity;
+    const char* data() const { return capacity < sizeof local ? local : external; }
+};
+
+std::list<Word> words;
+struct Instance {
+    Word* word;
+    Arguments args;
+    bool positive = true;
+};
+std::map<Object*, Instance> instances;
+bool collecting = true;
+thread_local std::list<Word>* pending=nullptr;
+bool rejected=false;
+
+void add(const mis_word* spec, Run run, Test test, Getter get=nullptr) {
+    if (!pending || !collecting) return;
+    if (!spec || !spec->name || !*spec->name || (!run && !test && !get) || (get && spec->params && *spec->params)) { rejected=true; return diagnostic("invalid plugin word"); }
+    for (const auto* group : {&words,pending})
+        for (const auto& w : *group)
+            if (w.name == spec->name) { rejected=true; return diagnostic("duplicate plugin word"); }
+    uint64_t mask = 0;
+    std::istringstream scopes(spec->scopes ? spec->scopes : "");
+    for (std::string name; scopes >> name;) {
+        if (name == "planet") mask |= 2;
+        else if (name == "country") mask |= 4;
+        else { rejected=true; return diagnostic("unsupported scope"); }
+    }
+    if (!mask) { rejected=true; return diagnostic("missing scope"); }
+    pending->push_back({spec->name, spec->doc ? spec->doc : "", mask,
+                     spec->params ? spec->params : "", run, test, get});
+}
+
+void log_message(mis_call* call, const char* text) {
+    if (!call || !text) return;
+    struct Source { const char* file; int line; unsigned category; };
+    const Source source{"mis", 0, 0x1000};
+    engine.log(&source, "%s: %s", call->args.location.c_str(), text);
+}
+
+const char* argument(mis_call* call, const char* key) {
+    if (!call || !key) return nullptr;
+    const auto& values = call->args.values;
+    auto it = values.find(key);
+    return it == values.end() ? nullptr : it->second.c_str();
+}
+
+uint64_t supported(Object* self) { return instances.at(self).word->scopes; }
+
+struct Dispatch {
+    Dispatch() { ++life::word_depth; }
+    ~Dispatch() { --life::word_depth; }
+};
+template<class Invoke>
+bool dispatch(Instance& item,const Scope* scope,Invoke invoke) {
+#ifdef MIS_WORD_BORROW
+    if(refs::source.resolve) {
+        // No raw planet fallback. Reject composites before narrowing to mis_ref.
+        if(life::word_depth || (scope->kind!=2 && scope->kind!=4))return false;
+        Dispatch guard;
+        if(scope->kind==4) {
+            refs::Callback mask;
+            script::LocalOnly local;
+            mis_call c{{4,scope->id},item.args};
+            return invoke(c);
+        }
+        auto world=life::current();
+        if(!world || scope->id==UINT32_MAX || item.word->world_effect)return false;
+        const auto origin=item.word->run ? script::Origin::sync_effect : script::Origin::sync_trigger;
+        std::span<const std::string_view> keys{};
+        auto route=refs::source.authorize(item.word->publisher,item.word->name,origin,keys);
+        if(!route || life::current()!=world)return false;
+        const auto raw=scope->id;
+        auto obj=refs::source.resolve(scope,raw,world);
+        if(!obj || life::current()!=world)return false;
+        life::planet::Callback ticket(raw,obj);
+        auto r=ticket.value();
+        if(!r.kind)return false;
+        mis_call c{r,item.args};
+        refs::Context context{&c,{origin,route,world,r},scope,raw};
+        refs::Enter enter(context);
+        refs::Callback pin(c,r,item.word->scopes,keys);
+        if(!refs::script_alive(r,world))return false;
+        return invoke(c);
+    }
+#endif
+    mis_call call{{static_cast<uint32_t>(scope->kind),scope->id},item.args};
+    Dispatch guard;
+    return invoke(call);
+}
+void execute(Object* self, const Scope* scope) {
+    auto& item = instances.at(self);
+    if (item.positive && scope && (item.word->scopes & scope->kind)) {
+#ifdef MIS_WITH_life
+        if (item.word->world_effect && !life::current()) return;
+#endif
+        dispatch(item,scope,[&](mis_call& c){item.word->run(&c);return true;});
+    }
+}
+
+bool evaluate(Object* self, const Scope* scope) {
+    auto& item = instances.at(self);
+    if (!scope || !(item.word->scopes & scope->kind)) return false;
+    return dispatch(item,scope,[&](mis_call& c){return (item.word->test(&c)!=0)==item.positive;});
+}
+
+// Reader exposes the current pair to the block visitor. Copy both strings
+// before the next token. The game owns all token storage.
+bool pair(Object* self, const unsigned char* reader, uint32_t, uint64_t) {
+    const char *key, *value;
+    std::memcpy(&key, reader + engine.reader_key, sizeof key);
+    std::memcpy(&value, reader + engine.reader_value, sizeof value);
+    if (key && value) instances.at(self).args.values[key] = value;
+    return true;
+}
+
+bool validate_block(Object* self) {
+    const auto& item = instances.at(self);
+    std::istringstream params(item.word->params);
+    for (std::string field; params >> field;) {
+        if (auto colon = field.find(':'); colon != std::string::npos) field.resize(colon);
+        if (!item.args.values.count(field)) {
+            mis_call call{{}, item.args};
+            log_message(&call, ("missing parameter " + field).c_str());
+            return false;
+        }
+    }
+    return true;
+}
+
+using Destroy = void* (*)(Object*, unsigned);
+void* destroy(Object* self, unsigned flags) {
+    auto& item = instances.at(self);
+    auto original = item.word->run ? engine.effect_table : engine.trigger_table;
+    instances.erase(self);
+    self->methods = original;
+    return reinterpret_cast<Destroy>(original[0])(self, flags);
+}
+
+bool read(Object* self, void* reader, uint64_t scopes) {
+    auto& item = instances.at(self);
+    String where{};
+    engine.location(reader, &where);
+    item.args.location.assign(where.data(), where.length);
+    engine.string_drop(&where);
+    if (item.word->params.empty()) {
+        using Read = bool (*)(Object*, void*, uint64_t);
+        if (item.word->run) {
+            auto ok = reinterpret_cast<Read>(engine.effect_table[1])(self, reader, scopes);
+            item.positive = reinterpret_cast<unsigned char*>(self)[engine.effect_flag] != 0;
+            return ok;
+        }
+        auto ok = reinterpret_cast<Read>(engine.trigger_table[5])(self, reader, scopes);
+        item.positive = reinterpret_cast<bool (*)(Object*)>(engine.trigger_table[3])(self);
+        return ok;
+    }
+    if (item.word->run) {
+        engine.read_block(self, reader, scopes);
+    } else {
+        // The block reader needs a real effect, including its source location.
+        // Borrow one just for parsing and move the captured pairs to the trigger.
+        auto temp = static_cast<Object*>(engine.effect_create(nullptr));
+        Slot methods[30];
+        std::copy_n(engine.effect_table, 30, methods);
+        methods[2] = reinterpret_cast<Slot>(pair);
+        temp->methods = methods;
+        auto& parsed = instances[temp];
+        engine.read_block(temp, reader, scopes);
+        item.args.values = std::move(parsed.args.values);
+        instances.erase(temp);
+        temp->methods = engine.effect_table;
+        reinterpret_cast<Destroy>(temp->methods[0])(temp, 1);
+    }
+    return true;
+}
+
+Object* create(Factory* factory) {
+    for (auto& word : words) {
+        if (factory->methods != word.factory) continue;
+        auto make = word.run ? engine.effect_create : engine.trigger_create;
+        auto object = static_cast<Object*>(make(factory));
+        instances.insert_or_assign(object, Instance{&word, {}});
+        object->methods = word.methods;
+        return object;
+    }
+    return nullptr;
+}
+} // namespace
+
+text_source::Publisher text::publisher(std::string_view key) noexcept {
+    if(!collecting) for(const auto& w:words) if(w.get && w.name==key) return w.publisher;
+    return nullptr;
+}
+
+const mis_host* host() {
+    static const mis_host api = [] {
+#ifdef MIS_WORD_BORROW
+        refs::frozen=true;
+#endif
+        mis_host h{};
+        h.abi = MIS_ABI;
+        h.effect = [](const mis_word* word, Run run) { add(word, run, nullptr); };
+        h.trigger = [](const mis_word* word, Test test) { add(word, nullptr, test); };
+        h.scope = [](mis_call* call) {
+#ifdef MIS_WORD_BORROW
+            if(refs::source.resolve && call && call->ref.kind==2 &&
+               !refs::checked(*call,call->ref))return mis_ref{};
+#endif
+            return call ? call->ref : mis_ref{};
+        };
+        h.arg = argument;
+        h.log = log_message;
+#ifdef MIS_WITH_text
+        text::registry([](const mis_word* w,Getter get){ add(w,nullptr,nullptr,get); },
+            [](std::string_view name,mis_ref ref)->const char* {
+#ifdef MIS_WORD_BORROW
+                // Presentation has no synchronous planet grant. Keep native text.
+                if(refs::source.resolve && (ref.kind==2 || life::word_depth))return nullptr;
+#endif
+                if(collecting || (ref.kind!=2 && ref.kind!=4) || ref.id==UINT32_MAX) return nullptr;
+                for(const auto& w:words) if(w.get && w.name==name && (w.scopes & ref.kind)){
+                    Arguments args{};
+                    mis_call call{ref,args};
+                    return w.get(&call);
+                }
+                return nullptr;
+            });
+#endif
+        services::connect(h);
+        return h;
+    }();
+    return &api;
+}
+
+bool has_words() {
+    collecting = false;
+    return std::any_of(words.begin(),words.end(),[](const Word& w){return !w.get;});
+}
+
+#include "admit.inc"
+
+void register_words() {
+    if (!*engine.effect_db || !*engine.trigger_db) return diagnostic("script database unavailable");
+    for (auto& word : words) {
+        if(word.get) continue;
+        String name{};
+        engine.string_init(&name, word.name.c_str());
+        auto id = engine.token(&name, false);
+        engine.string_drop(&name);
+        if (!id) continue;
+        word.factory[0] = engine.factory_drop;
+        word.factory[1] = reinterpret_cast<Slot>(create);
+        auto factory = new (engine.allocate(sizeof(Factory))) Factory{word.factory, word.doc.c_str()};
+        auto& slots = word.methods;
+        std::copy_n(word.run ? engine.effect_table : engine.trigger_table, 30, slots);
+        slots[0] = reinterpret_cast<Slot>(destroy);
+        if (word.run) {
+            slots[1] = reinterpret_cast<Slot>(read);
+            slots[2] = reinterpret_cast<Slot>(pair);
+            slots[11] = reinterpret_cast<Slot>(execute);
+            slots[17] = reinterpret_cast<Slot>(supported);
+            engine.effect_register(*engine.effect_db, id, factory);
+        } else {
+            slots[3] = reinterpret_cast<Slot>(evaluate);
+            slots[5] = reinterpret_cast<Slot>(read);
+            if (!word.params.empty()) slots[12] = reinterpret_cast<Slot>(validate_block);
+            engine.trigger_register(*engine.trigger_db, id, factory);
+        }
+        diagnostic(word.name.c_str());
+    }
+}
+}

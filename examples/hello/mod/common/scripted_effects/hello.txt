@@ -1,0 +1,6 @@
+mis_hello = {
+    if = {
+        limit = { NOT = { mis_is_hello = { message = $message$ } } }
+        log = "MIS Hello shell"
+    }
+}

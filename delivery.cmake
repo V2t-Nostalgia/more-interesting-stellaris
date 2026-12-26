@@ -1,0 +1,22 @@
+# Trusted delivery input. Each row is an existing mis::Expected initializer.
+function(expect_words dll rows)
+    string(STRIP "${rows}" rows)
+    if(NOT dll MATCHES "^[A-Za-z0-9_-]+[.]dll$" OR dll IN_LIST declared OR rows STREQUAL "")
+        message(FATAL_ERROR "Invalid or duplicate delivery declaration: ${dll}")
+    endif()
+    list(APPEND declared "${dll}")
+    set(declared "${declared}" PARENT_SCOPE)
+    string(APPEND cases
+        "    if (file.filename()==L\"${dll}\") {\n"
+        "        static constexpr Expected batch[]={${rows}};\n"
+        "        static_assert(std::size(batch)>0);\n"
+        "        return batch;\n    }\n")
+    set(cases "${cases}" PARENT_SCOPE)
+endfunction()
+set(declared "")
+set(cases "")
+expect_words(hello.dll [=[
+    {"mis_hello",false,2,"message:string"},
+    {"mis_is_hello",true,2,"message:string"}
+]=])
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/expected.inc" CONTENT "${cases}")

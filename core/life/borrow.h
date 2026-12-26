@@ -1,0 +1,26 @@
+#pragma once
+#include "planet.h"
+#include "bind.h"
+namespace mis::life::planet {
+// Single owner. The caller re-resolves the engine object on every use.
+inline lease::Planet issuer;
+inline bool held{};
+inline mis_ref acquire(uint32_t raw,const void* resolved) noexcept {
+    if (!current() || held) return {};
+    auto r=issuer.borrow(current(),raw,resolved);
+    held=r.kind==2;
+    return r;
+}
+inline bool valid(mis_ref r,uint32_t raw,const void* resolved) noexcept {
+    return current() && issuer.matches(r,current(),raw,resolved);
+}
+class Callback final {
+    mis_ref value_;
+public:
+    Callback(uint32_t raw,const void* obj) noexcept:value_(acquire(raw,obj)){}
+    Callback(const Callback&)=delete;
+    Callback& operator=(const Callback&)=delete;
+    ~Callback(){if(value_.kind){issuer.release();held=false;}}
+    mis_ref value() const noexcept{return value_;}
+};
+}

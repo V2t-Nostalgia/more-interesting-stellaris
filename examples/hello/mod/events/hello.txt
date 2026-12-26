@@ -1,0 +1,34 @@
+namespace = mishello
+
+event = {
+    id = mishello.1
+    is_triggered_only = yes
+    hide_window = yes
+
+    immediate = {
+        every_country = {
+            limit = { is_ai = no exists = home_planet }
+            home_planet = {
+                mis_hello = { message = world }
+                if = {
+                    limit = { mis_is_hello = { message = world } }
+                    log = "MIS Hello match yes"
+                }
+                else = { log = "MIS Hello match no" }
+
+                mis_hello = { message = stars }
+                if = {
+                    limit = { mis_is_hello = { message = world } }
+                    log = "MIS Hello previous yes"
+                }
+                else = { log = "MIS Hello previous no" }
+                if = {
+                    limit = { mis_is_hello = { message = stars } }
+                    log = "MIS Hello current yes"
+                }
+                else = { log = "MIS Hello current no" }
+            }
+        }
+        log = "MIS Hello done"
+    }
+}

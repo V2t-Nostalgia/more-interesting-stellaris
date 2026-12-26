@@ -1,0 +1,152 @@
+#include "files/view.h"
+#include "life/bind.h"
+#include "media/provider.h"
+#include "text/bind.h"
+#include "refs/bind.h"
+#include "script/provider.h"
+// SPDX-License-Identifier: MPL-2.0
+#include "profile.h"
+#include "words.h"
+#include "services.h"
+#include <windows.h>
+#include <algorithm>
+#include <fstream>
+#include <vector>
+
+namespace mis {
+namespace files { bool idle_for_stop() noexcept; }
+namespace refs { bool idle_for_stop() noexcept; }
+namespace life { bool stop_startup() noexcept; }
+namespace media { bool stop_startup() noexcept; }
+namespace text { bool stop_startup() noexcept; }
+namespace fs = std::filesystem;
+namespace {
+fs::path root;
+
+bool swap_load(Load expected, Load next) {
+    DWORD previous, unused;
+    auto slot = engine.template_table;
+    if (!VirtualProtect(slot, sizeof(Slot), PAGE_READWRITE, &previous)) return false;
+    auto old = InterlockedCompareExchangePointer(slot, reinterpret_cast<Slot>(next),
+                                                reinterpret_cast<Slot>(expected));
+    VirtualProtect(slot, sizeof(Slot), previous, &unused);
+    return old == reinterpret_cast<Slot>(expected);
+}
+
+uintptr_t after_templates(void* database, uintptr_t flags, uintptr_t a, uintptr_t b) {
+    auto result = engine.template_load(database, flags, a, b);
+    if (swap_load(after_templates, engine.template_load)) {
+        try {
+            register_words();
+        } catch (...) {
+            diagnostic("registration failed");
+        }
+    }
+    return result;
+}
+
+std::span<const Expected> expected_for(const fs::path& file) {
+#include "expected.inc"
+    return {};
+}
+
+// Startup failure only. Owner thread, outside prepare(), before world activation.
+// A failed attempt retains all dependencies not yet released. Never poll here.
+thread_local bool pending_stop=false, draining=false;
+bool stop_services() noexcept {
+    if (draining) return false;
+    services::close_admission();
+    pending_stop=draining=true;
+    const bool ok=true
+#ifdef MIS_WITH_files
+        && files::idle_for_stop()
+#endif
+#ifdef MIS_WITH_refs
+        && refs::idle_for_stop()
+#endif
+#ifdef MIS_WITH_life
+        && life::stop_startup()
+#endif
+#ifdef MIS_WITH_text
+        && text::stop_startup()
+#endif
+#ifdef MIS_WITH_media
+        && media::stop_startup()
+#endif
+#ifdef MIS_WITH_script
+        && script::reset()
+#endif
+        ;
+    if (ok) {
+#ifdef MIS_WITH_refs
+        refs::stop();
+#endif
+#ifdef MIS_WITH_files
+        files::stop();
+#endif
+        pending_stop=false;
+    }
+    draining=false;
+    return ok;
+}
+void abort_startup(const char* reason) {
+    const bool done=stop_services();
+    diagnostic(reason);
+    diagnostic(done ? "startup services drained" : "startup cleanup pending; retain providers");
+}
+
+void load_plugins() {
+    auto dir = root / "mis" / "plugins";
+    if (!fs::exists(dir)) return;
+    std::vector<fs::path> paths;
+    for (const auto& file : fs::directory_iterator(dir))
+        if (file.is_regular_file() && file.path().extension() == L".dll")
+            paths.push_back(file.path());
+    std::sort(paths.begin(), paths.end());
+    for (const auto& path : paths) {
+        auto module = LoadLibraryExW(path.c_str(), nullptr,
+            LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
+        auto init = module ? GetProcAddress(module, "mis_plugin") : nullptr;
+        if (init) {
+            if (!admit(reinterpret_cast<void (*)(const mis_host*)>(init),expected_for(path))) FreeLibrary(module);
+        }
+        else {
+            diagnostic("plugin entry unavailable");
+            if (module) FreeLibrary(module);
+        }
+    }
+}
+}
+
+bool retry_startup_stop() noexcept {
+    return pending_stop && !draining && stop_services();
+}
+
+void diagnostic(const char* message) {
+    std::ofstream(root / "mis.log", std::ios::app) << message << '\n';
+}
+
+extern "C" __declspec(dllexport) void mis_start() noexcept {
+    if (services::closed()) return;
+    wchar_t path[MAX_PATH];
+    DWORD size = GetModuleFileNameW(nullptr, path, MAX_PATH);
+    if (!size || size >= MAX_PATH) return;
+    try {
+        root = fs::path(path).parent_path();
+        engine = verify(path);
+    } catch (...) {
+        diagnostic("MIS disabled: no matching profile");
+        return;
+    }
+    try {
+        (void)host();  // Compose only after verify returned.
+        load_plugins();
+        if (!finish_plugins()) return;
+        else if (!swap_load(engine.template_load, after_templates)) {
+            abort_startup("MIS disabled: template loader changed");
+        }
+    } catch (...) {
+        abort_startup("MIS disabled: plugin initialization failed");
+    }
+}
+}
