@@ -27,3 +27,10 @@ snapshot above in a separate directory. Its original bytes are unchanged
 in Git. The build commands and installation layout are unchanged.
 
 Manifest SHA-256 b58dee417df0379ffeb2abfbbb1974fb62fa5b6c8198d9eb94fe6821619879e0
+
+M-038 R6 derives from 59f0aa9. The 65-file manifest changes only
+core/refs/word_scope.h, core/planet_start.inc and core/words.cpp.
+The private host must supply all three dispatch callbacks together
+with its verified planet services. No implementation is included.
+
+Manifest SHA-256 0b87de9a4dcd835d717f954d044b5e6b43d81b77a615f355dacc1b21f2502628

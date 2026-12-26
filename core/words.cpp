@@ -19,13 +19,21 @@
 #if defined(MIS_WITH_life) && defined(MIS_WITH_refs) && defined(MIS_WITH_script)
 #define MIS_WORD_BORROW
 #include "refs/word_scope.h"
-#ifdef MIS_PLANET_START
-#include "provider.hpp"
-#endif
 #include "life/borrow.h"
 namespace mis::refs {
 namespace {
 PlanetWords source{};
+#ifdef MIS_PLANET_START
+struct Site {
+    Site(script::Origin origin,const void* node,const void* scope,
+         life::Entry publisher,std::string_view word) noexcept {
+        if(source.sites)source.sites.enter(origin,node,scope,publisher,word);
+    }
+    ~Site(){if(source.sites)source.sites.leave();}
+    Site(const Site&)=delete;
+    Site& operator=(const Site&)=delete;
+};
+#endif
 bool frozen{};
 struct Context {
     mis_call* call;
@@ -54,6 +62,9 @@ struct Enter {
 };
 }
 bool prepare_words(PlanetWords p) noexcept {
+#ifdef MIS_PLANET_START
+    if(!p.sites)return false;
+#endif
     if(frozen || source.resolve || !p.resolve || !p.authorize ||
        !prepare({live_word,p.number?read_number:nullptr}))return false;
     source=p;
@@ -194,7 +205,7 @@ void execute(Object* self, const Scope* scope) {
     auto& item = instances.at(self);
 #if defined(MIS_WORD_BORROW) && defined(MIS_PLANET_START)
     if(!item.word->run || self->methods!=item.word->methods)return;
-    r38::Site site(script::Origin::sync_effect,self,scope,item.word->publisher,item.word->name);
+    refs::Site site(script::Origin::sync_effect,self,scope,item.word->publisher,item.word->name);
 #endif
     if (item.positive && scope && (item.word->scopes & scope->kind)) {
 #ifdef MIS_WITH_life
@@ -210,7 +221,7 @@ bool evaluate(Object* self, const Scope* scope) {
     auto& item = instances.at(self);
 #if defined(MIS_WORD_BORROW) && defined(MIS_PLANET_START)
     if(!item.word->test || self->methods!=item.word->methods)return false;
-    r38::Site site(script::Origin::sync_trigger,self,scope,item.word->publisher,item.word->name);
+    refs::Site site(script::Origin::sync_trigger,self,scope,item.word->publisher,item.word->name);
 #endif
     if (!scope || !(item.word->scopes & scope->kind)) return false;
     return dispatch(item,scope,[&](mis_call& c){return (item.word->test(&c)!=0)==item.positive;});
@@ -245,7 +256,7 @@ void* destroy(Object* self, unsigned flags) {
     auto& item = instances.at(self);
     auto original = item.word->run ? engine.effect_table : engine.trigger_table;
 #if defined(MIS_WORD_BORROW) && defined(MIS_PLANET_START)
-    r38::destroyed(self);
+    if(refs::source.sites)refs::source.sites.destroyed(self);
 #endif
     instances.erase(self);
     self->methods = original;
