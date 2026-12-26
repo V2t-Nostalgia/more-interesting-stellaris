@@ -10,7 +10,9 @@ namespace {
 using namespace mail;
 using Task=std::shared_ptr<Job>;
 std::vector<std::pair<std::string,std::string>> controls;
-std::map<std::string,Task> posts;
+const mis_host* api{};
+struct Item { Task pending; std::string last; };
+std::map<std::string,Item,std::less<>> posts;
 DWORD owner{};
 bool live{};
 void load(const void* data,size_t size,void*){
@@ -34,7 +36,7 @@ void load(const void* data,size_t size,void*){
 }
 void leave() noexcept {
     live=false;
-    for(auto& item:posts)if(item.second)item.second->cancel.store(true);
+    for(auto& item:posts)if(item.second.pending)item.second.pending->cancel.store(true);
     posts.clear();
 }
 void enter() noexcept {leave();live=true;}
@@ -52,6 +54,27 @@ Task request(const std::string& key){
     if(!thread){delete arg;return {};}
     CloseHandle(thread);return job;
 }
+// Only a complete, valid response can replace the last displayed text.
+void receive(Item& item){
+    auto& job=item.pending;
+    if(!job)return;
+    auto state=job->state.load(std::memory_order_acquire);
+    if(!state)return;
+    if(state==1)item.last=job->result.body;
+    job.reset();
+}
+void refresh(mis_call* call) noexcept {
+    if(!live||GetCurrentThreadId()!=owner||!call||api->scope(call).kind!=4)return;
+    try{
+        auto channel=api->arg(call,"channel");
+        if(!channel)return;
+        auto found=posts.find(channel);
+        if(found==posts.end())return; // no requests for unseen or undeclared content
+        auto& item=found->second;
+        receive(item);
+        if(!item.pending)item.pending=request(found->first);
+    }catch(...){}
+}
 }
 // Private companion callbacks. Never retain a window or an engine pointer.
 extern "C" __declspec(dllexport) const char* control_name(unsigned i) noexcept {
@@ -62,15 +85,19 @@ extern "C" __declspec(dllexport) const char* control_value(unsigned i) noexcept 
     try{
         const auto& key=controls[i].second;
         auto [where,fresh]=posts.try_emplace(key);
-        if(fresh)where->second=request(key);
-        auto& job=where->second;
-        if(job&&job->state.load(std::memory_order_acquire)==1)return job->result.body.c_str();
+        auto& item=where->second;
+        if(fresh)item.pending=request(key);
+        receive(item);
+        return item.last.empty()?nullptr:item.last.c_str();
     }catch(...){}
     return nullptr;
 }
 extern "C" void mis_plugin(const mis_host* h){
-    if(!h||h->abi!=MIS_ABI||!h->on_world||!h->read_file||owner)return;
+    if(!h||h->abi!=MIS_ABI||!h->on_world||!h->read_file||!h->effect||!h->arg||!h->scope||owner)return;
     if(!h->read_file("mis/controls.txt",load,nullptr)||controls.empty())return;
     owner=GetCurrentThreadId();
+    api=h;
     h->on_world(enter,leave);
+    static constexpr mis_word word{"mis_refresh_text","country","channel:string","Refresh a visible local text channel."};
+    h->effect(&word,refresh);
 }

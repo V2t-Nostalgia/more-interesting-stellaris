@@ -177,3 +177,13 @@ guide adds the text and video composition used by those runs. No public
 ABI changes, site content, private host binding or media are included.
 
 Manifest SHA-256 f3f73990049fc01046ddb83baed44807309c02d097eb0db2132e120b988e1a46
+
+M-029 R42 follows 086320f20736a5e072816e0e8c6088b4ba9f2d05. The 131-file manifest
+updates the examples/posttext guide, plugin and sample responder and adds
+the scripted fallback for explicit text refresh. These four files match
+the R42 patch based on c6fd9406590141f04799ba44c549bc1f27f7a9e1. The
+intervening resource change did not touch the example or the public ABI.
+The runs used a separate host provider that checks visible controls for
+updated text. No site-specific routing or game binding is included.
+
+Manifest SHA-256 ee4b9cbc9730af9cf84582fd73e145dfd8e51357d24da9400583d44982d74362
