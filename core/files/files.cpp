@@ -171,11 +171,25 @@ bool prepare(span<const Resource> rows) {
         return true;
     } catch (...) { return false; }
 }
+#ifdef MIS_FILM_SOURCE
+static thread_local bool deferred{};
+bool defer_capture() noexcept {
+    if(active || deferred || listing || sinking)return false;
+    deferred=true;
+    return true;
+}
+void stop() noexcept { active.reset();deferred=false; }
+void bind(mis_host& h) {
+    h.read_file = (active || deferred) ? read_file : nullptr;
+    h.list = (active || deferred) ? list : nullptr;
+}
+#else
 void stop() noexcept { active.reset(); }
 void bind(mis_host& h) {
     h.read_file = active ? read_file : nullptr;
     h.list = active ? list : nullptr;
 }
+#endif
 bool idle_for_stop() noexcept { return !listing && !sinking; }
 }
 

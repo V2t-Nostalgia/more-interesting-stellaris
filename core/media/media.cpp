@@ -78,6 +78,9 @@ int present(const char* key,uint32_t w,uint32_t h,const void* rgba,void** out){
     Guard lock;
     struct Clear {~Clear(){pending={};}} clear;
     auto& g=pending;
+#ifdef MIS_FILM_SOURCE
+    g.width=w;g.height=h;
+#endif
     if(!ops.resolve(key,g) || !g.world || !g.revision || !g.audience || !g.caller ||
        !g.windows || g.distinctAudiences!=1 || !g.dedicated || !g.complete ||
        !g.localSinglePlayer || !g.dispatch || !g.original || g.width!=w || g.height!=h)return 0;

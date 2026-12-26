@@ -1,3 +1,6 @@
+#ifdef MIS_FILM_SOURCE
+#include "media/film.h"
+#endif
 #include "files/view.h"
 #include "life/bind.h"
 #include "media/provider.h"
@@ -122,6 +125,9 @@ void load_plugins() {
         auto init = module ? GetProcAddress(module, "mis_plugin") : nullptr;
         if (init) {
             if (!admit(reinterpret_cast<void (*)(const mis_host*)>(init),expected_for(path),module)) FreeLibrary(module);
+#ifdef MIS_FILM_SOURCE
+            else if(path.filename()==L"eventfilm.dll" && !media::film::bind_plugin(module))diagnostic("film binding failed");
+#endif
         }
         else {
             diagnostic("plugin entry unavailable");
@@ -141,7 +147,7 @@ void diagnostic(const char* message) {
 
 extern "C" __declspec(dllexport) void mis_start() noexcept {
     if (services::closed()) return;
-#if defined(MIS_PLANET_START) || defined(MIS_PAGE_START)
+#if defined(MIS_PLANET_START) || defined(MIS_PAGE_START) || defined(MIS_FILM_SOURCE)
     static bool attempted=false;
     if(attempted)return;
     attempted=true;
@@ -172,9 +178,15 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
             return;
         }
 #endif
+#ifdef MIS_FILM_SOURCE
+        if(!media::film::verified_connect()){abort_startup("film source unavailable");return;}
+#endif
         (void)host();  // Compose only after verify returned.
         load_plugins();
         if (!finish_plugins()) {
+#ifdef MIS_FILM_SOURCE
+            if(!media::film::attach())abort_startup("film subscription failed");
+#endif
 #ifdef MIS_PAGE_START
             abort_startup("page consumer unavailable");
 #endif
@@ -188,6 +200,8 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
         }
 #ifdef MIS_PLANET_START
         else planet_start::admitted=prepared;
+#elif defined(MIS_FILM_SOURCE)
+        else if(!media::film::attach())abort_startup("film subscription failed");
 #elif defined(MIS_PAGE_START)
         else page_start::admitted=true;
 #endif

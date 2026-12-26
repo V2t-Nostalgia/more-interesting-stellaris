@@ -34,3 +34,16 @@ The private host must supply all three dispatch callbacks together
 with its verified planet services. No implementation is included.
 
 Manifest SHA-256 0b87de9a4dcd835d717f954d044b5e6b43d81b77a615f355dacc1b21f2502628
+
+M-034 R12 derives from 63f69fd8a1f2e8d390ae5bba10867ca52c4cc5c9. The upstream
+M-040 R3 film.patch was authored against 74098e031ea57c69907edbaacc64978b6501d3d9.
+Its SHA-256 is 04af1a6f90d76a489a06b502bd842329c373f7fa696eba317ff22d56f4e90072.
+The 70-file manifest adds core/media/film.h and the eventfilm/ player,
+header, plugin and importer from that patch with SPDX notices. It takes
+the startup and media integration from R3 and gates its deferred files
+binding in core/files/files.cpp and core/files/view.h on a trusted build.
+CMakeLists.txt retains the optional plugin without the external delivery
+source input. LICENSE and the root README document the split and format.
+No delivery implementation, test setup or media asset is included.
+
+Manifest SHA-256 a09dd1112268cd551ebeaaca79db7350e6e996ed7c22f7f4a3ecad6f0404b41e

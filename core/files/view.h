@@ -20,6 +20,11 @@ struct Reader {
     long long (*read)(void*, void*, unsigned long long);
     int (*close)(void*);
 };
+#ifdef MIS_FILM_SOURCE
+// Reserve read-only slots before the mounted view exists. Reads still
+// require a successful capture on the owner thread.
+bool defer_capture() noexcept;
+#endif
 bool capture(Reader, std::span<const std::string_view> directories);
 }
 

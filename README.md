@@ -33,3 +33,44 @@ The tracked source snapshot is listed in provenance/source.json. Paths are relat
 See [LICENSE](LICENSE) for the file boundaries and the full texts in
 [LICENSES](LICENSES/). Include the applicable notices with distributions.
 The ten-file build check does not package license documents.
+
+## Optional event film plugin
+
+From the same developer prompt, use a separate build directory.
+
+~~~bat
+cmake -S . -B out/film -G Ninja -DCMAKE_BUILD_TYPE=Release "-DJSON_INCLUDE=%JSON_ROOT%" "-DMIS_GROUPS=life;files;media" -DMIS_EVENT_FILM=ON
+cmake --build out/film --parallel 1
+cmake --install out/film --prefix out/film-install
+~~~
+
+This adds mis/plugins/eventfilm.dll. The player uses Windows Imaging
+Component and WASAPI. The build includes no game binding or content.
+Playback requires a verified host with a mounted read-only view, a live
+dedicated picture and synchronous withdrawal. Without it the ordinary
+event keeps its static picture. Never use a shared sprite as a target.
+
+To author a clip with an audio track, install Python 3.9+, Pillow 10+
+and FFmpeg on PATH. Run the following from the source root. Both outputs
+are overwritten. The 450 x 150 DDS is the ordinary event picture.
+
+~~~bat
+python -B eventfilm/import.py clip.webm mod/mis/event_videos/news.mjf mod/gfx/event_pictures/news.dds 640 240
+~~~
+
+Use a dedicated sprite such as GFX_news for that DDS. In a direct child
+text file of mod/mis/event_media/ declare the mapping, for example
+~~~text
+GFX_news = "mis/event_videos/news.mjf"
+~~~
+For looping use GFX_news = { file = "mis/event_videos/news.mjf" loop = yes }.
+Keep movies directly under mis/event_videos/. The authoring tools are
+external dependencies and are not needed by the player.
+
+MJF1 stores four ASCII magic bytes followed by little-endian unsigned
+32-bit width, height and frame count. Each frame is a little-endian
+32-bit byte count followed by that many JPEG bytes. All images precede
+the interleaved stereo signed 16-bit little-endian PCM track at 48 kHz
+(1600 sample pairs per frame at 30 fps). Limit each dimension to 2-2048,
+the canvas to 2097152 pixels, the duration to 900 frames and the entire
+file to 16 MiB. The mounted snapshot has a combined limit of 64 MiB.
