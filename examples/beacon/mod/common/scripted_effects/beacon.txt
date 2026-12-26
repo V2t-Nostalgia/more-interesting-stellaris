@@ -1,0 +1,1 @@
+orbit_set_beacon = { log = "BEACON fallback" }

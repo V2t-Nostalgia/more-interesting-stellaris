@@ -66,3 +66,14 @@ core/include/mis/mis.h changes only comments. The root README adds the
 offline check. Hello, build targets and the SDK layout are unchanged.
 
 Manifest SHA-256 c17999a90718ad00b23baff70189a4c7ac3fb6a0b58eb47068bc07522bb8cdfe
+
+M-034 R14 follows 1ea10b4213c742eccda8327a296a5f1e982a5e57. The 79-file manifest
+adds examples/beacon/. Its beacon.c and the six Mod files are byte copies
+of the M-029 R36 author source and final paired single-player inputs.
+Those runs used the default host at 6972c9f. The guide adapts R36 L3
+and L5 and adds a separate target-selection example for another save.
+That alternative was not part of the recorded runs. LICENSE explicitly
+covers the example under MIT. The root README links the guide. No save,
+binary, deployment script or platform binding is included.
+
+Manifest SHA-256 68b82847374571cea4822bf1f2fd6b4f2d8ba20003301f2a60397a4a0c44ff8c

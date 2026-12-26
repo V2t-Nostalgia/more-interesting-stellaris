@@ -47,6 +47,14 @@ directly with a country as a negative test. Game dispatch and registration
 approval are outside this check. Treat every optional slot independently
 and check all required functions before registering anything.
 
+## Write a planet effect and trigger in C
+
+[Orbital Beacon](examples/beacon/README.md) uses only the installed SDK
+header and an independent C17 build. Follow the guide to choose two
+planets in your own game, mark each in turn in one synchronous event,
+and check the script fallback without the DLL. The example is source
+only and does not change the default installation.
+
 ## Source record
 
 The tracked source snapshot is listed in provenance/source.json. Paths are relative to this directory. Each value is a SHA-256 digest of the original bytes. The README, Git metadata files and provenance files are packaging additions. Verify them separately from the source snapshot. This branch contains no game executable, profile generator, game data, game harness or test DLL. Run build checks separately from in-game acceptance.

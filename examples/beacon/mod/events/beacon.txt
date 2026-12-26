@@ -1,0 +1,74 @@
+namespace = orbit36
+event = {
+    id = orbit36.1
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { is_multiplayer = no }
+            every_country = {
+                limit = {
+                    any_owned_planet = { is_planet_class = pc_alpine planet_size > 17 planet_size < 19 }
+                    any_owned_planet = { is_planet_class = pc_alpine planet_size > 15 planet_size < 17 }
+                }
+                every_owned_planet = {
+                    limit = { is_planet_class = pc_alpine planet_size > 17 planet_size < 19 }
+                    planet = { save_event_target_as = orbit36_a log = "BEACON A [This.GetName]" }
+                }
+                every_owned_planet = {
+                    limit = { is_planet_class = pc_alpine planet_size > 15 planet_size < 17 }
+                    planet = { save_event_target_as = orbit36_b log = "BEACON B [This.GetName]" }
+                }
+            }
+            event_target:orbit36_a = {
+                orbit_set_beacon = yes
+                if = { limit = { orbit_has_beacon = yes } log = "BEACON A1 yes" set_global_flag = orbit36_first }
+                else = { log = "BEACON A1 no" }
+            }
+            event_target:orbit36_b = {
+                if = { limit = { orbit_has_beacon = yes } log = "BEACON B1 yes" }
+                else = { log = "BEACON B1 no" set_global_flag = orbit36_dark }
+                orbit_set_beacon = yes
+            }
+            event_target:orbit36_a = {
+                if = { limit = { orbit_has_beacon = yes } log = "BEACON A2 yes" }
+                else = { log = "BEACON A2 no" set_global_flag = orbit36_left }
+            }
+            event_target:orbit36_b = {
+                if = { limit = { orbit_has_beacon = yes } log = "BEACON B2 yes" set_global_flag = orbit36_last }
+                else = { log = "BEACON B2 no" }
+            }
+            every_country = {
+                limit = { is_ai = no exists = home_planet }
+                if = {
+                    limit = { has_global_flag = orbit36_first has_global_flag = orbit36_dark has_global_flag = orbit36_left has_global_flag = orbit36_last }
+                    country_event = { id = orbit36.2 days = 1 }
+                }
+                else = { country_event = { id = orbit36.3 days = 1 } }
+            }
+            remove_global_flag = orbit36_first
+            remove_global_flag = orbit36_dark
+            remove_global_flag = orbit36_left
+            remove_global_flag = orbit36_last
+            log = "BEACON QUEUED"
+        }
+    }
+}
+country_event = {
+    id = orbit36.2
+    title = orbit36.title
+    picture = GFX_evt_alien_nature
+    desc = orbit36.arrived
+    is_triggered_only = yes
+    immediate = { log = "BEACON OPEN linked" }
+    option = { name = orbit36.ack }
+}
+country_event = {
+    id = orbit36.3
+    title = orbit36.title
+    picture = GFX_evt_alien_nature
+    desc = orbit36.lost
+    is_triggered_only = yes
+    immediate = { log = "BEACON OPEN lost" }
+    option = { name = orbit36.wait }
+}

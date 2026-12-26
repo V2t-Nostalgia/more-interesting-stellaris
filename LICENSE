@@ -10,7 +10,9 @@ MIT (LICENSES/MIT.txt)
 ----------------------
 * Every .h header, including core/include/mis/mis.h, internal core headers
   and include/mis/*.h. The license does not change which headers are public.
-* Everything under examples/, including Hello code and all Mod resources.
+* Everything under examples/, including Hello and Beacon code, guides
+  and all Mod resources. The six files under examples/beacon/mod/ retain
+  their original bytes and are covered here without inline notices.
 * core/tests/hello.c, the standalone C caller for Hello.
 * README.md, .gitattributes, .gitignore and provenance/, including the
   machine-readable digest manifest.
