@@ -16,6 +16,9 @@
 #if defined(MIS_WITH_life) && defined(MIS_WITH_refs) && defined(MIS_WITH_script)
 #define MIS_WORD_BORROW
 #include "refs/word_scope.h"
+#ifdef MIS_PLANET_START
+#include "provider.hpp"
+#endif
 #include "life/borrow.h"
 namespace mis::refs {
 namespace {
@@ -74,6 +77,7 @@ struct Word {
     Test test;
     Getter get;
     text_source::Publisher publisher{};
+    uint64_t registration{};
     bool world_effect{};
     Slot factory[2]{};
     Slot methods[30]{};
@@ -185,6 +189,10 @@ bool dispatch(Instance& item,const Scope* scope,Invoke invoke) {
 }
 void execute(Object* self, const Scope* scope) {
     auto& item = instances.at(self);
+#if defined(MIS_WORD_BORROW) && defined(MIS_PLANET_START)
+    if(!item.word->run || self->methods!=item.word->methods)return;
+    r38::Site site(script::Origin::sync_effect,self,scope,item.word->publisher,item.word->name);
+#endif
     if (item.positive && scope && (item.word->scopes & scope->kind)) {
 #ifdef MIS_WITH_life
         if (item.word->world_effect && !life::current()) return;
@@ -195,6 +203,10 @@ void execute(Object* self, const Scope* scope) {
 
 bool evaluate(Object* self, const Scope* scope) {
     auto& item = instances.at(self);
+#if defined(MIS_WORD_BORROW) && defined(MIS_PLANET_START)
+    if(!item.word->test || self->methods!=item.word->methods)return false;
+    r38::Site site(script::Origin::sync_trigger,self,scope,item.word->publisher,item.word->name);
+#endif
     if (!scope || !(item.word->scopes & scope->kind)) return false;
     return dispatch(item,scope,[&](mis_call& c){return (item.word->test(&c)!=0)==item.positive;});
 }
@@ -227,6 +239,9 @@ using Destroy = void* (*)(Object*, unsigned);
 void* destroy(Object* self, unsigned flags) {
     auto& item = instances.at(self);
     auto original = item.word->run ? engine.effect_table : engine.trigger_table;
+#if defined(MIS_WORD_BORROW) && defined(MIS_PLANET_START)
+    r38::destroyed(self);
+#endif
     instances.erase(self);
     self->methods = original;
     return reinterpret_cast<Destroy>(original[0])(self, flags);
@@ -282,8 +297,10 @@ Object* create(Factory* factory) {
 }
 } // namespace
 
-text_source::Publisher text::publisher(std::string_view key) noexcept {
-    if(!collecting) for(const auto& w:words) if(w.get && w.name==key) return w.publisher;
+text_source::Publisher text::publisher(std::string_view key,uint64_t registration) noexcept {
+    if(!collecting && registration && !services::closed())
+        for(const auto& w:words)
+            if(w.get && w.registration==registration && w.name==key) return w.publisher;
     return nullptr;
 }
 

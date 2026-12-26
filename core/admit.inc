@@ -14,7 +14,7 @@ bool matches(std::span<const Expected> expected) {
     return true;
 }
 }
-bool admit(Entry fn, std::span<const Expected> expected) {
+bool admit(Entry fn, std::span<const Expected> expected, [[maybe_unused]] void* image) {
     if (services::closed() || !fn || !collecting || pending ||
         std::find(attempted.begin(),attempted.end(),fn)!=attempted.end()) return false;
     attempted.push_back(fn);
@@ -48,6 +48,14 @@ bool admit(Entry fn, std::span<const Expected> expected) {
         if (!scoped || i==batch.end() || !i->run) { ok=false; break; }
         i->world_effect=true;
     }
+#ifdef MIS_WITH_text
+    // Only a committed batch exposes the receipt. A rejected first DLL must
+    // not reserve the name or keep a world subscription.
+    if (ok) for (auto& w:batch) if (w.get) {
+        w.registration=text::approve(image,fn,w.name,w.scopes,w.get);
+        if (!w.registration) { ok=false; break; }
+    }
+#endif
 #ifdef MIS_WITH_life
     life::commit(ok);
 #endif

@@ -15,7 +15,8 @@ void registry(decltype(mis_host::text),Lookup) noexcept;
 struct Name { const char* data; uint32_t length; };
 using Flag=unsigned char;
 using Select=void* (*)(void*,const Name*,void*,Flag*,Flag*) noexcept;
-text_source::Publisher publisher(std::string_view) noexcept;
+text_source::Publisher publisher(std::string_view,uint64_t registration) noexcept;
+uint64_t approve(void*,text_source::Publisher,std::string_view,uint64_t,const char* (*)(mis_call*)) noexcept;
 struct Direct {
     Select original{};
     bool (*snapshot)(const void*,uint64_t,mis_ref&) noexcept{};
@@ -26,6 +27,9 @@ struct Direct {
     // Never infer effective identity from the name or fallback key alone.
     bool (*authorize)(text_source::PublicRoute&) noexcept{};
     bool (*inspect)(const void*,std::string_view&,const void*&) noexcept{};
+    // Host only, synchronous, non-reentrant. Compare an independently approved
+    // live module/entry and exact word/scope. Receipt is provisional until seal.
+    bool (*accept)(void*,text_source::Publisher,std::string_view,uint64_t,uint64_t) noexcept{};
 };
 struct Keys {
     // Only authenticated Mod declarations in the active language; verify ownership

@@ -115,7 +115,7 @@ void load_plugins() {
             LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
         auto init = module ? GetProcAddress(module, "mis_plugin") : nullptr;
         if (init) {
-            if (!admit(reinterpret_cast<void (*)(const mis_host*)>(init),expected_for(path))) FreeLibrary(module);
+            if (!admit(reinterpret_cast<void (*)(const mis_host*)>(init),expected_for(path),module)) FreeLibrary(module);
         }
         else {
             diagnostic("plugin entry unavailable");
@@ -153,6 +153,12 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
     try {
 #ifdef MIS_PLANET_START
         const bool prepared=planet_start::prepare();
+#ifdef MIS_JOINT_VIEWS
+        if(prepared && !planet_start::open_views()){
+            abort_startup("joint presentation unavailable");
+            return;
+        }
+#endif
 #endif
         (void)host();  // Compose only after verify returned.
         load_plugins();

@@ -44,15 +44,26 @@ mis_status upload(void* ctx,mis_engine_texture* raw,const mis_rgba_frame* f){
        FAILED(dev->GetDeviceRemovedReason()))return MIS_STATUS_RESOURCE_ERROR;
     return MIS_STATUS_OK;
 }
+#ifdef MIS_JOINT_VIEWS
+// Owned by live until release. A failed restore retains the binding and view.
+Image* attached{};
+#endif
 mis_status attach(void*,mis_engine_texture* raw,void*,mis_engine_binding** out){
     auto img=reinterpret_cast<Image*>(raw);
     *out=nullptr;
     if(!ops.install(img->grant,img->view.Get()))return MIS_STATUS_RESOURCE_ERROR;
+#ifdef MIS_JOINT_VIEWS
+    attached=img;
+#endif
     *out=reinterpret_cast<mis_engine_binding*>(img);
     return MIS_STATUS_OK;
 }
 void detach(void*,mis_engine_binding* raw){
     auto img=reinterpret_cast<Image*>(raw);
+#ifdef MIS_JOINT_VIEWS
+    if(!attached)return; // already restored by invalidate before final release
+    attached=nullptr;
+#endif
     if(ops.restore(img->grant,img->view.Get())==Restore::fault)fault=true;
 }
 void destroy(void*,mis_engine_texture* raw){delete reinterpret_cast<Image*>(raw);}
@@ -70,6 +81,9 @@ int present(const char* key,uint32_t w,uint32_t h,const void* rgba,void** out){
     if(!ops.resolve(key,g) || !g.world || !g.revision || !g.audience || !g.caller ||
        !g.windows || g.distinctAudiences!=1 || !g.dedicated || !g.complete ||
        !g.localSinglePlayer || !g.dispatch || !g.original || g.width!=w || g.height!=h)return 0;
+#ifdef MIS_JOINT_VIEWS
+    if(!life::publishable(g.world))return 0;
+#endif
     mis_surface* s=nullptr;
     if(mis_surface_create_backed(w,h,&backend,&s)!=MIS_STATUS_OK)return 0;
     mis_rgba_frame frame{static_cast<const uint8_t*>(rgba),w,h,w*4};
@@ -83,6 +97,9 @@ int present(const char* key,uint32_t w,uint32_t h,const void* rgba,void** out){
     return 1;
 }
 void close(void* id){
+#ifdef MIS_JOINT_VIEWS
+    if(!life::current())return;
+#endif
     if(here() && id && id==current)invalidate();
 }
 }
@@ -100,6 +117,12 @@ void bind(mis_host& h){
 bool invalidate() noexcept {
     if(!here() || busy)return false;
     Guard lock;
+#ifdef MIS_JOINT_VIEWS
+    if(attached){
+        if(ops.restore(attached->grant,attached->view.Get())==Restore::fault)return false;
+        attached=nullptr;
+    }
+#endif
     auto old=live; live=nullptr; current=nullptr;
     if(old)mis_surface_release(old);
     return !fault;
@@ -107,6 +130,9 @@ bool invalidate() noexcept {
 bool shutdown() noexcept {
     if(!here() || busy)return false;
     const bool ok=invalidate();
+#ifdef MIS_JOINT_VIEWS
+    if(!ok)return false;
+#endif
     owner=0; ops={}; sealed=true;
     return ok;
 }

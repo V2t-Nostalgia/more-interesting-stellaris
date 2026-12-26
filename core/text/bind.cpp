@@ -62,7 +62,7 @@ void* select_once(void* out,const Name* name,void* scope,Flag* persistent,Flag* 
         std::string_view selected;
         const void* effective=nullptr;
         if(!service.inspect(out,selected,effective) ||
-           !text_source::permits(approved,key,selected,world,ref,effective,publisher(key)) ||
+           !text_source::permits(approved,key,selected,world,ref,effective,publisher(key,approved.registration)) ||
            life::fenced() || services::closed() || state.load()!=State::ready) return result;
         auto p=lookup(key,ref);
         if(!p) return result;
@@ -92,6 +92,26 @@ void write(const char* key,const char* value) noexcept {
     } catch(...) {}
 }
 }
+uint64_t approve(void* image,text_source::Publisher entry,std::string_view key,
+                 uint64_t scopes,const char* (*getter)(mis_call*)) noexcept {
+    if (!image || !entry || !getter || !here() || !bound || !attached || !service.accept ||
+        state.load()!=State::ready || services::closed()) return 0;
+    const auto module=static_cast<HMODULE>(image);
+    auto owned=[module](auto fn) {
+        HMODULE ownerImage{};
+        return GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+            GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+            reinterpret_cast<LPCWSTR>(fn),&ownerImage) && ownerImage==module;
+    };
+    if (!owned(entry) || !owned(getter) ||
+        GetProcAddress(module,"mis_plugin")!=reinterpret_cast<FARPROC>(entry)) return 0;
+    // Unique on this system until reboot. Never serialize or reuse a grant.
+    LUID id{};
+    if (!AllocateLocallyUniqueId(&id)) return 0;
+    const auto receipt=(uint64_t(uint32_t(id.HighPart))<<32)|id.LowPart;
+    if (!receipt || !service.accept(image,entry,key,scopes,receipt)) return 0;
+    return !services::closed() && state.load()==State::ready ? receipt : 0;
+}
 void registry(decltype(mis_host::text) reg,Lookup fn) noexcept {
     if(!here() || bound || state.load()!=State::ready) return;
     add=reg;lookup=fn;
@@ -99,7 +119,7 @@ void registry(decltype(mis_host::text) reg,Lookup fn) noexcept {
 void bind(mis_host& h) {
     if(!here() || bound || state.load()!=State::ready) return;
     bound=true;
-    if(attached && add && lookup && !h.text) h.text=add;
+    if(attached && service.accept && add && lookup && !h.text) h.text=add;
     if(!entries.empty() && !h.write) h.write=write;
 }
 bool prepare(Direct d,Keys k,std::span<const std::string_view> names) noexcept {

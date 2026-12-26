@@ -11,6 +11,7 @@ struct PublicRoute {
     uint64_t epoch;
     const void* definition;
     Publisher publisher;
+    uint64_t registration{}; // Host receipt for this exact committed getter.
 };
 inline bool permits(const PublicRoute& trusted, std::string_view function,
                     std::string_view selected, uint64_t epoch, mis_ref ref,
