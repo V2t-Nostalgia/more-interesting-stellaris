@@ -2,7 +2,7 @@
 #include "page_start.h"
 #include "life/withdraw.h"
 #include <optional>
-namespace mis::life { bool sole_page_group(Entry) noexcept; }
+namespace mis::life { bool sole_page_group(Entry) noexcept; bool end_page(Entry) noexcept; }
 namespace mis::page_start {
 namespace {
 thread_local Sources source;
@@ -30,7 +30,7 @@ bool fill(uint64_t n) noexcept {
 }
 bool close() noexcept {
     if(!admitted || !opened || life::word_depth || !lease->withdraw(media::invalidate))return false;
-    spent=true;opened=false;return life::revoke(consumer);
+    spent=true;opened=false;return life::end_page(consumer);
 }
 bool begin(uint64_t id) noexcept {
     if(!admitted || !id || life::current() || life::retiring() || life::word_depth || !text::begin(id))return false;
@@ -40,7 +40,11 @@ bool begin(uint64_t id) noexcept {
     pair.drain(id);return false;
 }
 bool loss(uint64_t id) noexcept {
-    return admitted && !opened && down(id);
+    if(!admitted || opened || !id || !down(id))return false;
+    // Occurrence numbers may repeat only after the prior world fully drained.
+    lease.emplace(source.inspect);
+    consumer=nullptr;spent=false;
+    return true;
 }
 bool attach(life::Edge a,life::Edge b,life::Frame f) noexcept {
     up=a;down=b;pulse=f;

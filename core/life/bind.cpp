@@ -12,7 +12,7 @@ struct Group {
     Entry key;
     std::list<Pair> pairs;
     std::list<Item> ticks;
-    bool dead=false;
+    bool dead=false, page_closed=false;
 };
 std::list<Group> live, draft;
 thread_local bool owner=false;
@@ -65,6 +65,7 @@ bool ready(uint64_t id) noexcept {
     world=latest=id;
     last=0;
     busy=true;
+    for (auto& g:live)g.page_closed=false;
     for (auto& g:live) for (auto& p:g.pairs) {
         if (g.dead || closing) break;
         p.started=true;
@@ -78,7 +79,7 @@ bool update(uint64_t id,uint64_t serial) noexcept {
     last=serial;
     busy=true;
     for (auto& g:live) for (auto& t:g.ticks) {
-        if (g.dead || closing) break;
+        if (g.dead || g.page_closed || closing) break;
         try { t.fn(t.data); } catch (...) { g.dead=true; }
     }
     sweep();
@@ -146,6 +147,18 @@ bool seal() noexcept {
     return !live.empty();
 }
 #ifdef MIS_PAGE_START
+// Retire this page without unregistering the admitted module for future worlds.
+bool end_page(Entry key) noexcept {
+    if(!key || !available() || !current() || word_depth || live.size()!=1)return false;
+    auto& g=live.front();
+    if(g.key!=key || g.dead || g.page_closed || g.pairs.size()!=1 || !g.pairs.front().started)return false;
+    busy=true;
+    g.page_closed=true;
+    finish(g);
+    const bool ok=!g.dead;
+    sweep();
+    return ok;
+}
 bool sole_page_group(Entry key) noexcept {
     if(!key || !available() || !current() || live.size()!=1)return false;
     const auto& group=live.front();

@@ -47,3 +47,12 @@ source input. LICENSE and the root README document the split and format.
 No delivery implementation, test setup or media asset is included.
 
 Manifest SHA-256 a09dd1112268cd551ebeaaca79db7350e6e996ed7c22f7f4a3ecad6f0404b41e
+
+M-029 R35 follows bad82f1987cf059e1c209836dfdeeabd8dec6bd2. The two
+changed sources, core/life/bind.cpp and core/page_start.inc, were unchanged
+between the tested parent 59f0aa9 and bad82f1. The same patch separates
+closing the active page from unregistering the module across worlds.
+It resets the binding only after successful world withdrawal. The manifest
+still covers 70 files. No sample transport or game binding is included.
+
+Manifest SHA-256 c4750e1acbbf10a3bce8801effba1d1ffd3f4ec25403e3f46ac686ac76703042
