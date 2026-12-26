@@ -145,6 +145,14 @@ bool seal() noexcept {
     sealed=true;
     return !live.empty();
 }
+#ifdef MIS_PAGE_START
+bool sole_page_group(Entry key) noexcept {
+    if(!key || !available() || !current() || live.size()!=1)return false;
+    const auto& group=live.front();
+    return group.key==key && !group.dead && group.ticks.size()==1 &&
+           group.pairs.size()==1 && group.pairs.front().started;
+}
+#endif
 bool revoke(Entry key) noexcept {
     if (!owner || !sealed || stopped || closing) return false;
     for (auto& g:live) if (g.key==key && !g.dead) {

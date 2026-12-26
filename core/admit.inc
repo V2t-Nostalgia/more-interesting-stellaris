@@ -43,10 +43,12 @@ bool admit(Entry fn, std::span<const Expected> expected, [[maybe_unused]] void* 
     constexpr bool scoped=false;
 #endif
     // Only trusted delivery can classify a local action. Never fence simulation.
-    if (ok) for (const auto& e:expected) if (e.world_effect) {
+    if (ok) for (const auto& e:expected) if (e.world_effect || e.page) {
         auto i=std::find_if(batch.begin(),batch.end(),[&](const Word& w){return w.name==e.name;});
         if (!scoped || i==batch.end() || !i->run) { ok=false; break; }
+        if (e.page && !e.world_effect) { ok=false; break; }
         i->world_effect=true;
+        i->page=e.page;
     }
 #ifdef MIS_WITH_text
     // Only a committed batch exposes the receipt. A rejected first DLL must

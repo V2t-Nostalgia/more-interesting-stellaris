@@ -1,6 +1,9 @@
 #include "life/bind.h"
 // SPDX-License-Identifier: MPL-2.0
 #include "words.h"
+#ifdef MIS_WITH_life
+#include "page_fill.h"
+#endif
 #include "services.h"
 #include "text/bind.h"
 #include "profile.h"
@@ -78,7 +81,7 @@ struct Word {
     Getter get;
     text_source::Publisher publisher{};
     uint64_t registration{};
-    bool world_effect{};
+    bool world_effect{}, page{};
     Slot factory[2]{};
     Slot methods[30]{};
 };
@@ -196,6 +199,8 @@ void execute(Object* self, const Scope* scope) {
     if (item.positive && scope && (item.word->scopes & scope->kind)) {
 #ifdef MIS_WITH_life
         if (item.word->world_effect && !life::current()) return;
+        if (item.word->page && (!item.word->run || self->methods!=item.word->methods ||
+            !page_fill::allows(item.word->publisher,item.word->name,self,scope,scope->kind,scope->id,item.args))) return;
 #endif
         dispatch(item,scope,[&](mis_call& c){item.word->run(&c);return true;});
     }
@@ -306,6 +311,9 @@ text_source::Publisher text::publisher(std::string_view key,uint64_t registratio
 
 const mis_host* host() {
     static const mis_host api = [] {
+#ifdef MIS_WITH_life
+        page_fill::freeze();
+#endif
 #ifdef MIS_WORD_BORROW
         refs::frozen=true;
 #endif

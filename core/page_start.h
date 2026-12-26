@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+#include "page_fill.h"
+#include "text/bind.h"
+#include "media/provider.h"
+namespace mis::page_start {
+// Store callbacks only. All edges synchronous on the same verified owner thread.
+// begin after seal; close BEFORE losing a receiver; loss after close. No synthetic ids.
+using Edge=life::Edge;
+using Open=bool (*)() noexcept;
+using Fill=bool (*)(uint64_t serial) noexcept;
+using Close=bool (*)() noexcept;
+using Install=bool (*)(Edge begin,Edge loss,Open open,Fill fill,Close close) noexcept;
+struct Sources {
+    page_fill::Permit permit{};
+    page_fill::Inspect inspect{};
+    text::Direct direct{};
+    media::Provider surface{};
+    Install install{};
+    life::Remove remove{};
+};
+bool stage_native() noexcept; // called after verify and before any service is prepared
+Sources verified_sources() noexcept; // one private link input, called after profile validation
+bool owns() noexcept; // provider rechecks in context before reading or installing
+}

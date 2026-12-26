@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "page_start.h"
+#include "life/withdraw.h"
+#include <optional>
+namespace mis::life { bool sole_page_group(Entry) noexcept; }
+namespace mis::page_start {
+namespace {
+thread_local Sources source;
+thread_local life::Edge up,down;
+thread_local life::Frame pulse;
+thread_local life::TextMedia pair;
+thread_local std::optional<page_fill::Binding> lease;
+thread_local bool admitted,opened,spent;
+thread_local life::Entry consumer;
+bool open() noexcept {
+    if (!admitted || !lease || opened || spent || life::word_depth || !life::current()) return false;
+    text_source::PublicRoute route{};
+    if (!lease->open())return false;
+    opened=true;
+    if(!source.direct.authorize(route) || !route.definition || route.epoch!=life::current() ||
+       !life::sole_page_group(route.publisher) || route.registration!=lease->receipt() ||
+       text::publisher(route.function,route.registration)!=route.publisher || !lease->owns()){
+        opened=false;spent=true;return false;
+    }
+    consumer=route.publisher;
+    return true;
+}
+bool fill(uint64_t n) noexcept {
+    return admitted && opened && !life::word_depth && lease->before_fill(n,pulse);
+}
+bool close() noexcept {
+    if(!admitted || !opened || life::word_depth || !lease->withdraw(media::invalidate))return false;
+    spent=true;opened=false;return life::revoke(consumer);
+}
+bool begin(uint64_t id) noexcept {
+    if(!admitted || !id || life::current() || life::retiring() || life::word_depth || !text::begin(id))return false;
+    if(!pair.arm(id,[](uint64_t)noexcept{return text::end();},
+                       [](uint64_t)noexcept{return media::invalidate();})){text::end();return false;}
+    if(up(id))return true;
+    pair.drain(id);return false;
+}
+bool loss(uint64_t id) noexcept {
+    return admitted && !opened && down(id);
+}
+bool attach(life::Edge a,life::Edge b,life::Frame f) noexcept {
+    up=a;down=b;pulse=f;
+    return a && b && f && source.install(begin,loss,open,fill,close);
+}
+void detach() noexcept {
+    admitted=false;
+    source.remove();
+    lease.reset();source={};
+}
+bool prepare() noexcept {
+    if(!stage_native())return false;
+    source=verified_sources();
+    auto& d=source.direct;
+    if(!source.permit || !source.inspect || !source.install || !source.remove ||
+       !d.original || !d.accept || !d.inspect || !d.authorize || !d.assign || !d.snapshot || !d.open || !d.close)return false;
+    lease.emplace(source.inspect);
+    return page_fill::prepare(source.permit) && life::connect(nullptr,attach,detach,
+           [](uint64_t id)noexcept{return pair.drain(id);}) &&
+           text::prepare(d,{},{}) && media::prepare(source.surface);
+}
+}
+bool owns() noexcept {return admitted && opened && lease && lease->owns();}
+}

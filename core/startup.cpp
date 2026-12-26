@@ -13,6 +13,12 @@
 #include <fstream>
 #include <vector>
 
+#if defined(MIS_PAGE_START)
+#if defined(MIS_PLANET_START) || !defined(MIS_WITH_life) || !defined(MIS_WITH_text) || !defined(MIS_WITH_media) || !defined(MIS_JOINT_VIEWS)
+#error A single verified owner and all three presentation services are required
+#endif
+#include "page_start.inc"
+#endif
 #ifdef MIS_PLANET_START
 #if !defined(MIS_WITH_life) || !defined(MIS_WITH_refs) || !defined(MIS_WITH_script)
 #error Planet startup requires life, refs and script
@@ -135,7 +141,7 @@ void diagnostic(const char* message) {
 
 extern "C" __declspec(dllexport) void mis_start() noexcept {
     if (services::closed()) return;
-#ifdef MIS_PLANET_START
+#if defined(MIS_PLANET_START) || defined(MIS_PAGE_START)
     static bool attempted=false;
     if(attempted)return;
     attempted=true;
@@ -160,9 +166,18 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
         }
 #endif
 #endif
+#ifdef MIS_PAGE_START
+        if(!page_start::prepare()){
+            abort_startup("page source unavailable");
+            return;
+        }
+#endif
         (void)host();  // Compose only after verify returned.
         load_plugins();
         if (!finish_plugins()) {
+#ifdef MIS_PAGE_START
+            abort_startup("page consumer unavailable");
+#endif
 #ifdef MIS_PLANET_START
             if(prepared)abort_startup("planet source without active words");
 #endif
@@ -173,6 +188,8 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
         }
 #ifdef MIS_PLANET_START
         else planet_start::admitted=prepared;
+#elif defined(MIS_PAGE_START)
+        else page_start::admitted=true;
 #endif
     } catch (...) {
         abort_startup("MIS disabled: plugin initialization failed");
