@@ -77,3 +77,14 @@ covers the example under MIT. The root README links the guide. No save,
 binary, deployment script or platform binding is included.
 
 Manifest SHA-256 68b82847374571cea4822bf1f2fd6b4f2d8ba20003301f2a60397a4a0c44ff8c
+
+M-034 R15 follows 7a63421881e1671efb7a3ff223aa52ca3f0fb59a. The 86-file manifest
+adds the examples/orbitpost/ tutorial and byte copies of the six Mod
+files used in all six M-029 R37 single-player runs. The guide adapts
+the R37 L3 and L5 notes and recorded results. Those runs used Hello
+from 1ea10b4 and Beacon from M-029 R36. Each plugin combination ran
+twice with one Mod. The alternate target selection is illustrative.
+LICENSE covers the tutorial and Mod under MIT. The root README links
+the tutorial. No plugin source, binary or saved game was added.
+
+Manifest SHA-256 a837a742188fca9642bcffa193d44f9ff81260cd68bfa34b8396755125e0f365

@@ -55,6 +55,14 @@ planets in your own game, mark each in turn in one synchronous event,
 and check the script fallback without the DLL. The example is source
 only and does not change the default installation.
 
+## Combine two plugins in one story
+
+[The Last Lighthouse · 最后一班引航船](examples/orbitpost/README.md) uses the
+existing Hello and Beacon plugins from one ordinary Mod. Follow the
+Chinese tutorial to move a light while keeping a message on its original
+planet, then compare what players see with either plugin absent. Enable
+only this story's Mod for the exercise.
+
 ## Source record
 
 The tracked source snapshot is listed in provenance/source.json. Paths are relative to this directory. Each value is a SHA-256 digest of the original bytes. The README, Git metadata files and provenance files are packaging additions. Verify them separately from the source snapshot. This branch contains no game executable, profile generator, game data, game harness or test DLL. Run build checks separately from in-game acceptance.

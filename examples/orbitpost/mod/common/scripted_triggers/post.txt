@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+# The fallback never sets this flag.
+mis_is_hello = {
+    has_planet_flag = mis_hello_$message$
+}
+
+orbit_has_beacon = { always = no }
