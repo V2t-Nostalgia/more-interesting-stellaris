@@ -129,3 +129,11 @@ public ABI are unchanged. The game binding, diagnostic plugin and local
 responder used in the two-letter runs are not included.
 
 Manifest SHA-256 4084bfa1e284c8a09d17f859847c59ef4811d11765fcdb1815d656e1c5d04c70
+
+M-040 R5 follows 9a6ee3efecfdccba1e4f414c22a08386f8ec3d7b. The 107-file
+manifest updates only examples/eventfilm/README.md. The single-window
+runs used the unchanged Mod from 72c6f5c with a connected host. The guide
+now covers MP4 input, the generated still, playback and native dismissal
+with and without the plugin. No media or game bindings are included.
+
+Manifest SHA-256 e391368649836f7bfc07978818c7d8d9ecf9bb816fccaebc6194e6ea71542875
