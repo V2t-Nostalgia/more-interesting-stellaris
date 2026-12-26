@@ -20,6 +20,9 @@ MIT (LICENSES/MIT.txt)
 * Cove Dispatch (examples/eventfilm/) covers the guide and Mod text
   under MIT. Bring your own media. The importer and plugin under
   eventfilm/ remain subject to the rules below.
+* Harbor Dispatch (examples/mailbox/) includes its CMakeLists.txt,
+  plugin, local responder, guide and Mod files under MIT, including
+  files without inline notices.
 * core/tests/hello.c, the standalone C caller for Hello.
 * README.md, docs/L3.md, .gitattributes, .gitignore and provenance/, including the
   machine-readable digest manifest.

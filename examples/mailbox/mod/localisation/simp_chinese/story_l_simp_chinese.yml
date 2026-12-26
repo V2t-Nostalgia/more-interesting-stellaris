@@ -1,0 +1,7 @@
+﻿l_simp_chinese:
+ mis_external_story.context:0 "帝国是[This.GetName]"
+ mis_external_story.title:0 "港湾快讯"
+ mis_external_story.desc:0 "[Root.m23_desc]"
+ gi26_silent:0 "监听站尚未收到星际来信。"
+ mis_external_story.accept:0 "再收一封"
+ mis_external_story.decline:0 "结束收信"

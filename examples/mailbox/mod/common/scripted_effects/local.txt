@@ -1,0 +1,1 @@
+mis28_local_notice = { log = "M23 local fallback $point$" }

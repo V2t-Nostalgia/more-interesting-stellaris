@@ -71,6 +71,14 @@ only this story's Mod for the exercise.
 script fallback with two separately enabled story Mods. Try either or
 both, compare the branches without Hello and add your own story.
 
+## Receive illustrated letters from a local program
+
+[Harbor Dispatch · 港湾快讯](examples/mailbox/README.md) pairs an SDK
+plugin with a Python responder. Choose a channel and picture in the Mod.
+The responder supplies display content. Event options decide whether to
+request another letter. Running this example requires the page and
+presentation services described in its guide.
+
 ## Source record
 
 The tracked source snapshot is listed in provenance/source.json. Paths are relative to this directory. Each value is a SHA-256 digest of the original bytes. The README, Git metadata files and provenance files are packaging additions. Verify them separately from the source snapshot. This branch contains no game executable, profile generator, game data, game harness or test DLL. Run build checks separately from in-game acceptance.

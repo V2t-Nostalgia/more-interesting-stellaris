@@ -1,0 +1,2 @@
+channel=harbor_news
+picture=GFX_harbor40

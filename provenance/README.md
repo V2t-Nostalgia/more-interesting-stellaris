@@ -137,3 +137,13 @@ now covers MP4 input, the generated still, playback and native dismissal
 with and without the plugin. No media or game bindings are included.
 
 Manifest SHA-256 e391368649836f7bfc07978818c7d8d9ecf9bb816fccaebc6194e6ea71542875
+
+M-029 R40 follows eabf126b9865ffa7eeb53ab3a8a8efdc13455f65. The 120-file
+manifest updates LICENSE and adds 13 original files under examples/mailbox/
+from the R40 example patch based on 9a6ee3efecfdccba1e4f414c22a08386f8ec3d7b.
+The root README links the guide. The Mod, plugin sources and Python peer
+match the two three-letter runs. Those runs additionally used a private
+page binding and build-time observation, neither included here. This
+example uses local files for presentation only. No SDK changes.
+
+Manifest SHA-256 4b379e5b4328bc35238999d00489a7372903940d231182a1ebc2a4b5f889cc43

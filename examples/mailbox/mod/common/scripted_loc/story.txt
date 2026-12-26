@@ -1,0 +1,1 @@
+defined_text = { name = m23_desc default = gi26_silent }

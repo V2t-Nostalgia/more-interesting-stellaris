@@ -1,0 +1,26 @@
+# 用同一事件收下一封信
+
+这里的 Mod 决定故事走向。外部程序只提供一段正文和一张 16×12 的 RGBA 图。每次开窗各自申请一封。程序和 DLL 都不接收选项编号。
+
+## 作者改哪里
+
+1. 在 mod/mis/mailbox.txt 写一次声明。第一行 channel=harbor_news，第二行 picture=GFX_harbor40。UTF-8 无 BOM。频道允许 1 到 48 个小写字母、数字、下划线或短横线。改频道只改第一行，例如 deep_orbit。示例后端按请求里的频道选择标题前缀。
+2. 换图键时，同步改第二行、mod/interface/m23story.gfx 的 name、mod/events/story.txt 的 picture。保留原版静态底图。配套的内部实机提供方只接受已核准专图，键连 GFX_ 不超过 15 个 ASCII 字符，换键需重新核准装配。不要覆盖公共贴图。
+3. 在 mod/events/story.txt 中，选项一隔天再次排入同一事件。选项二只记录结束。可在第一项增加自己的原版条件。启动事件每国仅排一次，测试存档无需改动。标题、两个选项和未收信时的文字在简体中文翻译中。
+4. 修改 responder.py 里的 generate 可以替换内容。保留紧凑 UTF-8 JSON 的字段顺序、请求号、频道与图像尺寸。正文不超过 384 字节，使用无格式普通文字。拒绝转义、控制字符和脚本占位符。应答中没有指令或脚本字段。
+
+## 单独编译和运行
+
+在 Windows x64 的 VS 开发环境，从本目录运行
+
+```
+cmake -S . -B out -G Ninja -DCMAKE_BUILD_TYPE=Release -DMIS_INCLUDE=C:/sdk/include
+cmake --build out --parallel 1
+python -B -X utf8 responder.py D:/PrivateSession/game/mis/mailbox
+```
+
+最后一行使用本场隔离游戏可执行文件旁预先建立的空私有目录。只启动一个应答程序。每封由插件生成随机请求号，写完才发布 .request。应答程序收到后生成内容，写完才发布同名 .sent。留存两份文件供核对，结束游戏后用 Ctrl+C 停止服务。下一局用新目录。勿与不可信进程共享目录，随机号仅供关联。
+
+## 装配条件
+
+独立编译依赖安装头 mis/mis.h 和系统库。运行需要同一受检宿主提供声明读取、世界生命周期、帧、文字、媒体，并在唯一有效页面打开和撤回时分别同步调用 notice_begin 和 notice_retire。两者是本示例的配套入口，未新增 SDK 槽。仅有默认五项或只有脚本标记都不会发信。宿主须保留模块直至异步工作结束。缺失提供方时保留原版文字、静态图和两个选项。此目录不含游戏加载器、授权、系统配置或实验记录器。
