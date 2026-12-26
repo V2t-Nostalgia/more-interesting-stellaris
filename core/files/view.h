@@ -21,6 +21,9 @@ struct Reader {
     int (*close)(void*);
     // A delivery can require the exact mounted bytes to match its reviewed input.
     bool (*accept)(std::string_view,std::string_view){};
+    // Additional exact paths to include without enumerating their parent.
+    // The delivery owns these names for the lifetime of the reader.
+    std::span<const std::string_view> required{};
 };
 #ifdef MIS_FILM_SOURCE
 // Reserve read-only slots before the mounted view exists. Reads still

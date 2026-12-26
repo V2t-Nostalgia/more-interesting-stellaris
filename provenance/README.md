@@ -168,3 +168,12 @@ root README links it. No site assets, private window binding or game
 profile are included. No public ABI changes.
 
 Manifest SHA-256 379c74cff4370fa1be869b254b8cf18ff691771b0e20beb7a4de25c3cb6fd317
+
+M-040 R8 follows c6fd9406590141f04799ba44c549bc1f27f7a9e1. The 130-file manifest
+updates core/files/files.cpp, core/files/view.h and core/media/film.h
+from the joint resource patch tested on 613e48fbe4f834b4b368a359a526c1306456a2ea.
+The intervening posttext example did not change these files. The resource
+guide adds the text and video composition used by those runs. No public
+ABI changes, site content, private host binding or media are included.
+
+Manifest SHA-256 f3f73990049fc01046ddb83baed44807309c02d097eb0db2132e120b988e1a46

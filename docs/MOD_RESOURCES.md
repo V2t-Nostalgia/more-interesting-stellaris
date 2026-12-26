@@ -41,3 +41,23 @@ selects the union of approved directories for its plugins and captures once
 per view. Each consumer still validates its own format. Existing snapshot
 limits and virtual path rules apply. This facility grants no additional
 plugin permissions, provides no runtime writes and assumes one unpacked Mod.
+
+## Share one view between text and video
+
+When a plugin needs an individual file alongside the directories captured
+for another plugin, set the internal Reader.required span to the exact
+virtual paths. The host owns the span and the strings for the lifetime of
+the reader. Deduplicate the requested paths before capture. Include at
+least one directory in the capture call.
+
+For example, a host can supply mis/controls.txt for the text plugin at
+registration, then include that same reviewed path in Reader.required
+when capturing mis/event_media and mis/event_videos after mounting.
+This avoids listing the entire mis directory. The same acceptance check
+applies to each required file. If joint capture fails, the film provider
+does not signal world readiness with an incomplete view.
+
+Both plugins can use one event window. A text update changes the existing
+control without reopening the media slot. On navigation, release the old
+slot before the original action. Each new window resolves its own controls
+and picture. This requires a host with both providers connected.

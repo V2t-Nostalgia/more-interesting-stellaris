@@ -140,6 +140,11 @@ bool capture(Reader r, span<const string_view> dirs) {
         for (auto dir : dirs) {
             if (!valid(dir) || !v->directory(dir) || !visited.emplace(dir).second) return false;
         }
+        if (r.required.size() > max_items) return false;
+        for (auto path : r.required) {
+            if (!valid(path) || !load(*v, r, string(path))) return false;
+            ++count;
+        }
         v->scanned.insert(visited.begin(), visited.end());
         for (auto& dir : visited) {
             if (r.directory(dir.c_str()) != 1) return false;
@@ -154,7 +159,7 @@ bool capture(Reader r, span<const string_view> dirs) {
                 int kind = r.directory(path.c_str());
                 if (kind == 1) {
                     if (!v->directory(path)) return false;
-                } else if (kind != 0 || !load(*v, r, path)) return false;
+                } else if (kind != 0 || (!v->data.contains(path) && !load(*v, r, path))) return false;
             }
         }
         active = std::move(v);

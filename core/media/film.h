@@ -88,7 +88,10 @@ inline bool entered(uint64_t id) noexcept {
     constexpr std::string_view dirs[]{"mis/event_media","mis/event_videos"};
     // Startup precedes Mod mounting. A missing view leaves the native image alone.
     files::stop();
-    if(!files::capture(mounted,dirs))diagnostic("film resource capture failed");
+    if(!files::capture(mounted,dirs)){
+        diagnostic("film resource capture failed");
+        if(!mounted.required.empty())return false;
+    }
     return ready(id);
 }
 inline bool subscribe(life::Edge enter,life::Edge leave,life::Frame tick) noexcept {
