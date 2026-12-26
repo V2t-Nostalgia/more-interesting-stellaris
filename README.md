@@ -24,9 +24,32 @@ cmake --build out/groups --parallel 1
 cmake --install out/groups --prefix out/groups-install
 ~~~
 
+## Check the installed Hello plugin from C
+
+After the default install, run these commands from the repository root in
+the same x64 developer prompt. Use only a trusted Hello DLL.
+
+~~~bat
+cl /nologo /TC /std:c11 /W4 /WX /O2 /DNDEBUG /Iout\install\include core\tests\hello.c /Foout\hello_test.obj /Feout\hello_test.exe
+out\hello_test.exe out\install\mis\plugins\hello.dll
+~~~
+
+Expect PASS hello_abi and exit code 0. The caller uses the installed
+header and loads the C++ DLL by path. No Hello import library, Python,
+game or running host is required. With a prebuilt installation you only
+need core/tests/hello.c, include/mis/mis.h and mis/plugins/hello.dll in
+the layout above, plus the C toolchain and the DLL's runtime dependencies.
+
+The caller supplies five baseline functions. It checks ABI rejection,
+both planet declarations, argument copying, object kind and id, missing
+and empty messages, diagnostics and replacement. It calls the condition
+directly with a country as a negative test. Game dispatch and registration
+approval are outside this check. Treat every optional slot independently
+and check all required functions before registering anything.
+
 ## Source record
 
-The tracked source snapshot is listed in provenance/source.json. Paths are relative to this directory. Each value is a SHA-256 digest of the original bytes. The README, Git metadata files and provenance files are packaging additions. Verify them separately from the source snapshot. This branch contains no game executable, profile generator, game data, harness or test DLL. Run build checks separately from in-game acceptance.
+The tracked source snapshot is listed in provenance/source.json. Paths are relative to this directory. Each value is a SHA-256 digest of the original bytes. The README, Git metadata files and provenance files are packaging additions. Verify them separately from the source snapshot. This branch contains no game executable, profile generator, game data, game harness or test DLL. Run build checks separately from in-game acceptance.
 
 ## Licensing
 

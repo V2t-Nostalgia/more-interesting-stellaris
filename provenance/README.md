@@ -56,3 +56,13 @@ It resets the binding only after successful world withdrawal. The manifest
 still covers 70 files. No sample transport or game binding is included.
 
 Manifest SHA-256 c4750e1acbbf10a3bce8801effba1d1ffd3f4ec25403e3f46ac686ac76703042
+
+M-034 R13 follows 6972c9f5d2a8792f9b5c30af7d60cc1465e9e376. The 71-file manifest
+adds the MIT caller core/tests/hello.c, adapted from the project's earlier
+MIT Hello C test (SHA-256
+7ebc42c8acfca62c51cd668283ba365d58a0dde1eacfa07410367d93f1dae913).
+It loads the installed sample dynamically. LICENSE lists the caller and
+core/include/mis/mis.h changes only comments. The root README adds the
+offline check. Hello, build targets and the SDK layout are unchanged.
+
+Manifest SHA-256 c17999a90718ad00b23baff70189a4c7ac3fb6a0b58eb47068bc07522bb8cdfe
