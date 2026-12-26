@@ -88,3 +88,12 @@ LICENSE covers the tutorial and Mod under MIT. The root README links
 the tutorial. No plugin source, binary or saved game was added.
 
 Manifest SHA-256 a837a742188fca9642bcffa193d44f9ff81260cd68bfa34b8396755125e0f365
+
+M-034 R16 follows 16fc29b677bfd3b3139a792c4e834c7d2728eb94. The 87-file
+manifest adds docs/L3.md under MIT and updates LICENSE. The root README
+links the guide adapted from the MIS community L3 notes. Declarations
+come from core/include/mis/mis.h. Contracts follow the registration,
+dispatch and provider sources in core/, the C caller in core/tests/
+and the three existing examples. No ABI or installation changes.
+
+Manifest SHA-256 e44efbddadb60e8e5fbb11ff0fd119918e375ff74b8bec49573584267259ecd6

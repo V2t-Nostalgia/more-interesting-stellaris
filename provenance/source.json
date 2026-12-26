@@ -1,6 +1,6 @@
 {
   "CMakeLists.txt": "ffb4ace3e7c68252c2afe9c73a5119ead2a97a89b13068da6792fcfa9490a66e",
-  "LICENSE": "152a1d9dac7a5db121c560a7d2e43dcdf831cfc3655e93b4bef685f2b1879b7d",
+  "LICENSE": "0810705aabac3886daf64321946f37a6f2c33e311f347fc940add95da8738bdf",
   "LICENSES/MIT.txt": "9bcff0c27897a1155383a3852d19ce4c661fcaca140de8f2f28a117f2eaf6663",
   "LICENSES/MPL-2.0.txt": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
   "core/admit.inc": "b11ef8f75b208fbf749c4071b08befd97b5718b6f8ecd876041e3b1464cdafff",
@@ -50,6 +50,7 @@
   "core/words.cpp": "66beaf80a0149154e5598b7580185aeeef25b3fd373c3d7a6ae07c641ef30928",
   "core/words.h": "02edceb82f1e6831858fb1f2b81fcbdba13f586bb63a581ee73e2ffda290032a",
   "delivery.cmake": "dd8c7173aeefab57f7633c4c81918ccab7cf28d801f228245bac718b4f8d8c50",
+  "docs/L3.md": "e924625c67639ae7785495ab2de5e8a45286861f7b69a70d4413fa4ff2ec6c7f",
   "eventfilm/import.py": "bc88ea8f189d321717280745d02e0fd13af269c128fa7382685b83c1d0288d4c",
   "eventfilm/player.cpp": "93c1e2b941704de16ea39664730916843e96fad31dce75e6d9736f2a30f581b3",
   "eventfilm/player.h": "d55616524732a3afb02dd349475f4034886e5687926f569bd332bcb4678f577d",

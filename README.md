@@ -3,6 +3,8 @@
 
 Private Windows x64 integration branch. These sources build the host, SDK, media libraries and the Hello example. No game installation or private build tooling is required to build. The default host exposes the five baseline functions. Compiling optional groups does not supply a running game, a compatible profile, a trusted provider or permission to use it.
 
+[插件作者手册 · 三个示例与 19 项 SDK 契约](docs/L3.md)
+
 ## Clean build
 
 Install the Visual Studio 2022 C++ x64 tools, a Windows SDK, CMake 3.20 or newer, Ninja and the headers from nlohmann/json v3.12.0. Use that release's complete include directory, with nlohmann/json.hpp immediately underneath it. No JSON library needs to be linked. Open an x64 Native Tools command prompt with CMake and Ninja on PATH. From the root of a fresh checkout, set JSON_ROOT to the absolute include directory and run the following commands.
