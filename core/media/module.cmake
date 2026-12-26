@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 # Include after host_objects, mis_surface and mis_core in the slice root.
 # Keep T-440 internal when linking it into the DLL. No SDK changes.
 set(_media_inc "${CMAKE_CURRENT_BINARY_DIR}/private_media")

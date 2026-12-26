@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 #include "mis/event_media.h"
 
 #include <algorithm>

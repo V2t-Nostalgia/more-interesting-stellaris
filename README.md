@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: MIT -->
 # MIS foundation
 
 Private Windows x64 integration branch. These sources build the host, SDK, media libraries and the Hello example. No game installation or private build tooling is required to build. The default host exposes the five baseline functions. Compiling optional groups does not supply a running game, a compatible profile, a trusted provider or permission to use it.
@@ -26,3 +27,9 @@ cmake --install out/groups --prefix out/groups-install
 ## Source record
 
 The tracked source snapshot is listed in provenance/source.json. Paths are relative to this directory. Each value is a SHA-256 digest of the original bytes. The README, Git metadata files and provenance files are packaging additions. Verify them separately from the source snapshot. This branch contains no game executable, profile generator, game data, harness or test DLL. Run build checks separately from in-game acceptance.
+
+## Licensing
+
+See [LICENSE](LICENSE) for the file boundaries and the full texts in
+[LICENSES](LICENSES/). Include the applicable notices with distributions.
+The ten-file build check does not package license documents.

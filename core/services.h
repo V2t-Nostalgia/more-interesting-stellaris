@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 #pragma once
 // Only after a pending startup abort, at a quiescent owner-thread boundary.
 namespace mis { bool retry_startup_stop() noexcept; }

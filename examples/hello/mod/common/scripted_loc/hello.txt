@@ -1,1 +1,2 @@
+# SPDX-License-Identifier: MIT
 defined_text = { name = mis_hello_caption default = mis_hello_caption_default }

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: MIT
 #pragma once
 #include <mis/mis.h>
 namespace mis::life {

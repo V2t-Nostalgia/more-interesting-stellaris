@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 #include "services.h"
 #include "words.h"
 #include "groups.inc"

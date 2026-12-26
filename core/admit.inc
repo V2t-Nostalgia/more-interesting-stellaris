@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 // Included inside namespace mis in words.cpp. Serialized startup only.
 namespace {
 using Entry = void (*)(const mis_host*);

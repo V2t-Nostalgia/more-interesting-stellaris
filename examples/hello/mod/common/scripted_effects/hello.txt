@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 mis_hello = {
     if = {
         limit = { NOT = { mis_is_hello = { message = $message$ } } }

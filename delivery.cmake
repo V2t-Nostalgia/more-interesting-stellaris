@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 # Trusted delivery input. Each row is an existing mis::Expected initializer.
 function(expect_words dll rows)
     string(STRIP "${rows}" rows)

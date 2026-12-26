@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 #include "mis/engine_adapter.h"
 
 extern "C" MIS_API mis_status mis_surface_backend_validate(

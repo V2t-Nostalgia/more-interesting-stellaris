@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 set(MIS_GROUPS "" CACHE STRING "Semicolon separated frozen group names")
 set(known life files refs script text media)
 foreach(name IN LISTS MIS_GROUPS)

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 #pragma once
 #include "text/bind.h"
 #include "media/provider.h"

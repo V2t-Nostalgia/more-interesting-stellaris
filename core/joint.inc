@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 // Private integration, same verified owner and dispatch thread.
 #include "life/withdraw.h"
 #include "views.h"

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: MIT
 #pragma once
 #include "page_fill.h"
 #include "text/bind.h"

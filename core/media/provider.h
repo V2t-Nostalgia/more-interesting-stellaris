@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: MIT
 #pragma once
 #include <d3d11.h>
 #include <wrl/client.h>

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 // Private single owner, world-only. Included by startup.cpp after verification code.
 #ifdef MIS_JOINT_VIEWS
 #include "joint.inc"
