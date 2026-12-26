@@ -118,3 +118,14 @@ generated assets or game bindings are included. The root README links
 the guide. No importer, plugin or SDK changes.
 
 Manifest SHA-256 a88b04277a3f9d167c866b3bd2408e5fcdc0e024459170ec142cce69275e7f79
+
+M-029 R39 follows 72c6f5c6ae42eeddee52aac8b4dbb7df05033efe. The 107-file
+manifest updates core/page_start.h and core/page_start.inc from the R39
+product patch tested on 37cc74adeb92562f08e4bc7f58d252877cb6412b.
+The intervening example commits left core unchanged. An admitted publisher
+may synchronously retire a page after withdrawing its image, preserving
+the world and occurrence watermark. The default single-page path and
+public ABI are unchanged. The game binding, diagnostic plugin and local
+responder used in the two-letter runs are not included.
+
+Manifest SHA-256 4084bfa1e284c8a09d17f859847c59ef4811d11765fcdb1815d656e1c5d04c70

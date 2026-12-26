@@ -30,7 +30,12 @@ bool fill(uint64_t n) noexcept {
 }
 bool close() noexcept {
     if(!admitted || !opened || life::word_depth || !lease->withdraw(media::invalidate))return false;
-    spent=true;opened=false;return life::end_page(consumer);
+    spent=true;opened=false;
+    if(!source.retire_page)return life::end_page(consumer);
+    if(!life::sole_page_group(consumer) || !source.retire_page(consumer))return false;
+    // Keep the binding's occurrence watermark and the world's frame sequence.
+    consumer=nullptr;spent=false;
+    return true;
 }
 bool begin(uint64_t id) noexcept {
     if(!admitted || !id || life::current() || life::retiring() || life::word_depth || !text::begin(id))return false;

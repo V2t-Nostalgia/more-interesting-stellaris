@@ -16,6 +16,9 @@ struct Sources {
     page_fill::Inspect inspect{};
     text::Direct direct{};
     media::Provider surface{};
+    // Optional, synchronous per-page cleanup by the admitted publisher.
+    // No world transition. A failed cleanup seals this page source.
+    bool (*retire_page)(life::Entry) noexcept{};
     Install install{};
     life::Remove remove{};
 };
