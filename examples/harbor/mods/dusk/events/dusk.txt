@@ -1,0 +1,47 @@
+namespace = watchdusk
+event = {
+    id = watchdusk.1
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        every_country = {
+            limit = { is_multiplayer = no is_ai = no exists = home_planet }
+            home_planet = {
+                log = "WATCH dusk [This.GetName]"
+                mis_hello = { message = "灯塔已亮" }
+                if = {
+                    limit = { mis_is_hello = { message = "潮水已退" } }
+                    log = "WATCH dusk WRONG"
+                }
+                else_if = {
+                    limit = { mis_is_hello = { message = "灯塔已亮" } }
+                    log = "WATCH dusk matched 灯塔已亮"
+                    owner = { country_event = { id = watchdusk.2 days = 2 } }
+                }
+                else = {
+                    log = "WATCH dusk manual"
+                    owner = { country_event = { id = watchdusk.3 days = 2 } }
+                }
+            }
+            log = "WATCH QUEUED dusk"
+        }
+    }
+}
+country_event = {
+    id = watchdusk.2
+    title = watchdusk.title
+    desc = watchdusk.matched
+    picture = GFX_evt_alien_nature
+    is_triggered_only = yes
+    immediate = { log = "WATCH OPEN dusk matched" }
+    option = { name = watchdusk.ok log = "WATCH ACK dusk" }
+}
+country_event = {
+    id = watchdusk.3
+    title = watchdusk.title
+    desc = watchdusk.manual
+    picture = GFX_evt_alien_nature
+    is_triggered_only = yes
+    immediate = { log = "WATCH OPEN dusk manual" }
+    option = { name = watchdusk.ok log = "WATCH ACK dusk" }
+}

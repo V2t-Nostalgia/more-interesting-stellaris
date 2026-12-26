@@ -97,3 +97,13 @@ dispatch and provider sources in core/, the C caller in core/tests/
 and the three existing examples. No ABI or installation changes.
 
 Manifest SHA-256 e44efbddadb60e8e5fbb11ff0fd119918e375ff74b8bec49573584267259ecd6
+
+M-034 R17 follows 37cc74adeb92562f08e4bc7f58d252877cb6412b. The 99-file
+manifest updates LICENSE and adds examples/harbor/ under MIT. Its eleven
+Mod files preserve the M-029 R38 inputs byte for byte. The guide adapts
+the R38 author notes and eight single-player runs with the host from
+7a63421, with or without its Hello plugin. The common definitions match
+the Hello example. Local paths and the third story are illustrative.
+Only the root README links the new tutorial. No SDK or build changes.
+
+Manifest SHA-256 25dd84c41a708fb08fb87aa2bde350f52b598ec09dfdf25e18d302edaba4234b

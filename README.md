@@ -65,6 +65,12 @@ Chinese tutorial to move a light while keeping a message on its original
 planet, then compare what players see with either plugin absent. Enable
 only this story's Mod for the exercise.
 
+## Share one plugin across independent stories
+
+[Harbor Letters · 港口来信](examples/harbor/README.md) pairs a shared
+script fallback with two separately enabled story Mods. Try either or
+both, compare the branches without Hello and add your own story.
+
 ## Source record
 
 The tracked source snapshot is listed in provenance/source.json. Paths are relative to this directory. Each value is a SHA-256 digest of the original bytes. The README, Git metadata files and provenance files are packaging additions. Verify them separately from the source snapshot. This branch contains no game executable, profile generator, game data, game harness or test DLL. Run build checks separately from in-game acceptance.

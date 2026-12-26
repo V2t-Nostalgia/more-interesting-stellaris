@@ -1,0 +1,47 @@
+namespace = watchdawn
+event = {
+    id = watchdawn.1
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        every_country = {
+            limit = { is_multiplayer = no is_ai = no exists = home_planet }
+            home_planet = {
+                log = "WATCH dawn [This.GetName]"
+                mis_hello = { message = "潮水已退" }
+                if = {
+                    limit = { mis_is_hello = { message = "灯塔已亮" } }
+                    log = "WATCH dawn WRONG"
+                }
+                else_if = {
+                    limit = { mis_is_hello = { message = "潮水已退" } }
+                    log = "WATCH dawn matched 潮水已退"
+                    owner = { country_event = { id = watchdawn.2 days = 1 } }
+                }
+                else = {
+                    log = "WATCH dawn manual"
+                    owner = { country_event = { id = watchdawn.3 days = 1 } }
+                }
+            }
+            log = "WATCH QUEUED dawn"
+        }
+    }
+}
+country_event = {
+    id = watchdawn.2
+    title = watchdawn.title
+    desc = watchdawn.matched
+    picture = GFX_evt_alien_nature
+    is_triggered_only = yes
+    immediate = { log = "WATCH OPEN dawn matched" }
+    option = { name = watchdawn.ok log = "WATCH ACK dawn" }
+}
+country_event = {
+    id = watchdawn.3
+    title = watchdawn.title
+    desc = watchdawn.manual
+    picture = GFX_evt_alien_nature
+    is_triggered_only = yes
+    immediate = { log = "WATCH OPEN dawn manual" }
+    option = { name = watchdawn.ok log = "WATCH ACK dawn" }
+}

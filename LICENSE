@@ -15,6 +15,8 @@ MIT (LICENSES/MIT.txt)
   their original bytes and are covered here without inline notices.
 * The Last Lighthouse tutorial (examples/orbitpost/) and its six original
   Mod files are MIT, including files without inline notices.
+* Harbor Letters (examples/harbor/) includes the guide and all eleven
+  original Mod files under MIT, including those without inline notices.
 * core/tests/hello.c, the standalone C caller for Hello.
 * README.md, docs/L3.md, .gitattributes, .gitignore and provenance/, including the
   machine-readable digest manifest.
