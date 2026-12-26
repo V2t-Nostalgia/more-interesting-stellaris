@@ -1,0 +1,5 @@
+﻿l_english:
+ # SPDX-License-Identifier: MIT
+ covefilm.title:0 "Cove Dispatch"
+ covefilm.desc:0 "A recording has arrived from the cove observatory. The duty officer is waiting for confirmation."
+ covefilm.close:0 "Received. End transmission."

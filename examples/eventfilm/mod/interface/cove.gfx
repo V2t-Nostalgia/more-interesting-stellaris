@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+spriteTypes = {
+    spriteType = {
+        name = "GFX_cove_buoy"
+        textureFile = "gfx/event_pictures/buoy.dds"
+        masking_texture = "gfx/interface/situation_log/event_mask.dds"
+        alwaystransparent = yes
+    }
+}

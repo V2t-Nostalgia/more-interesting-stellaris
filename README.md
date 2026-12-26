@@ -91,6 +91,10 @@ cmake --build out/film --parallel 1
 cmake --install out/film --prefix out/film-install
 ~~~
 
+[Cove Dispatch · 海湾来讯](examples/eventfilm/README.md) walks through
+importing your own clip, wiring an ordinary event, renaming the picture
+and checking the static fallback. The template contains only text.
+
 This adds mis/plugins/eventfilm.dll. The player uses Windows Imaging
 Component and WASAPI. The build includes no game binding or content.
 Playback requires a verified host with a mounted read-only view, a live

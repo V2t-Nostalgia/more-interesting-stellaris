@@ -107,3 +107,14 @@ the Hello example. Local paths and the third story are illustrative.
 Only the root README links the new tutorial. No SDK or build changes.
 
 Manifest SHA-256 25dd84c41a708fb08fb87aa2bde350f52b598ec09dfdf25e18d302edaba4234b
+
+M-034 R18 follows 03373a27507b34536975e7155a48f28991a15354. The 107-file
+manifest updates LICENSE and adds examples/eventfilm/ under MIT. Its
+single-window Mod adapts the author workflow and ordinary event structure
+from M-040 R3 with new keys and original Chinese and English strings.
+The earlier two-window runs used different content. The guide follows
+eventfilm/import.py, the player and src/event_media.cpp. No media,
+generated assets or game bindings are included. The root README links
+the guide. No importer, plugin or SDK changes.
+
+Manifest SHA-256 a88b04277a3f9d167c866b3bd2408e5fcdc0e024459170ec142cce69275e7f79

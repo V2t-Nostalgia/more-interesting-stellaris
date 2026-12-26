@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT
+namespace = covefilm
+event = {
+    id = covefilm.10
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { is_multiplayer = no NOT = { has_global_flag = covefilm_seen } }
+            set_global_flag = covefilm_seen
+            every_country = {
+                limit = { is_ai = no exists = home_planet }
+                country_event = { id = covefilm.1 }
+            }
+        }
+    }
+}
+country_event = {
+    id = covefilm.1
+    title = covefilm.title
+    desc = covefilm.desc
+    picture = GFX_cove_buoy
+    is_triggered_only = yes
+    force_open = yes
+    option = { name = covefilm.close }
+}

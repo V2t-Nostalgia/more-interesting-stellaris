@@ -17,6 +17,9 @@ MIT (LICENSES/MIT.txt)
   Mod files are MIT, including files without inline notices.
 * Harbor Letters (examples/harbor/) includes the guide and all eleven
   original Mod files under MIT, including those without inline notices.
+* Cove Dispatch (examples/eventfilm/) covers the guide and Mod text
+  under MIT. Bring your own media. The importer and plugin under
+  eventfilm/ remain subject to the rules below.
 * core/tests/hello.c, the standalone C caller for Hello.
 * README.md, docs/L3.md, .gitattributes, .gitignore and provenance/, including the
   machine-readable digest manifest.
