@@ -1,14 +1,15 @@
 {
   "CMakeLists.txt": "ffb4ace3e7c68252c2afe9c73a5119ead2a97a89b13068da6792fcfa9490a66e",
-  "LICENSE": "54bdaf4153a99759ccb048bb2ae68bbc7db5b209c2e3366a7135151d99cffccc",
+  "LICENSE": "c2e57e78d7dcf9a207064ba90c5f206dd0a256fb36e70a00b8c36a419443cc03",
   "LICENSES/MIT.txt": "9bcff0c27897a1155383a3852d19ce4c661fcaca140de8f2f28a117f2eaf6663",
   "LICENSES/MPL-2.0.txt": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
   "core/admit.inc": "b11ef8f75b208fbf749c4071b08befd97b5718b6f8ecd876041e3b1464cdafff",
   "core/call.h": "d40b8a58aa43667aaf73c78266a3486f6fb1139c3ff5f3937cd0b545ba07b5e5",
   "core/files/bind.h": "04e6c0d2dfefce3ef407f0e1c3114dc1fa15e532db1eb0fb342405ede37357a3",
-  "core/files/files.cpp": "57d99e701b557e87bc880f0fbda2b45e8cf4bb795e165697f8e57422c13f3280",
+  "core/files/files.cpp": "142f4ebd3eb7f003281bebd88b94c67e855493a0d8417325cd8a7b2cdc6b36c5",
+  "core/files/inventory.h": "7f69d7879a10cbab98bb92858f94a82d7e08525244fee31cc647e527fae7fe9a",
   "core/files/module.cmake": "626a2655624085cf0804359f918afc953feb69c072cba6420859f533b7ec0e0c",
-  "core/files/view.h": "fcf66f24f5335779cc522bbce753aa3e6aacb106e2d99023d08e9854b97f84f5",
+  "core/files/view.h": "d21ca844d6231e87dfd9f71197cdf95157fd9fd1b4e5efd8389ab097d210edbd",
   "core/groups.cmake": "8bbd8431d4ab81c8cf2342f503eb35e6628086b1d8cf76f2f5b608601c88c825",
   "core/include/mis/mis.h": "23454e722b4462c419f25d37be1b65fa8f63e4ce0a4025459502f72df1234389",
   "core/joint.inc": "78a2e729272cdc0a393edae64f9f46cbbc96238cbdb353ed214b1aca098d8a7b",
@@ -51,6 +52,7 @@
   "core/words.h": "02edceb82f1e6831858fb1f2b81fcbdba13f586bb63a581ee73e2ffda290032a",
   "delivery.cmake": "dd8c7173aeefab57f7633c4c81918ccab7cf28d801f228245bac718b4f8d8c50",
   "docs/L3.md": "e924625c67639ae7785495ab2de5e8a45286861f7b69a70d4413fa4ff2ec6c7f",
+  "docs/MOD_RESOURCES.md": "3ee4c90bf88299dc76754e3244a282ec6fe502a195a0647822023861a398ce40",
   "eventfilm/import.py": "bc88ea8f189d321717280745d02e0fd13af269c128fa7382685b83c1d0288d4c",
   "eventfilm/player.cpp": "93c1e2b941704de16ea39664730916843e96fad31dce75e6d9736f2a30f581b3",
   "eventfilm/player.h": "d55616524732a3afb02dd349475f4034886e5687926f569bd332bcb4678f577d",
@@ -118,5 +120,7 @@
   "src/dynamic_surface.cpp": "7921a6aa227164968eff9e17cdcd8d8274a945d29e78e2a824c3df255a016a60",
   "src/engine_adapter.cpp": "cac28ae9dfd615b2affc5223367d64e2a69a794491db07989feb9ce4e06935ca",
   "src/event_media.cpp": "866d6740e1c6a6cc75974e40c73a78a2c136861bc4f19a5d610308cd4be04c58",
-  "src/event_media_runtime.cpp": "7c412d2eae8b50c4b8d069630da10731fca12999d0728210476cb3c88ad30398"
+  "src/event_media_runtime.cpp": "7c412d2eae8b50c4b8d069630da10731fca12999d0728210476cb3c88ad30398",
+  "tools/register_mod.py": "be16909699965e62eafc22d6f0d71c9b7ca3f261a23c8c859ce4bcd6252f28d6",
+  "tools/test_register_mod.py": "c4b1e750c041a63ebf670e7932a1ed92d5809fb186b1cc6b0862093c0631f384"
 }

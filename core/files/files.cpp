@@ -125,7 +125,7 @@ bool load(View& v, Reader r, const string& path) {
     }
     char extra{};
     return r.read(file.get(), &extra, 1) == 0 && r.close(file.release()) == 1 &&
-           v.add(path, bytes);
+           (!r.accept || r.accept(path, bytes)) && v.add(path, bytes);
 }
 }
 

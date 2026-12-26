@@ -147,3 +147,14 @@ page binding and build-time observation, neither included here. This
 example uses local files for presentation only. No SDK changes.
 
 Manifest SHA-256 4b379e5b4328bc35238999d00489a7372903940d231182a1ebc2a4b5f889cc43
+
+M-040 R7 follows 4cd573b3e37736c5e0d0549206adab299ab27d26. The 124-file
+manifest updates LICENSE and two files in core/files, adds inventory.h,
+docs/MOD_RESOURCES.md and the two registration scripts in tools/. The
+six source and guide files come from the R7 resource patch tested on
+eabf126b9865ffa7eeb53ab3a8a8efdc13455f65. The new header's SPDX tag follows
+the project-wide MIT header rule. The root README links the guide. Both
+runs used a separate game binding and one unpacked Mod. No profiles,
+game-specific bindings, private build tools or media are included.
+
+Manifest SHA-256 21a4dc422e1fec0845d58c7a18a5a4f69fc3883402436dc22dfec1a49de36580

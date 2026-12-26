@@ -79,6 +79,13 @@ The responder supplies display content. Event options decide whether to
 request another letter. Running this example requires the page and
 presentation services described in its guide.
 
+## Refresh content before launch
+
+[Register one unpacked Mod](docs/MOD_RESOURCES.md) describes how a host
+with resource registration enabled can accept a reviewed change of content
+without rebuilding the host or its plugins. Refresh the resource list and
+restart the game after editing the Mod.
+
 ## Source record
 
 The tracked source snapshot is listed in provenance/source.json. Paths are relative to this directory. Each value is a SHA-256 digest of the original bytes. The README, Git metadata files and provenance files are packaging additions. Verify them separately from the source snapshot. This branch contains no game executable, profile generator, game data, game harness or test DLL. Run build checks separately from in-game acceptance.

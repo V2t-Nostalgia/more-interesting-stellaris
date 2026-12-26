@@ -19,6 +19,8 @@ struct Reader {
     long long (*length)(void*);
     long long (*read)(void*, void*, unsigned long long);
     int (*close)(void*);
+    // A delivery can require the exact mounted bytes to match its reviewed input.
+    bool (*accept)(std::string_view,std::string_view){};
 };
 #ifdef MIS_FILM_SOURCE
 // Reserve read-only slots before the mounted view exists. Reads still
