@@ -79,6 +79,12 @@ The responder supplies display content. Event options decide whether to
 request another letter. Running this example requires the page and
 presentation services described in its guide.
 
+## Update text in an open window
+
+[Post text](examples/posttext/README.md) maps two native text controls
+to one local reply. The original text stays visible until the reply arrives.
+The sample requires a host that supplies the control callbacks in the guide.
+
 ## Refresh content before launch
 
 [Register one unpacked Mod](docs/MOD_RESOURCES.md) describes how a host

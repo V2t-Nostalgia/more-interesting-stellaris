@@ -1,0 +1,2 @@
+gir4_p0body=lin.departure
+gir4_r0post=lin.departure

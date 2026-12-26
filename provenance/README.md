@@ -158,3 +158,13 @@ runs used a separate game binding and one unpacked Mod. No profiles,
 game-specific bindings, private build tools or media are included.
 
 Manifest SHA-256 21a4dc422e1fec0845d58c7a18a5a4f69fc3883402436dc22dfec1a49de36580
+
+M-029 R41 follows 613e48fbe4f834b4b368a359a526c1306456a2ea. The 130-file manifest
+updates LICENSE and adds six files under examples/posttext/ from the R41
+example based on 4cd573b3e37736c5e0d0549206adab299ab27d26. Plugin sources,
+sample mapping and responder match the tested inputs. The example guide
+uses the actual sample keys and explains the demonstration delay. The
+root README links it. No site assets, private window binding or game
+profile are included. No public ABI changes.
+
+Manifest SHA-256 379c74cff4370fa1be869b254b8cf18ff691771b0e20beb7a4de25c3cb6fd317
