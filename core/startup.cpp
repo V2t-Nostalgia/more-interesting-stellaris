@@ -13,6 +13,13 @@
 #include <fstream>
 #include <vector>
 
+#ifdef MIS_PLANET_START
+#if !defined(MIS_WITH_life) || !defined(MIS_WITH_refs) || !defined(MIS_WITH_script)
+#error Planet startup requires life, refs and script
+#endif
+#include "planet_start.h"
+#include "planet_start.inc"
+#endif
 namespace mis {
 namespace files { bool idle_for_stop() noexcept; }
 namespace refs { bool idle_for_stop() noexcept; }
@@ -128,6 +135,11 @@ void diagnostic(const char* message) {
 
 extern "C" __declspec(dllexport) void mis_start() noexcept {
     if (services::closed()) return;
+#ifdef MIS_PLANET_START
+    static bool attempted=false;
+    if(attempted)return;
+    attempted=true;
+#endif
     wchar_t path[MAX_PATH];
     DWORD size = GetModuleFileNameW(nullptr, path, MAX_PATH);
     if (!size || size >= MAX_PATH) return;
@@ -139,12 +151,23 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
         return;
     }
     try {
+#ifdef MIS_PLANET_START
+        const bool prepared=planet_start::prepare();
+#endif
         (void)host();  // Compose only after verify returned.
         load_plugins();
-        if (!finish_plugins()) return;
+        if (!finish_plugins()) {
+#ifdef MIS_PLANET_START
+            if(prepared)abort_startup("planet source without active words");
+#endif
+            return;
+        }
         else if (!swap_load(engine.template_load, after_templates)) {
             abort_startup("MIS disabled: template loader changed");
         }
+#ifdef MIS_PLANET_START
+        else planet_start::admitted=prepared;
+#endif
     } catch (...) {
         abort_startup("MIS disabled: plugin initialization failed");
     }
