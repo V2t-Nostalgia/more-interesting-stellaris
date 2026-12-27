@@ -631,3 +631,7 @@ Manifest SHA-256 96d4038f5d2044e4f27121f9cca75918d8ba206f3b1713fc7193c263a36d833
 M-032 R8 follows daf49b1cd6ab770357ab0a32e91d754b07b57026. Assemble GalaxyInternet and independent sites from declared assets and source. 48 files from joint.patch, 524 entries total.
 Patch SHA-256 38489b6042b2cd08b8b01b1e5f0e2b58520744bd85e863058c30d9e559687ac5
 Manifest SHA-256 eee20a208250999aca3468c51d236c64ae94cd3d1b606978d201f438dc430aec
+
+M-067 R2 follows 48eeb0adcbb82dffc6161aa6d20fb13f8c92832a. Decouple the camera plugin and shared viewer from examples and reuse the project exporter in MCP. 31 files from M067.patch, 547 entries total.
+Patch SHA-256 5b08b020c30f426c2bfe15d9e8096e8b1f3fd2f0dba0e0c8f3bae40df6005f07
+Manifest SHA-256 5c805660272aa7c331c8ab76a44bd6907f35151a37c70668b3568119c3d0bd0d

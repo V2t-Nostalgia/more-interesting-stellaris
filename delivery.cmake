@@ -38,7 +38,9 @@ if(MIS_POSTTEXT)
         {"mis_refresh_text",false,4,"channel:string",false,true}
     ]=])
 endif()
-if(TARGET mis_camera_provider)
+if(TARGET mis_camera_provider AND MIS_CINEMATOGRAPHY)
+    include(plugins/cinematography/spatial_delivery.cmake)
+elseif(TARGET mis_camera_provider)
     expect_words(camera.dll [=[
         {"mis_camera_push",false,2,"distance:int seconds:int",false,true},
         {"mis_camera_stern",false,2,"distance:int seconds:int",false,true},
