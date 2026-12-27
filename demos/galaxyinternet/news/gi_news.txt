@@ -1,0 +1,22 @@
+namespace = gi_news
+
+country_event = {
+    id = gi_news.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_ai = no
+        is_multiplayer = no
+        last_changed_policy = first_contact_protocol
+    }
+    immediate = {
+        if = {
+            limit = { has_policy_flag = first_contact_cautious }
+            log = "GI_NEWS cautious"
+        }
+        else_if = {
+            limit = { has_policy_flag = first_contact_proactive }
+            log = "GI_NEWS proactive"
+        }
+    }
+}

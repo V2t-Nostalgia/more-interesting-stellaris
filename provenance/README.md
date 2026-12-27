@@ -229,3 +229,11 @@ local token is process-wide and is not persistent or a simulation input.
 The default host and ABI have not changed.
 
 Manifest SHA-256 ec812e63f9f7cb7b5446723c4365b732a81e7af57e20d7694a250005143814ff
+
+M-045 R1 follows a15e9969aa01c55d96721841aeb84d9a1df52e1c. The 190-file manifest
+adds the seven files in demos/galaxyinternet/news and a license index entry.
+This is a deterministic local authoring example. The in-game test used a
+separate predeclared policy option. It did not exercise the vanilla policy
+menu. The base site, test driver and game-specific provider are excluded.
+
+Manifest SHA-256 77ab764e8c61f1aa25f550b2ff322729bdaa2cfe7b18ef752189f8bcc8e73740
