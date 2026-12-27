@@ -357,3 +357,9 @@ adds the third-site example with a local responder and packer. The base
 site, other authors and native text provider are separate dependencies.
 
 Manifest SHA-256 9896b986a1c2064aea1befec3da73fbd9db03a550d98cc845c6a27b2623218b6
+
+M-040 R12 follows 82120754c8abe7eae30e8c7c32ba94e177a3c657. The 248-file manifest
+adds an author-side conversion example and its instructions. An existing
+feed layout and its responder are required. No video or launcher is bundled.
+
+Manifest SHA-256 e4528293c2ad3f65bf73445424ef1bb9ae25aff0f17fa18014e3786d1dadcb87
