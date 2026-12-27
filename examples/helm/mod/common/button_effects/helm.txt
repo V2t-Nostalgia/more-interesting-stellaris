@@ -1,12 +1,17 @@
 helm43_Take = {
  potential = { is_scope_type = fleet }
- allow = { helm43_can_take = yes }
+ allow = { is_scope_type = fleet }
  effect = {
   if = {
    limit = { helm43_can_take = yes }
    every_owned_ship = { helm43_take = yes }
    log = "H43 Take [This.GetName]"
   }
+  else_if = {
+   limit = { helm43_eligible = yes }
+   helm43_busy = yes
+  }
+  else = { helm43_ineligible = yes }
  }
 }
 helm43_Launch = {

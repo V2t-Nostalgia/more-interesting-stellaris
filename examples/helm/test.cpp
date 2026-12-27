@@ -2,13 +2,27 @@
 #include "bearing.h"
 #include <cmath>
 #include "course.h"
-#include "seat.h"
+#include "control.h"
 #include <cassert>
 using namespace helm;
 
 int main() {
     Seat first{7,0,12,0}, second{7,17,0,0};
     assert(first.valid() && second.valid() && !Seat{}.valid());
+    Control input;
+    assert(!input.action(forward,true,false));
+    input.toggle();
+    assert(input.waiting() && !input.driving());
+    input.cancel();
+    input.request.begin(1);
+    assert(!input.grant(2,first,second,true));
+    input.request.begin(2);
+    assert(input.grant(3,second,second,true));
+    assert(input.action(forward,true,false));
+    input.toggle();
+    assert(input.quit && input.course.exit()==Button::leave);
+    input.cancel();
+    assert(!input.driving() && !input.waiting() && !input.course.keys.down);
     Request request;
     request.begin(5);
     assert(!request.accept(5,first,first,true));
