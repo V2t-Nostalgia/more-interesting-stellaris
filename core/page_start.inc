@@ -44,13 +44,18 @@ bool begin(uint64_t id) noexcept {
     if(!admitted || !id || life::current() || life::retiring() || life::word_depth || !text::begin(id))return false;
     if(!pair.arm(id,[](uint64_t)noexcept{return text::end();},
 #ifdef MIS_FILM_SOURCE
-                       [](uint64_t w)noexcept{return media::film::before_loss(w);}
+                       [](uint64_t w)noexcept{return source.movies ? media::film::before_loss(w) : media::invalidate();}
 #else
                        [](uint64_t)noexcept{return media::invalidate();}
 #endif
                        )){text::end();return false;}
 #ifdef MIS_FILM_SOURCE
-    if(media::film::capture_page_resources(source.resources,source.inventory) && up(id))return true;
+    if(source.movies) {
+        if(media::film::capture_page_resources(source.resources,source.inventory) && up(id))return true;
+    } else if(source.verify_pages()) {
+        files::stop();
+        if(media::film::capture_world(source.resources,source.inventory) && up(id))return true;
+    }
 #else
     if(up(id))return true;
 #endif
@@ -76,6 +81,8 @@ bool prepare() noexcept {
     if(!stage_native())return false;
     source=verified_sources();
 #ifdef MIS_FILM_SOURCE
+    if(!source.movies && (!source.pages || !source.verify_pages))return false;
+    if(!source.movies && source.inventory!=media::film::Inventory::no_declarations)return false;
     if(!source.retire_page || !source.verify_film || !source.subscribe ||
        !source.resources.accept || source.resources.required.empty())return false;
 #endif

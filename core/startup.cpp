@@ -117,9 +117,73 @@ void abort_startup(const char* reason) {
     diagnostic(done ? "startup services drained" : "startup cleanup pending; retain providers");
 }
 
-#if defined(MIS_PAGE_START) && defined(MIS_FILM_SOURCE)
+#ifdef MIS_FILM_SOURCE
 thread_local bool film_ready{};
+bool load_plugins() {
+    const auto dir=root/"mis"/"plugins";
+    const auto rows=media::film::verified_publishers();
+    if(rows.empty())return false;
+    std::vector<fs::path> paths;
+    bool companion=false;
+    [[maybe_unused]] bool scripts=false;
+    for(const auto& row:rows){
+        const auto name=row.file;
+        if(!row.approve || name.size()<5 || name.size()>255 || !name.ends_with(L".dll") ||
+           name.substr(0,name.size()-4).find_first_not_of(
+              L"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-")!=name.npos)return false;
+        for(const auto& path:paths){
+            auto order=CompareStringOrdinal(path.filename().c_str(),-1,name.data(),int(name.size()),TRUE);
+            if(!order || order==CSTR_EQUAL)return false;
+        }
+        auto path=dir/name;
+        if(!row.approve(path.c_str()))return false;
+        if(row.companion){
+            if(companion || !expected_for(path).empty())return false;
+            companion=true;
+        }else{
+            if(expected_for(path).empty())return false;
+            scripts=true;
+        }
+        paths.push_back(std::move(path));
+    }
+#ifdef MIS_PAGE_START
+    if(companion!=page_start::source.movies || scripts!=page_start::source.pages)return false;
+#else
+    if(!companion)return false;
 #endif
+    for(size_t i=0;i<paths.size();++i){
+        const auto& path=paths[i];
+        const auto& row=rows[i];
+        if(!row.approve(path.c_str()))return false;
+        auto module=LoadLibraryExW(path.c_str(),nullptr,
+            LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
+        if(!module)return false;
+        auto init=reinterpret_cast<life::Entry>(GetProcAddress(module,"mis_plugin"));
+        HMODULE owner{};
+        wchar_t loaded[MAX_PATH];
+        auto size=GetModuleFileNameW(module,loaded,MAX_PATH);
+        bool committed=false;
+        if(!init || !size || size>=MAX_PATH || path!=loaded ||
+           !GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+              GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,reinterpret_cast<LPCWSTR>(init),&owner) ||
+           owner!=module || !admit(init,expected_for(path),module,&committed)){
+            FreeLibrary(module);
+            return false;
+        }
+        if(!committed || (row.bind && !row.bind(module,init)))return false;
+        if(row.companion){
+#ifdef MIS_PAGE_START
+            film_ready=media::film::join_page(module,init,page_start::source.verify_film(module));
+#else
+            film_ready=media::film::bind_plugin(module);
+#endif
+            if(!film_ready)return false;
+        }
+    }
+    return true;
+}
+
+#else
 void load_plugins() {
     auto dir = root / "mis" / "plugins";
     if (!fs::exists(dir)) return;
@@ -134,14 +198,6 @@ void load_plugins() {
         auto init = module ? GetProcAddress(module, "mis_plugin") : nullptr;
         if (init) {
             if (!admit(reinterpret_cast<void (*)(const mis_host*)>(init),expected_for(path),module)) FreeLibrary(module);
-#if defined(MIS_FILM_SOURCE) && defined(MIS_PAGE_START)
-            else if(path.filename()==L"eventfilm.dll") {
-                film_ready=media::film::join_page(module,reinterpret_cast<life::Entry>(init),
-                                                  page_start::source.verify_film(module));
-            }
-#elif defined(MIS_FILM_SOURCE)
-            else if(path.filename()==L"eventfilm.dll" && !media::film::bind_plugin(module))diagnostic("film binding failed");
-#endif
         }
         else {
             diagnostic("plugin entry unavailable");
@@ -149,6 +205,7 @@ void load_plugins() {
         }
     }
 }
+#endif
 }
 
 bool retry_startup_stop() noexcept {
@@ -196,11 +253,27 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
         if(!media::film::verified_connect()){abort_startup("film source unavailable");return;}
 #endif
         (void)host();  // Compose only after verify returned.
+#ifdef MIS_FILM_SOURCE
+        if(!load_plugins()){abort_startup("publisher selection rejected");return;}
+#else
         load_plugins();
-#if defined(MIS_PAGE_START) && defined(MIS_FILM_SOURCE)
-        if (!film_ready) {abort_startup("missing page companion");return;}
 #endif
-        if (!finish_plugins()) {
+#if defined(MIS_PAGE_START) && defined(MIS_FILM_SOURCE)
+        if (page_start::source.movies && !film_ready) {abort_startup("missing page companion");return;}
+#endif
+        const bool scripts = finish_plugins();
+#if defined(MIS_PAGE_START) && defined(MIS_FILM_SOURCE)
+        if (!page_start::source.pages) {
+            if (scripts || !film_ready) {abort_startup("unexpected page registration");return;}
+            page_start::admitted=true;
+            if (!page_start::source.subscribe()) {
+                page_start::admitted=false;
+                abort_startup("film-only subscription failed");
+            }
+            return;
+        }
+#endif
+        if (!scripts) {
 #if defined(MIS_FILM_SOURCE) && !defined(MIS_PAGE_START)
             if(!media::film::attach())abort_startup("film subscription failed");
 #endif

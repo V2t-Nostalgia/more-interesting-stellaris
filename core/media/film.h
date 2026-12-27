@@ -147,6 +147,16 @@ inline bool join_page(HMODULE module, life::Entry entry, Check checked) noexcept
     return true;
 }
 #endif
+// Immutable selected rows from the verified delivery, in load order.
+// approve checks the exact installed image before loading. bind runs only
+// after a committed batch, on the owning thread. No plugin supplies rows.
+struct Publisher {
+    std::wstring_view file;
+    bool (*approve)(const wchar_t* path) noexcept;
+    bool companion{};
+    bool (*bind)(HMODULE,life::Entry) noexcept{};
+};
+std::span<const Publisher> verified_publishers() noexcept;
 // Defined by trusted build-specific delivery. No permissive fallback.
 bool attach() noexcept;
 bool verified_connect() noexcept;

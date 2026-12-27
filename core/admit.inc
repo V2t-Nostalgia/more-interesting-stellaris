@@ -15,7 +15,8 @@ bool matches(std::span<const Expected> expected) {
     return true;
 }
 }
-bool admit(Entry fn, std::span<const Expected> expected, [[maybe_unused]] void* image) {
+bool admit(Entry fn, std::span<const Expected> expected, [[maybe_unused]] void* image, bool* committed) {
+    if(committed)*committed=false;
     if (services::closed() || !fn || !collecting || pending ||
         std::find(attempted.begin(),attempted.end(),fn)!=attempted.end()) return false;
     attempted.push_back(fn);
@@ -25,7 +26,7 @@ bool admit(Entry fn, std::span<const Expected> expected, [[maybe_unused]] void* 
     auto call=[&] {
         fn(host());
         if (rejected) return false;
-        if (matches(expected)) return true;
+        if (matches(expected) && (!committed || !expected.empty() || batch.empty())) return true;
         diagnostic("declared words mismatch");
         return false;
     };
@@ -67,6 +68,7 @@ bool admit(Entry fn, std::span<const Expected> expected, [[maybe_unused]] void* 
             word.publisher=fn;
         }
         words.splice(words.end(),batch);
+        if(committed)*committed=true;
     }
     else diagnostic("registration rolled back");
     return true; // Retain first reference, even on rejection. No rejected callbacks.

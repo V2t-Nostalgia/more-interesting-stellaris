@@ -27,6 +27,9 @@ struct Sources {
 #ifdef MIS_FILM_SOURCE
     // Required only in the combined build. The delivery owns the reader
     // and its required paths, including the preloaded declaration.
+    // Trusted delivery selects installed publishers before registration.
+    bool pages{true}, movies{true};
+    bool (*verify_pages)() noexcept{};
     files::Reader resources{};
     media::film::Check (*verify_film)(HMODULE) noexcept{};
     bool (*subscribe)() noexcept{};

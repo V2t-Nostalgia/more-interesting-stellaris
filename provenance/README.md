@@ -495,3 +495,8 @@ M-034 R21 follows 401190cefee3b133c985e86b5a120e4924adbbe3. The 383-file manifes
 letter.patch SHA-256 fd5afa58743dd28b2c3fe6c570b2ccdd6c9ef951c15e7802c066e4c1aa6fd521
 
 Manifest SHA-256 d5b35229a42970c5f6db9c496381fd7e55c64305935a2ac9881e9dbf6bfcf3c1
+
+M-038 R7 follows 758624458b03bb94364893526ac159cfd02dec0a. The 383-file manifest includes 6 reviewed paths from 680ff4b, retaining the M-046 R7 fleet publisher list in startup.cpp.
+host.patch SHA-256 0e3abe0e714bf770a26cff45679ba0da36aec1c9def813172db35d31f2e316db
+
+Manifest SHA-256 f268849b30df0f75993065165ea4aaaa0d1249082f51c9feaca46a142211b5a3
