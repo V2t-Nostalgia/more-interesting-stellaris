@@ -15,13 +15,17 @@ python -B -X utf8 examples/mailbox/first_letter/build.py out/lantern
 
 |文件|改哪里|
 |---|---|
-|[mailbox.txt](mailbox.txt)|将第一行的 lantern_watch 改为自己的频道。限 1–48 个小写英文字母、数字、下划线或短横线。保留第二行和无 BOM 的 UTF-8 编码。|
+|[mailbox.txt](mailbox.txt)|将第一行的 lantern_watch 改为自己的频道。限 1–48 个小写英文字母、数字、下划线或短横线。第二行写专属 picture=GFX_ 图键，含前缀最多 15 个 ASCII 字母、数字或下划线。保留两行顺序和无 BOM 的 UTF-8 编码。|
 |[body.txt](body.txt)|一行普通正文，最多 384 个 UTF-8 字节。避免双引号、反斜线、控制符、格式码和脚本占位符。长句还需实看窗口是否放得下。|
-|[stamp.txt](stamp.txt)|从上往下画 12 行，每行 16 格。点号为深蓝，o 橙、y 黄、w 白、r 红、t 青。每格完全不透明。|
+|[stamp.txt](stamp.txt)|画任意非空等宽矩形。灯塔为 16×12，整封回包含图文与换行最多 4096 字节。点号为深蓝，o 橙、y 黄、w 白、r 红、t 青。每格完全不透明。|
 |[story_l_simp_chinese.yml](story_l_simp_chinese.yml)|改标题、纸质回执和选项。保留 UTF-8 BOM、键名和正文引用 [Root.m23_desc]。|
-|[story.txt](story.txt)|改原版剧情及奖励。[描述符](descriptor.mod)里可改显示名。不要改当前受支持的事件号、作用域和图键。|
+|[story.txt](story.txt)|改原版剧情及奖励。[描述符](descriptor.mod)里可改显示名。保持玩家国家作用域。可自定事件号、选项和图键，令 picture 与声明一致。|
 
 [生成器](build.py)从[基础示例](../README.md)复用读档入口、脚本退路、默认文字定义、静图及应答协议，把频道、正文、图案写进独立应答脚本。它只给本频道回信。不要直接改输出或把应答程序放进 Mod。
+
+## 使用自己的故事
+
+复制本目录的六份内容文件到自己的源目录，运行原命令并追加 --source 自己的源目录。若换掉起始事件，在源目录提供 common/on_actions/story.txt，引用自己的入口。生成器默认把专图名写入基础静图定义，也可在源目录提供 interface/m23story.gfx。可在相同相对路径提供 common/scripted_effects/local.txt 和 common/scripted_loc/story.txt。保留 m23_desc 与 gi26_silent 的发布和退路约定。将可见国家事件 ID、专图名、生成的 Mod 及其应答程序一起交装配方核准。每次只启用一份信箱。
 
 ## 启用和签收
 

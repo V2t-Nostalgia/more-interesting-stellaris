@@ -56,7 +56,7 @@ void pulse(void*) noexcept {
     if(GetTickCount64()>=deadline){j.cancel.store(true);return;}
     unsigned state=1;
     if(!j.state.compare_exchange_strong(state,2))return;
-    if(!j.ok || !api.present(sprite.c_str(),16,12,j.result.pixels.data(),&surface) || !surface){
+    if(!j.ok || !api.present(sprite.c_str(),j.result.width,j.result.height,j.result.pixels.data(),&surface) || !surface){
         j.cancel.store(true);MAIL_TRACE("rejected",ticket);return;
     }
     MAIL_OBSERVE(j);

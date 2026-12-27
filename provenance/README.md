@@ -595,3 +595,8 @@ M-029 R53 follows b9fde9eec4278d280209bb9d0ae6ca1290263f2d. The 425-file manifes
 product.patch SHA-256 894adfe2b7c582e1c91e510e4c0b4c26a978e0f1e5d1b80fc1220611d439754a
 
 Manifest SHA-256 f9637e4bebf57024ec573dd76965b5cf21aec2f029318badb67e192f53aad5f4
+
+M-058 R1 follows 28fe2145d3d6d263a588d11fb8c3decba6a6b23e. The 425-file manifest includes 5 reviewed paths from 28fe214.
+mailbox.patch SHA-256 1c4fb2414797ba9d9e36116e9a309fccf86267e0fff24314b7bf73b388ed53bb
+
+Manifest SHA-256 197a29c27bc6d8f884232ac1b5454ede18a82b856f13ad8132fb868ce3219450

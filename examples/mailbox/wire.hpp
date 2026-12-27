@@ -3,7 +3,8 @@
 #include <filesystem>
 #include <windows.h>
 #include <process.h>
-#include <array>
+#include <charconv>
+#include <vector>
 #include <string>
 #include <string_view>
 #include <cstdio>
@@ -19,10 +20,11 @@
 #endif
 namespace mail {
 
-constexpr unsigned width=16,height=12;
+constexpr size_t response_limit=4096;
 struct Reply {
     std::string body;
-    std::array<unsigned char,width*height*4> pixels{};
+    unsigned width{},height{};
+    std::vector<unsigned char> pixels;
 };
 // Canonical, unescaped subset of the M-010 peer's compact UTF-8 output.
 // No generic JSON, object coercion, key search or evaluation.
@@ -31,6 +33,14 @@ struct Cursor {
     bool eat(std::string_view token){
         if(s.substr(0,token.size())!=token)return false;
         s.remove_prefix(token.size());return true;
+    }
+    bool dimension(unsigned& value){
+        if(s.empty() || s.front()<'1' || s.front()>'9')return false;
+        const char* end=s.data()+s.size();
+        auto result=std::from_chars(s.data(),end,value);
+        if(result.ec!=std::errc{})return false;
+        s.remove_prefix(result.ptr-s.data());
+        return true;
     }
     bool text(std::string& value,size_t limit){
         auto n=s.find('"');
@@ -48,13 +58,20 @@ struct Cursor {
 };
 inline int digit(char c){return c>='0'&&c<='9'?c-'0':c>='a'&&c<='f'?c-'a'+10:-1;}
 bool decode(std::string_view line,const std::string& id,const std::string& channel,Reply& r){
+    if(line.size()>response_limit)return false;
     Cursor c{line};
 
     if(!c.eat(R"({"type":"mis.mailbox.response","request_id":")")||!c.eat(id)||
        !c.eat(R"(","channel":")")||!c.eat(channel)||
        !c.eat(R"(","body":")")||!c.text(r.body,384)||
-       !c.eat(R"(,"image":{"width":16,"height":12,"rgba":")"))return false;
-    if(c.s.size()!=r.pixels.size()*2+4)return false;
+       !c.eat(R"(,"image":{"width":)") || !c.dimension(r.width) ||
+       !c.eat(R"(,"height":)") || !c.dimension(r.height) ||
+       !c.eat(R"(,"rgba":")"))return false;
+    // Two hex digits per byte, four bytes per pixel. Bound before multiplying.
+    if(c.s.size()<4 || r.width>(c.s.size()-4)/8/r.height)return false;
+    const size_t bytes=size_t(r.width)*r.height*4;
+    if(c.s.size()!=bytes*2+4)return false;
+    r.pixels.resize(bytes);
     for(auto& v:r.pixels){
         int a=digit(c.s[0]),b=digit(c.s[1]);
         if(a<0||b<0)return false;
@@ -101,9 +118,9 @@ const char* exchange(Job& j){
         if(GetLastError()!=ERROR_FILE_NOT_FOUND)return "read-error";
         Sleep(10);
     }
-    char buf[4097];BY_HANDLE_FILE_INFORMATION info{};
+    char buf[response_limit+1];BY_HANDLE_FILE_INFORMATION info{};
     ok=GetFileInformationByHandle(f,&info)&&!(info.dwFileAttributes&FILE_ATTRIBUTE_REPARSE_POINT)&&
-        !info.nFileSizeHigh&&info.nFileSizeLow<=4096&&ReadFile(f,buf,sizeof buf,&n,nullptr)&&n==info.nFileSizeLow;
+        !info.nFileSizeHigh&&info.nFileSizeLow<=response_limit&&ReadFile(f,buf,sizeof buf,&n,nullptr)&&n==info.nFileSizeLow;
     CloseHandle(f);
     if(!ok)return "bad-file";
     std::string bytes(buf,n);
