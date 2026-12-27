@@ -500,3 +500,8 @@ M-038 R7 follows 758624458b03bb94364893526ac159cfd02dec0a. The 383-file manifest
 host.patch SHA-256 0e3abe0e714bf770a26cff45679ba0da36aec1c9def813172db35d31f2e316db
 
 Manifest SHA-256 f268849b30df0f75993065165ea4aaaa0d1249082f51c9feaca46a142211b5a3
+
+M-041 R5 follows 8b054382914804a88d81a97535dbddeff114f321. The 386-file manifest includes 3 reviewed paths from 09e67be.
+story.patch SHA-256 9cd89157ce07679fe2379a2cf35d81af512b0268c9895a34107cb9a142ab9348
+
+Manifest SHA-256 7be508424c48a051d108cefeb951baaed2464df11c6e24bd4d6f3ec0fb0c5bfb
