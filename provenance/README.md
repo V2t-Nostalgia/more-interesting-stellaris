@@ -187,3 +187,12 @@ The runs used a separate host provider that checks visible controls for
 updated text. No site-specific routing or game binding is included.
 
 Manifest SHA-256 ee4b9cbc9730af9cf84582fd73e145dfd8e51357d24da9400583d44982d74362
+
+M-029 R43 follows 2d3f2886f924e1ff4a96796614dfc30356b88bcb. The 131-file manifest
+updates the examples/posttext guide, sample/mis/controls.txt and
+sample/responder.py from the two-channel example. The example shares
+each channel across the feed and its reply page. The game runs used a
+separate provider for multiple visible controls. This change includes
+no game binding, site assets, plugin binary or ABI changes.
+
+Manifest SHA-256 3e937690a43a8c38f51f1422dd46b6a730d3238ea7bcdb49b92f8758e115f84b

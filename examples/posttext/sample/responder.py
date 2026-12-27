@@ -21,30 +21,40 @@ def parse(path):
     return nonce,ch
 
 from itertools import cycle
-updates=cycle([
-    ("刚把相机贴上舷窗，地球就从云里露出来了。","新北京的朋友们，猜猜哪盏灯是我家？"),
-    ("落地了。刚才那片云底下，原来在下小雨。","爸带了两把伞，在到达口等我。"),
-    ("到家了，阳台上那盆薄荷还活着。","今晚先洗照片，明早再发日出。"),
-])
+# channel -> (simulated delay in seconds, independent editorial rotation)
+feeds={
+    "shen.watch": (.18, cycle([
+        ("刚交班。巡逻艇捎回一袋种子。","明早在舰桥窗边种下第一颗。"),
+        ("第一颗已经发芽了。","轮值的同事给它起名叫星期三。"),
+    ])),
+    "lin.departure": (2.65, cycle([
+        ("到站啦，妈妈撑着黄伞来接我。","雨水把车站的灯揉成一条小河。"),
+        ("回家了，黄伞还在门口滴水。","厨房里已经飘出桂花的香味。"),
+    ])),
+}
 def generate(nonce,ch):
-    if ch!="lin.departure":raise ValueError("unknown post")
-    # A fresh update, created only after receiving a valid request.
-    stamp=secrets.token_hex(3)
-    time.sleep(2.6)
-    a,b=next(updates)
-    return dict(type="mis.text.response",request_id=nonce,channel=ch,lines=[a,b+"  "+stamp])
+    a,b=next(feeds[ch][1])
+    return dict(type="mis.text.response",request_id=nonce,channel=ch,
+                lines=[a,b+"  "+secrets.token_hex(3)])
 
 def run(box,stop):
     box=box.absolute()
     if not box.is_dir() or box.resolve()!=box:
         raise ValueError("expected a private local inbox")
+    pending={}
     while not stop.wait(.04):
         for p in box.glob("*.request"):
             out=p.with_suffix('.sent')
-            if out.exists():continue
+            if out.exists() or p in pending:continue
             nonce,ch=parse(p)
             received=time.monotonic_ns()
+            pending[p]=(received,nonce,ch)
+        for p,(received,nonce,ch) in list(pending.items()):
+            if time.monotonic_ns()-received < feeds[ch][0]*1e9:continue
+            out=p.with_suffix('.sent')
+            if parse(p)!=(nonce,ch):raise ValueError("changed request")
             msg=generate(nonce,ch)
+            del pending[p]
             tmp=p.with_suffix(".pending")
             with tmp.open('xb') as f:f.write(encode(msg))
             if out.exists():raise FileExistsError(out)
