@@ -635,3 +635,7 @@ Manifest SHA-256 eee20a208250999aca3468c51d236c64ae94cd3d1b606978d201f438dc430ae
 M-067 R2 follows 48eeb0adcbb82dffc6161aa6d20fb13f8c92832a. Decouple the camera plugin and shared viewer from examples and reuse the project exporter in MCP. 31 files from M067.patch, 547 entries total.
 Patch SHA-256 5b08b020c30f426c2bfe15d9e8096e8b1f3fd2f0dba0e0c8f3bae40df6005f07
 Manifest SHA-256 5c805660272aa7c331c8ab76a44bd6907f35151a37c70668b3568119c3d0bd0d
+
+M-040 R21 follows 5ce9d095c9c8c38dfbbed1550085304edad92391. Separate dialogue video routes and native portrait mounting from the stories and player. 4 files from dialogue.patch, 551 entries total.
+Patch SHA-256 aa9f9b5ac5f682939423a9792b0d08fd48c1bec49b01622e301ea39bd35b67d9
+Manifest SHA-256 673229ed6cf303defea750eab6f389faf4c22700d83fe07cea43c95539fde01f
