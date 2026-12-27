@@ -1,13 +1,24 @@
-helm43_Launch = {
+helm43_Take = {
  potential = { is_scope_type = fleet }
- allow = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } has_fleet_flag = helm43_training is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } OR = { AND = { is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
+ allow = { helm43_can_take = yes }
  effect = {
   if = {
-   limit = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } has_fleet_flag = helm43_training is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } OR = { AND = { is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
+   limit = { helm43_can_take = yes }
+   every_owned_ship = { helm43_take = yes }
+   log = "H43 Take [This.GetName]"
+  }
+ }
+}
+helm43_Launch = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_eligible = yes helm43_bound = yes OR = { AND = { is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
+ effect = {
+  if = {
+   limit = { helm43_eligible = yes helm43_bound = yes OR = { AND = { is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
    save_event_target_as = helm43_base
    solar_system = { save_event_target_as = helm43_system }
    if = {
-    limit = { NOT = { has_fleet_flag = helm43_used } solar_system = { NOT = { any_system_ambient_object = { has_ambient_object_flag = helm43_beacon } } } }
+    limit = { solar_system = { NOT = { any_system_ambient_object = { has_ambient_object_flag = helm43_beacon } } } }
     create_ambient_object = { type = "helm43_marker" location = this }
     last_created_ambient_object = {
      if = {
@@ -15,7 +26,6 @@ helm43_Launch = {
       set_ambient_object_flag = helm43_beacon
      }
     }
-    set_fleet_flag = helm43_used
    }
    set_fleet_flag = helm43_session
    if = { limit = { has_modifier = helm43_slow } remove_modifier = helm43_slow }
@@ -225,10 +235,10 @@ helm43_Launch = {
 }
 helm43_Port = {
  potential = { is_scope_type = fleet }
- allow = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } has_fleet_flag = helm43_training is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } has_fleet_flag = helm43_session OR = { AND = {  is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
+ allow = { helm43_eligible = yes helm43_bound = yes has_fleet_flag = helm43_session OR = { AND = {  is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
  effect = {
   if = {
-   limit = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } has_fleet_flag = helm43_training is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } has_fleet_flag = helm43_session OR = { AND = {  is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
+   limit = { helm43_eligible = yes helm43_bound = yes has_fleet_flag = helm43_session OR = { AND = {  is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
    save_event_target_as = helm43_base
    solar_system = { save_event_target_as = helm43_system }
    solar_system = {
@@ -437,10 +447,10 @@ helm43_Port = {
 }
 helm43_Starboard = {
  potential = { is_scope_type = fleet }
- allow = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } has_fleet_flag = helm43_training is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } has_fleet_flag = helm43_session OR = { AND = {  is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
+ allow = { helm43_eligible = yes helm43_bound = yes has_fleet_flag = helm43_session OR = { AND = {  is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
  effect = {
   if = {
-   limit = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } has_fleet_flag = helm43_training is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } has_fleet_flag = helm43_session OR = { AND = {  is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
+   limit = { helm43_eligible = yes helm43_bound = yes has_fleet_flag = helm43_session OR = { AND = {  is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
    save_event_target_as = helm43_base
    solar_system = { save_event_target_as = helm43_system }
    solar_system = {
@@ -649,21 +659,24 @@ helm43_Starboard = {
 }
 helm43_Slow = {
  potential = { is_scope_type = fleet }
- allow = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } has_fleet_flag = helm43_training is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order helm43_owned = yes NOT = { has_modifier = helm43_slow } }
+ allow = { helm43_eligible = yes helm43_bound = yes has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order helm43_owned = yes NOT = { has_modifier = helm43_slow } }
  effect = {
   if = {
-   limit = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } has_fleet_flag = helm43_training is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order helm43_owned = yes NOT = { has_modifier = helm43_slow } }
+   limit = { helm43_eligible = yes helm43_bound = yes has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order helm43_owned = yes NOT = { has_modifier = helm43_slow } }
    add_modifier = { modifier = helm43_slow days = 6 } log = "H43 Slow [This.GetName]"
   }
  }
 }
 helm43_Leave = {
  potential = { is_scope_type = fleet }
- allow = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } has_fleet_flag = helm43_training is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } has_fleet_flag = helm43_session }
+ allow = { helm43_eligible = yes helm43_bound = yes }
  effect = {
   if = {
-   limit = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } has_fleet_flag = helm43_training is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } has_fleet_flag = helm43_session }
-   remove_modifier = helm43_slow remove_fleet_flag = helm43_session log = "H43 Leave [This.GetName]"
+   limit = { helm43_eligible = yes helm43_bound = yes }
+   if = { limit = { has_modifier = helm43_slow } remove_modifier = helm43_slow }
+   remove_fleet_flag = helm43_session
+   helm43_release = yes
+   log = "H43 Leave [This.GetName]"
   }
  }
 }

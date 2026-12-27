@@ -2,10 +2,34 @@
 #include "bearing.h"
 #include <cmath>
 #include "course.h"
+#include "seat.h"
 #include <cassert>
 using namespace helm;
 
 int main() {
+    Seat first{7,0,12,0}, second{7,17,0,0};
+    assert(first.valid() && second.valid() && !Seat{}.valid());
+    Request request;
+    request.begin(5);
+    assert(!request.accept(5,first,first,true));
+    assert(!request.accept(6,first,first,false));
+    assert(!request.accept(6,first,first,true));
+    request.begin(6);
+    assert(!request.accept(7,first,second,true));
+    request.begin(7);
+    assert(request.accept(8,second,second,true));
+    request.begin(8);
+    request.cancel();
+    assert(!request.accept(9,second,second,true));
+    request.begin(9);
+    assert(!request.accept(11,first,first,true));
+    auto reused=second;
+    reused.ship+=1u<<24;
+    assert(!second.same(reused));
+    reused=second;
+    ++reused.world;
+    assert(!second.same(reused));
+
     mis::input::Held h;
     assert(!h.edge(1,true,false,true));
     h.enter(true);
@@ -58,6 +82,8 @@ int main() {
         assert(c.sample(false,true,false,8,300)==Button::none && !c.keys.engaged);
     }
     Course c;
+    c.keys.enter(true);
+    assert(c.exit()==Button::leave && c.exit()==Button::none);
     c.keys.enter(true);
     c.keys.edge(forward,true,false,true);
     assert(c.sample(true,false,false,65535,0)==Button::launch);

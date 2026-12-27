@@ -1,0 +1,2 @@
+helm43_eligible = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } }
+helm43_can_take = { helm43_eligible = yes is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } }

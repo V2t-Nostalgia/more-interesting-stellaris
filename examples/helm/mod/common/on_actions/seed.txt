@@ -1,1 +1,0 @@
-on_single_player_save_game_load = { events = { helm43.1 } }

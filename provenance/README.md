@@ -404,3 +404,9 @@ M-044 R3/R4 follows 9efb2881c9f6296b3791b265d4b501377705901c. The 336-file manif
 covers the Movie example and camera port from the R3 patches based on 7c140fa, with the matching R4 camera check and provider guide. Local game binaries, private adapters and footage are excluded.
 
 Manifest SHA-256 e3bb44f04816c654b23ba434cf26d4a14754dc30b6f5feaadbb4d4370093bca1
+
+M-043 R6 follows bb6afa108d82e2dc9c80aa9f5750dae3c1bec50a. The 336-file manifest
+covers the reviewed candidate from bb6afa1 (9 paths including removals).
+M-043-R6.patch SHA-256 b2b435ed32e8219f5f90334648200c343f29f9259efde8c2e8b8a51618e3b8c2
+
+Manifest SHA-256 cb46653a17f7c698d2c7d1e15b479a9b808c85566a8518cef53e622b614d4775

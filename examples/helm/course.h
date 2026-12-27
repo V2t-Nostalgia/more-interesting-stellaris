@@ -66,8 +66,9 @@ struct Course {
                turn==left ? Button::port : Button::starboard;
     }
     Button exit() {
+        const bool active=keys.engaged;
         keys.cancel();
-        return launched ? Button::leave : Button::none;
+        return active ? Button::leave : Button::none;
     }
 };
 }
