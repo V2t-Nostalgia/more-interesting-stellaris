@@ -345,3 +345,9 @@ unrelated local scopes usable. Includes two example declarations and an
 assembly tool. Package selection and game-specific providers are external.
 
 Manifest SHA-256 65208bb3d04805ec9db847e25a7da6316fac22218ef3e712c54026ddff3320e9
+
+M-029 R45 follows 7527c32c2c00675c5f5c9f454b532a290c272491. The 235-file manifest
+adds a reusable page text helper and an optional test to posttext.
+The two game providers, their controls and recorded payloads stay external.
+
+Manifest SHA-256 36a509f840f76c77788f706a76d65685a53363eb5c0d0b597d85bc4b18119509

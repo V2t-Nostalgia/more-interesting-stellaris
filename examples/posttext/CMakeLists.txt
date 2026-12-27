@@ -9,3 +9,10 @@ target_compile_options(posttext PRIVATE /W4 /WX /utf-8 /EHsc)
 target_link_libraries(posttext PRIVATE bcrypt)
 install(TARGETS posttext RUNTIME DESTINATION mis/plugins)
 
+
+option(MIS_PAGE_TEST "Build the standalone page update checks" OFF)
+if(MIS_PAGE_TEST)
+    add_executable(page_test page_test.cpp)
+    target_compile_features(page_test PRIVATE cxx_std_20)
+    target_compile_options(page_test PRIVATE /W4 /WX /utf-8 /EHsc)
+endif()
