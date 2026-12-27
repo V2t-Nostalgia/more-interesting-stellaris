@@ -382,3 +382,9 @@ The kit reuses the news converter and the separate Tideport example.
 No recorded footage, game client, private provider or launcher is included.
 
 Manifest SHA-256 9d7d3aa259c7f9895de6806d175137b686c888e4deda5bb9d4347e30eec2e4a9
+
+M-040 R13 follows 14d194563385be77603334dee3e6913455c3daed. The 336-file manifest
+adds a declaration merge helper, usage notes and standalone tests. Each
+source is verified separately by the host. No player material is included.
+
+Manifest SHA-256 b6fdf6305fe305eb7bc7a58d098792fb3e9cd3b66c4f4d03b5e106175e2ea3b3

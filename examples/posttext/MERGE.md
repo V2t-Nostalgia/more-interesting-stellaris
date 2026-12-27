@@ -1,0 +1,7 @@
+# Combining posttext declarations
+
+Use merge_controls.hpp in the delivery adapter before plugin initialization. For each enabled package, verify its root, descriptor, complete registered inventory and the bytes actually read against the reviewed digests. Reject duplicate package identities using the filesystem's naming rules. Pass one Declaration per contributing package in enabled order. Skip packages with no declared mis/controls.txt. Never infer the sources from the winning mounted path alone.
+
+Use a canonical, distinct owner string supplied by the verified inventory. Each control name must occur once. Multiple controls in one package may share a channel. A second package claiming the same channel fails the entire merge. Input is ASCII name=channel lines with LF or CRLF, no BOM. The existing posttext limits apply, including 32 controls total, 15 characters per control, 48 per channel and 4096 merged bytes. On failure the destination is unchanged. Abort publication on failure. Rebuild from an empty list on every activation change.
+
+Publish the resulting bytes as the existing mis/controls.txt resource through the host file view for both initialization and world entry. Keep the original package files unchanged. The helper only validates and combines declarations. It provides no filesystem access, authentication, process isolation or routing. Launch only reviewed local responders. Each must ignore requests outside its exact assigned channels before creating any reply. Run merge_test.cpp as a standalone C++20 executable.
