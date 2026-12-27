@@ -363,3 +363,9 @@ adds an author-side conversion example and its instructions. An existing
 feed layout and its responder are required. No video or launcher is bundled.
 
 Manifest SHA-256 e4528293c2ad3f65bf73445424ef1bb9ae25aff0f17fa18014e3786d1dadcb87
+
+M-042 R4 follows 45f0692fb2cb9ab3cbae1f6eb2e31986129972f5. The 248-file manifest
+adds a rear view option and local camera checks. The native view provider,
+steering harness and flight captures remain separate.
+
+Manifest SHA-256 ec185e903b914cf1cd7e2af993d865ad2e34e2b9619b62e20cde14cdccc22c12

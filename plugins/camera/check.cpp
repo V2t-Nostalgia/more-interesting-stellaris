@@ -134,4 +134,42 @@ int main() {
     assert(pick()); follow.update(view);
     view.live = false; follow.update(view);
     assert(!follow.busy() && view.dropped == 1 && view.restored == 3);
+
+    struct ChaseView : View {
+        float x = 1, z = 0, yaw = 0;
+        int frames = 0;
+        bool ok = true;
+        bool bow(uint32_t id, float& a, float& b) {
+            assert(id == 0);
+            a = x; b = z;
+            return true;
+        }
+        bool orient(float angle, float pitch, float distance) {
+            assert(distance == 480 && pitch == .5f);
+            ++frames;
+            yaw = angle;
+            return ok;
+        }
+    } cameraView;
+    auto stern = [&] { return follow.stern({7, 0}, 480, .5f, .1f); };
+    assert(!follow.stern({7, 0}, 480, NAN));
+    assert(!follow.stern({7, 0}, 480, .5f, INFINITY));
+    assert(!follow.stern({7, 0}, 480, 1.6f));
+    assert(stern() && !pick());
+    follow.update(cameraView);
+    assert(std::abs(cameraView.yaw + 1.4707963f) < .00001f);
+    cameraView.x = -.001f; cameraView.z = 1;
+    follow.update(cameraView);
+    assert(std::abs(cameraView.yaw + 3.042593f) < .00001f);
+    follow.stop(); follow.update(cameraView); follow.update(cameraView);
+    assert(cameraView.frames == 2 && cameraView.restored == 1);
+    cameraView.x = cameraView.z = 0;
+    assert(stern()); follow.update(cameraView);
+    assert(!follow.busy() && cameraView.restored == 2);
+    cameraView.z = 1; cameraView.ok = false;
+    assert(stern()); follow.update(cameraView);
+    assert(!follow.busy() && cameraView.restored == 3);
+    assert(pick()); follow.update(cameraView);
+    assert(follow.busy() && cameraView.frames == 3);
+    follow.stop(); follow.update(cameraView);
 }
