@@ -515,3 +515,8 @@ M-046 R8 follows ca0e58130d1f457ccc900bef5d60d8e2ee5e2d25. The 390-file manifest
 story-results.patch SHA-256 572a96fbe516ee3efcc3fd213f3cfca12237d5ca911b448f907906485e771eb7
 
 Manifest SHA-256 f514f922129bd83eda7d87642b0b5e9902540380bef56e2bb0852942c8beea5c
+
+M-042 R6 follows 9661bb74c28ed891396bad62ba91807698a9923b. The 395-file manifest includes 5 reviewed paths in the 401190c deck series, step 1.
+01-M-042-R6.patch SHA-256 4966b7658003912e60e037c63a0e583960db79c279232e6df15275973d645066
+
+Manifest SHA-256 f42564aefadb2c141f7b8f286ab0db34c9c0aa6d2817e258e8bb1ba2a00b9803

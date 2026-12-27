@@ -1,0 +1,5 @@
+viewer_movie = {
+ potential = { is_scope_type = fleet }
+ allow = { is_owned_by = from }
+ effect = { log = "R6 Director [This.GetName]" owner = { home_planet = { movie_home_open = yes } } }
+}
