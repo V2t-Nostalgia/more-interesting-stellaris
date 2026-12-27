@@ -34,6 +34,11 @@ def check(root: Path) -> None:
         name = f"deck_l_{lang}.yml"
         dst = root / "localisation" / lang / name
         require(text(dst) == text(example / name), dst)
+    movie = example.parents[1] / "demos/movie/mod"
+    for rel in ("common/inline_scripts/movie/pair.txt",
+                "common/inline_scripts/movie/lens.txt",
+                "localisation/simp_chinese/movie_l_simp_chinese.yml"):
+        require(text(movie / rel) == text(root / rel), rel)
     for path, token in [("common/scripted_effects/movie.txt", "movie_home_open"),
                         ("common/inline_scripts/movie/pair.txt", "mis_camera_stern"),
                         ("interface/movie.gui", "movie_desk"),

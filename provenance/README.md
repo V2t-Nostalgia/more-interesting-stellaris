@@ -540,3 +540,8 @@ M-043 R9 follows d378a0f3b574ad86c9fdda0327531ecac263ba11. The 407-file manifest
 05-M-043-R9.patch SHA-256 7649e6043fc51242cda85421edb54e627322fbf88f820dec7890a548d8d21da9
 
 Manifest SHA-256 89cbb758ced5d95204ec66615a7c379c67f6c9084cb4e15e7e09a7f284cd505a
+
+M-043 R10 follows 593ddc33fbd694efcb00be6b90fbaab7b4e8ee70. The 407-file manifest includes 2 reviewed paths in the 401190c deck series, step 6.
+06-M-043-R10.patch SHA-256 e1b2ead1501aff84d92eebb0c722fb22b9b75fd622ed9abd8b8527bed535aecc
+
+Manifest SHA-256 3b19af475bef179aaacaba25cbea81b4ca3a68ccd3dc4aa5b4f4fa0f010d9516
