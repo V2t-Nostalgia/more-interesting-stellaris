@@ -13,6 +13,7 @@ struct Sources {
     const wchar_t* publisher{};
     std::span<const Expected> expected{};
     std::span<const Publisher> publishers{};
+    bool frames{}; // optional owner frames on the same world subscription
 };
 Sources verified_sources() noexcept; // called only after successful profile verification
 }

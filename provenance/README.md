@@ -580,3 +580,8 @@ M-038 R9 follows 6694a260c27df026adddedd8f49e606cd51b844c. The 416-file manifest
 atlas-peers.patch SHA-256 8d02c6fd8d7a3b40298a3880150e9db9653074e248dc4d90d2b0966eb64eae64
 
 Manifest SHA-256 3e137f0f05ce47db501af84d1a262ebdfcd63998eeb1ed1620856d25d39bfded
+
+M-043 R11 follows 7850ae933c55b373b78ee5299b7e0ffccc5c3866. The 419-file manifest includes 10 reviewed paths from 7850ae9.
+M-043-R11.patch SHA-256 338a9248b092ecda9a4a6e06867ade38342763a8222fb11c91048c31b767492a
+
+Manifest SHA-256 f79a2e1021f71b12c95772dccc3230ae175db55beba8d85193f9d4b597ae40e0

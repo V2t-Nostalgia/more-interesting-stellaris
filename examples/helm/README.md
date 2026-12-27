@@ -90,3 +90,28 @@ pose.yaw = nativeSign * chase.ease(yaw, monotonic_ms);
 - 在效果内只有通过上述校验才允许清理并替换当前驾驶动作。检测到其他任务立即让权。若动作先于同目标点航退场，等待空闲，不发换单。Launch 兼作恢复动力与直行续段，复用现有标，取消降速。只有空闲或持有唯一驾驶动作时可执行，退出移除会话旗标。再次进入需等空闲。环境定位标由本星系内的驾驶航段复用，单号目标在下达时固定。不要在共享存档或联机中使用。
 
 用 C++17 编译运行 test.cpp，保留断言。没有模拟侧回执与舰队词时仅运行离线测试。
+
+## 独立宿主上的最小驾驶模块
+
+只开船时装入本例 mod 和 buttons.gui.inc，取相邻 helm_deck 的 deck_drive 定义、同名界面按钮及文字。deck_direct 与导演事件可省略。单机走时，在原生舰队面板点击「驾驶工程船」，标题确认后按 W，轻点 D，F8 交还。未接相机提供方时以标题、船体位置和原版地图按键为准，无需等到舰尾视角。
+
+用 C++20 编译模块，包含 MIS SDK 和 module.h。以下 Port 由受信任的宿主装配提供，链接时实现。构建 DLL 时定义 MIS_BUILD_PLUGIN。
+
+~~~cpp
+#include "module.h"
+using Driver = helm::module::Driver;
+struct Port {
+    static void poll(Driver&, decltype(&Driver::decide));
+    static void detach();
+    static int test(mis_ref, unsigned);
+    static void effect(mis_ref, helm::module::Effect);
+};
+extern "C" void mis_plugin(const mis_host* host) {
+    helm::module::Module<Port>::start(host);
+}
+~~~
+
+- poll 在游戏线程读取本窗操舵动作与已确认的座位。用同一个 Driver.control 接受键盘与面板请求，先用 grant 核对回执代次、当前单船及空闲状态。收到每帧的状态后调用传入的 decide。只将返回的非空 Button 投给对应的预声明原生按钮。模拟按脚本条件和船艏决定目标。不得将外部坐标传给模拟。
+- test 的 0 到 71 对应船艏扇区，72 到 74 依次检查航段归属、座位和当前选中。effect 的 take 使用 ship，其他回执使用 fleet。提供方按声明复核当前回调中的临时票据，不把票据当作船号，也不跨帧留存。只在受信任的舰队来源同时提供单船效果和帧订阅时装配。缺少可选帧服务时模块不注册。
+- detach 撤销本窗绑定和未处理输入，清空接管回执。每次重新进入世界都要重新验证。未接管或交还后原版继续处理地图按键。
+- 编译并运行 module_test.cpp 可检查无帧时拒绝、世界边界、票据种类、忙船拒接与发令。实机还需核对按钮出现、订单和船体位移，以及交还后同键恢复地图控制。

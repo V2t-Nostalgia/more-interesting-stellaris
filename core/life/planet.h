@@ -21,7 +21,7 @@ public:
     }
     void revoke() noexcept {active_=false;}
     mis_ref borrow(uint64_t serial,uint32_t raw,const void* object,uint32_t kind=2) noexcept {
-        if((kind!=2 && kind!=64) || !active_ || serial!=last_ || borrowed_ || !object ||
+        if((kind!=2 && kind!=64 && kind!=8) || !active_ || serial!=last_ || borrowed_ || !object ||
            raw==UINT32_MAX || issued_>=UINT32_MAX-1)return {};
         raw_=raw;
         object_=object;

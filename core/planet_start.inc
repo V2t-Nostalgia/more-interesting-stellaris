@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// Private single owner, world-only. Included by startup.cpp after verification code.
+// Single owner, optional frames on the same subscription. Included by startup.cpp after verification code.
 #ifdef MIS_JOINT_VIEWS
 #include "joint.inc"
 #endif
@@ -25,10 +25,10 @@ bool begin(uint64_t id) noexcept {
 #endif
 }
 bool attach(life::Edge up,life::Edge down,life::Frame tick) noexcept {
-    if(tick || !up || !down)return false;
+    if(bool(tick)!=inputs.frames || !up || !down)return false;
     enter=up;
 
-    return inputs.install(begin,down,nullptr);
+    return inputs.install(begin,down,tick);
 }
 void detach() noexcept {
     admitted=false;
@@ -45,7 +45,7 @@ bool prepare() noexcept {
     inputs=verified_sources();
     auto& w=inputs.words;
     if(!w.sites || !w.authorize || !w.resolve || (w.kind==2 && !w.number) || !inputs.install || !inputs.remove ||
-       !life::connect(attach,nullptr,detach,withdraw)){
+       !life::connect(inputs.frames ? nullptr : attach, inputs.frames ? attach : nullptr, detach, withdraw)){
         inputs={};
         diagnostic("planet source unavailable");
         return false;

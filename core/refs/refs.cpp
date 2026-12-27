@@ -47,8 +47,8 @@ Callback::Callback() noexcept : previous_(top) { top = this; }
 Callback::~Callback() { top = previous_; }
 Callback::Callback(mis_call& call, mis_ref src, uint64_t mask,
                    std::span<const std::string_view> keys) noexcept : Callback() {
-    if (!active || busy || (src.kind != 2 && src.kind != 4 && src.kind != 64) ||
-        src.id == UINT32_MAX || !(mask & src.kind) || (mask & ~uint64_t{2 | 4 | 64})) return;
+    if (!active || busy || (src.kind != 2 && src.kind != 4 && src.kind != 8 && src.kind != 64) ||
+        src.id == UINT32_MAX || !(mask & src.kind) || (mask & ~uint64_t{2 | 4 | 8 | 64})) return;
     call_ = &call;
     src_ = src;
     keys_ = keys;
