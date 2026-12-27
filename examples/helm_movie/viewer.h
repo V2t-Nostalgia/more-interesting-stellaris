@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #pragma once
+#include <optional>
 #include "../helm/control.h"
 #include "../helm/chase.h"
 #include "../../plugins/camera/observer.h"
@@ -16,8 +17,16 @@ class Viewer {
     camera::Follow follow_;
     helm::Chase chase_;
 
+    std::optional<helm::Control> owned_;
+
 public:
-    helm::Control control;
+    // Standalone viewers own their controls. A joint viewer borrows the
+    // module's stable control for one world, until the driver's detach.
+    helm::Control& control;
+    Viewer() : owned_(std::in_place), control(*owned_) {}
+    explicit Viewer(helm::Control& driver) noexcept : control(driver) {}
+    Viewer(const Viewer&) = delete;
+    Viewer& operator=(const Viewer&) = delete;
 
     bool filming() const { return camera_.owns(film_); }
     bool riding() const { return camera_.owns(drive_); }

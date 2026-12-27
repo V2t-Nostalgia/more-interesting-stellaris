@@ -10,8 +10,11 @@ struct Control {
     Course course{};
     Request request{};
     bool ask=false, quit=false, suspended=false;
+    // Physical keys claimed by this control, independent of the throttle
+    // direction. A native press keeps its release across a resume.
+    unsigned captured=0;
     void suspend(bool stop) {
-        if (stop) course.clear_input();
+        if (stop) { captured=0; course.clear_input(); }
         suspended=stop;
     }
     bool driving() const { return course.keys.engaged; }
@@ -34,12 +37,16 @@ struct Control {
     }
     bool waiting() const { return ask || request.pending; }
     void toggle() {
+        captured=0;
         if (driving()) { quit=true; course.clear_input(); }
         else if (!waiting()) { course={}; ask=true; }
     }
     bool action(unsigned bit, bool down, bool repeat) {
         if (suspended || quit || (!waiting() && !driving()) ||
             !bit || bit>right || (bit & (bit-1))) return false;
+        if ((!down || repeat) && !(captured & bit)) return false;
+        if (down) captured |= bit;
+        else captured &= ~bit;
         auto& held=course.keys.down;
         if (!down) {
             held &= ~bit;
@@ -54,6 +61,7 @@ struct Control {
         return true;
     }
     void cancel() {
+        captured=0;
         ask=quit=suspended=false;
         course.clear_input();
         request.cancel();

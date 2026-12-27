@@ -610,3 +610,8 @@ M-058 R3 follows 159d9a27ee1c55b4d225a7b2c305857b707866ad. The 430-file manifest
 mailbox.patch SHA-256 fc0465f68f60a54c7973ad52ae9f0d56c5878ebd0bf740bea11790dda5120fcb
 
 Manifest SHA-256 c276f138cde2f4828edd03e2697be0a7d154491fb8e04fdbdba0ae981e3db00a
+
+M-024 R11 follows 28e64ab9de9567cf562ea4cbfd37ffa487428e6c. The 440-file manifest includes 21 reviewed paths from the driving sample against b9fde9e. Omitted joint.md, corrected usage notes and added two MIT identifiers.
+M-024-R11.patch SHA-256 2dae49d6e630845960425d2f3f4edfaa8d603a30a489cec178e64019906e2ee7
+
+Manifest SHA-256 0d24192bf6600d7f7f7b502c05869a9a57b98f02407d31a0127629d4ecda3172

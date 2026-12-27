@@ -35,7 +35,7 @@ int main() {
     assert(names.empty());
     h.each_frame=[](void(*f)(void*),void*){step=f;};
     M::start(&h);
-    assert(names.size()==80 && grant && bound);
+    assert(names.size()==85 && grant && bound);
     step(nullptr);
     assert(!frames);
     enter(); step(nullptr);
@@ -51,6 +51,29 @@ int main() {
     assert(d.control.grant(2,seat,seat,true));
     assert(d.control.action(1,true,false));
     assert(d.decide(true,false,false,false,65535,100,helm::Button::none)==helm::Button::launch);
+    using helm::Button;
+    assert(d.control.action(helm::left,true,false));
+    d.interrupt(false,true);
+    assert(!d.control.course.keys.down && !d.control.course.count);
+    assert(d.decide(false,true,true,false,0,110,Button::port)==Button::none);
+    assert(!d.control.action(helm::brake,true,false));
+    assert(!d.resume(seat,{1,2,8,3},true,false));
+    assert(!d.resume(seat,seat,false,false));
+    assert(d.resume(seat,seat,false,true));
+    assert(!d.control.action(helm::brake,true,true));
+    assert(!d.control.action(helm::brake,false,false));
+    assert(!d.control.action(helm::forward,false,false));
+    assert(d.decide(false,true,true,false,0,120,Button::none)==Button::none);
+    assert(d.control.action(helm::left,true,false));
+    assert(d.control.action(helm::left,false,false));
+    assert(d.deferTurn(true,6,6) && !d.deferTurn(false,6,6) && !d.deferTurn(true,8,8));
+    assert(d.decide(false,true,true,true,0,120,Button::none)==Button::none);
+    assert(d.control.course.count==1);
+    assert(d.decide(false,true,true,false,0,121,Button::none)==Button::port);
+    assert(d.control.action(helm::right,true,false));
+    assert(d.control.action(helm::right,false,false));
+    assert(d.decide(false,true,true,false,0,122,Button::none)==Button::none);
+    assert(d.decide(false,true,true,false,1,124,Button::none)==Button::starboard);
     leave();step(nullptr);grant(nullptr);
     assert(ends==1 && frames==1 && grants==1 && !d.control.driving());
 }

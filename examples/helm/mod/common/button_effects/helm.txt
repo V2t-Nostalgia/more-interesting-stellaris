@@ -5,6 +5,23 @@ helm43_Take = {
   if = {
    limit = { helm43_can_take = yes }
    every_owned_ship = { helm43_take = yes }
+   save_event_target_as = lane49_fleet
+   solar_system = {
+    save_event_target_as = lane49_source
+    log = "H11.begin"
+    every_neighbor_system = {
+     limit = { has_hyperlane_to = event_target:lane49_source from = { intel_level = { level > none system = prev } } }
+     save_event_target_as = lane49_dest
+     if = {
+      limit = { event_target:lane49_fleet = { can_access_system = event_target:lane49_dest } }
+      star = { lane49_open = yes }
+      log = "H11.caption [This.GetName]"
+     }
+     else = { star = { lane49_blocked = yes } }
+    }
+    log = "H11.end"
+   }
+
    log = "H43 Take [This.GetName]"
   }
   else_if = {
@@ -630,6 +647,16 @@ helm43_Port = {
    limit = { helm43_eligible = yes helm43_bound = yes has_fleet_flag = helm43_session OR = { AND = {  is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
    save_event_target_as = helm43_base
    solar_system = { save_event_target_as = helm43_system }
+   if = {
+    limit = { solar_system = { NOT = { any_system_ambient_object = { has_ambient_object_flag = helm43_beacon } } } }
+    create_ambient_object = { type = "helm43_marker" location = this }
+    last_created_ambient_object = {
+     if = {
+      limit = { is_ambient_object_type = helm43_marker solar_system = { is_same_value = event_target:helm43_system } }
+      set_ambient_object_flag = helm43_beacon
+     }
+    }
+   }
    solar_system = {
     every_system_ambient_object = {
      limit = { is_ambient_object_type = helm43_marker has_ambient_object_flag = helm43_beacon }
@@ -1226,6 +1253,16 @@ helm43_Starboard = {
    limit = { helm43_eligible = yes helm43_bound = yes has_fleet_flag = helm43_session OR = { AND = {  is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
    save_event_target_as = helm43_base
    solar_system = { save_event_target_as = helm43_system }
+   if = {
+    limit = { solar_system = { NOT = { any_system_ambient_object = { has_ambient_object_flag = helm43_beacon } } } }
+    create_ambient_object = { type = "helm43_marker" location = this }
+    last_created_ambient_object = {
+     if = {
+      limit = { is_ambient_object_type = helm43_marker solar_system = { is_same_value = event_target:helm43_system } }
+      set_ambient_object_flag = helm43_beacon
+     }
+    }
+   }
    solar_system = {
     every_system_ambient_object = {
      limit = { is_ambient_object_type = helm43_marker has_ambient_object_flag = helm43_beacon }
@@ -1834,6 +1871,59 @@ helm43_Leave = {
    remove_fleet_flag = helm43_session
    helm43_release = yes
    log = "H43 Leave [This.GetName]"
+  }
+ }
+}
+lane49_Go = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_eligible = yes helm43_bound = yes }
+ effect = {
+  if = {
+   limit = { helm43_eligible = yes helm43_bound = yes OR = { AND = { is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
+   save_event_target_as = lane49_fleet
+   solar_system = {
+    save_event_target_as = lane49_source
+    every_neighbor_system = {
+     limit = { has_hyperlane_to = event_target:lane49_source from = { intel_level = { level > none system = prev } } star = { lane49_chosen = yes } }
+     save_event_target_as = lane49_dest
+     star = { save_event_target_as = lane49_star }
+     event_target:lane49_fleet = {
+      if = {
+       limit = { can_access_system = event_target:lane49_dest }
+       if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
+       queue_actions = { move_to = event_target:lane49_star }
+       lane49_sent = yes
+       log = "L49 native [This.GetName] -> [event_target:lane49_dest.GetName]"
+      }
+     }
+    }
+   }
+  }
+  lane49_done = yes
+ }
+}
+lane49_Scan = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_eligible = yes helm43_bound = yes }
+ effect = {
+  if = {
+   limit = { helm43_eligible = yes helm43_bound = yes }
+   save_event_target_as = lane49_fleet
+   solar_system = {
+    save_event_target_as = lane49_source
+    log = "H11.begin"
+    every_neighbor_system = {
+     limit = { has_hyperlane_to = event_target:lane49_source from = { intel_level = { level > none system = prev } } }
+     save_event_target_as = lane49_dest
+     if = {
+      limit = { event_target:lane49_fleet = { can_access_system = event_target:lane49_dest } }
+      star = { lane49_open = yes }
+      log = "H11.caption [This.GetName]"
+     }
+     else = { star = { lane49_blocked = yes } }
+    }
+    log = "H11.end"
+   }
   }
  }
 }

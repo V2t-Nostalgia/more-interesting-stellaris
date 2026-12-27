@@ -6,6 +6,22 @@ deck_drive = {
    limit = { helm43_can_take = yes }
    log = "Deck Take [This.GetName]"
    every_owned_ship = { helm43_take = yes }
+   save_event_target_as = lane49_fleet
+   solar_system = {
+    save_event_target_as = lane49_source
+    log = "H11.begin"
+    every_neighbor_system = {
+     limit = { has_hyperlane_to = event_target:lane49_source from = { intel_level = { level > none system = prev } } }
+     save_event_target_as = lane49_dest
+     if = {
+      limit = { event_target:lane49_fleet = { can_access_system = event_target:lane49_dest } }
+      star = { lane49_open = yes }
+      log = "H11.caption [This.GetName]"
+     }
+     else = { star = { lane49_blocked = yes } }
+    }
+    log = "H11.end"
+   }
   }
  }
 }
