@@ -3,6 +3,8 @@
 
 Windows x64，ABI 1，受控单机。先解压作者包，在 author 下执行 `python -B -u check.py bin`。看到 PASS Lua checks 和 PASS fleet checks 就通过了。负例会故意输出诊断。两个探针调用真实 DLL 和 Lua，提供受控的宿主函数，不代替游戏验证。
 
+[补给与训练共用一份宿主的装配方法](examples/fleet-packs/README.md)
+
 ## 写一个舰队训练事件
 
 从 [Academy](examples/academy) 复制整个目录。舰队先学导航，再练编队，结业后无法再上课。修改 [main.lua](examples/academy/main.lua) 的三个名称和函数体。

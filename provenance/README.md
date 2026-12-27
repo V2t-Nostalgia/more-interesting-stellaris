@@ -304,3 +304,11 @@ were carried forward to the new named-table format. The independent
 game provider and Lua runtime are not included.
 
 Manifest SHA-256 1630223c7d2e68f7ed9d2c0e8959d900a9c9fb2b04840a06a636fba5071beace
+
+M-046 R4 follows 77bcb6ee023f7b8c685fdafa9644535c205f87af. The 226-file manifest
+includes the two example layouts, staging script and guides. The dedicated
+test host selected one of two approved packages before plugin registration.
+Its example-specific core edits are excluded, as are its game bindings,
+binaries and saves. The default host is unchanged.
+
+Manifest SHA-256 9ef0044cc7c714292b4555d722ddab9cfc111b9874d2aec3d25b57a27a39018e
