@@ -369,3 +369,9 @@ adds a rear view option and local camera checks. The native view provider,
 steering harness and flight captures remain separate.
 
 Manifest SHA-256 ec185e903b914cf1cd7e2af993d865ad2e34e2b9619b62e20cde14cdccc22c12
+
+M-043 R4 follows 7c140fabb2015ae758e5b63f37285d238504e91d. The 251-file manifest
+adds chase controls, tests, a hidden marker and integration notes.
+Camera bindings, game input delivery and the recorded run stay external.
+
+Manifest SHA-256 81c7949979fa53f16b3f8be790bf4dc9aec9bc2108d1a23c24b51bfe715b37db

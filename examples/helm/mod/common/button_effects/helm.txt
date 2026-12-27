@@ -8,10 +8,10 @@ helm43_Launch = {
    solar_system = { save_event_target_as = helm43_system }
    if = {
     limit = { NOT = { has_fleet_flag = helm43_used } solar_system = { NOT = { any_system_ambient_object = { has_ambient_object_flag = helm43_beacon } } } }
-    create_ambient_object = { type = "large_debris_object" location = this }
+    create_ambient_object = { type = "helm43_marker" location = this }
     last_created_ambient_object = {
      if = {
-      limit = { is_ambient_object_type = large_debris_object solar_system = { is_same_value = event_target:helm43_system } }
+      limit = { is_ambient_object_type = helm43_marker solar_system = { is_same_value = event_target:helm43_system } }
       set_ambient_object_flag = helm43_beacon
      }
     }
@@ -20,7 +20,7 @@ helm43_Launch = {
    }
    solar_system = {
     every_system_ambient_object = {
-     limit = { is_ambient_object_type = large_debris_object has_ambient_object_flag = helm43_beacon }
+     limit = { is_ambient_object_type = helm43_marker has_ambient_object_flag = helm43_beacon }
      save_event_target_as = helm43_goal
     }
    }
@@ -208,7 +208,7 @@ helm43_Port = {
    solar_system = { save_event_target_as = helm43_system }
    solar_system = {
     every_system_ambient_object = {
-     limit = { is_ambient_object_type = large_debris_object has_ambient_object_flag = helm43_beacon }
+     limit = { is_ambient_object_type = helm43_marker has_ambient_object_flag = helm43_beacon }
      save_event_target_as = helm43_goal
     }
    }
@@ -420,7 +420,7 @@ helm43_Starboard = {
    solar_system = { save_event_target_as = helm43_system }
    solar_system = {
     every_system_ambient_object = {
-     limit = { is_ambient_object_type = large_debris_object has_ambient_object_flag = helm43_beacon }
+     limit = { is_ambient_object_type = helm43_marker has_ambient_object_flag = helm43_beacon }
      save_event_target_as = helm43_goal
     }
    }
