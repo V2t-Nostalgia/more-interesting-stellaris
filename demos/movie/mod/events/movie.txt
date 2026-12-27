@@ -1,0 +1,121 @@
+namespace = movie_home
+
+inline_script = {
+    script = movie/pair
+    EDIT = 1
+    WIDE = 2
+    NEAR = 3
+    SWAP = 5
+    FIRST = 11
+    AD = 180
+    AS = 3
+    BD = 92
+    BS = 6
+    SHEET = movie_sheet_1
+    TAKE = movie_take_1
+}
+
+inline_script = {
+    script = movie/pair
+    EDIT = 2
+    WIDE = 1
+    NEAR = 4
+    SWAP = 6
+    FIRST = 12
+    AD = 180
+    AS = 6
+    BD = 92
+    BS = 6
+    SHEET = movie_sheet_2
+    TAKE = movie_take_2
+}
+
+inline_script = {
+    script = movie/pair
+    EDIT = 3
+    WIDE = 4
+    NEAR = 1
+    SWAP = 7
+    FIRST = 13
+    AD = 180
+    AS = 3
+    BD = 92
+    BS = 3
+    SHEET = movie_sheet_3
+    TAKE = movie_take_3
+}
+
+inline_script = {
+    script = movie/pair
+    EDIT = 4
+    WIDE = 3
+    NEAR = 2
+    SWAP = 8
+    FIRST = 14
+    AD = 180
+    AS = 6
+    BD = 92
+    BS = 3
+    SHEET = movie_sheet_4
+    TAKE = movie_take_4
+}
+
+inline_script = {
+    script = movie/pair
+    EDIT = 5
+    WIDE = 6
+    NEAR = 7
+    SWAP = 1
+    FIRST = 15
+    AD = 92
+    AS = 6
+    BD = 180
+    BS = 3
+    SHEET = movie_sheet_5
+    TAKE = movie_take_5
+}
+
+inline_script = {
+    script = movie/pair
+    EDIT = 6
+    WIDE = 5
+    NEAR = 8
+    SWAP = 2
+    FIRST = 16
+    AD = 92
+    AS = 6
+    BD = 180
+    BS = 6
+    SHEET = movie_sheet_6
+    TAKE = movie_take_6
+}
+
+inline_script = {
+    script = movie/pair
+    EDIT = 7
+    WIDE = 8
+    NEAR = 5
+    SWAP = 3
+    FIRST = 17
+    AD = 92
+    AS = 3
+    BD = 180
+    BS = 3
+    SHEET = movie_sheet_7
+    TAKE = movie_take_7
+}
+
+inline_script = {
+    script = movie/pair
+    EDIT = 8
+    WIDE = 7
+    NEAR = 6
+    SWAP = 4
+    FIRST = 18
+    AD = 92
+    AS = 3
+    BD = 180
+    BS = 6
+    SHEET = movie_sheet_8
+    TAKE = movie_take_8
+}

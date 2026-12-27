@@ -282,3 +282,10 @@ and the decline variant. Native Convoy stays the default choice.
 The external Lua DLL, isolated saves and game provider are excluded.
 
 Manifest SHA-256 3916becafe8dd276a215095154e0590eda157fa30f83a776741d5d02cc3417fd
+
+M-044 R1 follows 2280736933c8880faf7ed4aa5c9d82467deebdf4. The 215-file manifest
+adds eight files for the Movie Stellaris two-shot editor and a license
+index entry. The planet decision uses the camera plugin from M-042 R2.
+No game assets, camera provider, startup fixture or capture is included.
+
+Manifest SHA-256 accdeb48b30510da2afa15206e7976cc0f1ff97580dca98355082b7c66942c6c

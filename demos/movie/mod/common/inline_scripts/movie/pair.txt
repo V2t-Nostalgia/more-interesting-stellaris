@@ -1,0 +1,86 @@
+country_event = {
+    id = movie_home.$EDIT$
+    is_triggered_only = yes
+    diplomatic = yes
+    custom_gui = "movie_desk"
+    picture_event_data = { portrait = root room = default_room }
+    title = movie_title
+    desc = $SHEET$
+    immediate = { log = "MOVIE OPEN $EDIT$ [movie_subject.GetName]" }
+    option = {
+        name = movie_wide
+        custom_gui = "movie_wide_btn"
+        hidden_effect = {
+            log = "MOVIE wide"
+            country_event = { id = movie_home.$WIDE$ }
+        }
+    }
+    option = {
+        name = movie_near
+        custom_gui = "movie_near_btn"
+        hidden_effect = {
+            log = "MOVIE near"
+            country_event = { id = movie_home.$NEAR$ }
+        }
+    }
+    option = {
+        name = movie_swap
+        custom_gui = "movie_swap_btn"
+        hidden_effect = {
+            log = "MOVIE swap"
+            country_event = { id = movie_home.$SWAP$ }
+        }
+    }
+    option = {
+        name = movie_preview
+        custom_gui = "movie_preview_btn"
+        hidden_effect = {
+            log = "MOVIE preview"
+            event_target:movie_subject = {
+                mis_camera_push = { distance = $AD$ seconds = $AS$ }
+                mis_camera_push = { distance = $BD$ seconds = $BS$ queue = yes }
+            }
+            country_event = { id = movie_home.$FIRST$ }
+        }
+    }
+    option = {
+        name = movie_exit
+        custom_gui = "movie_exit_btn"
+        default_hide_option = yes
+        hidden_effect = {
+            log = "MOVIE exit"
+        }
+    }
+}
+country_event = {
+    id = movie_home.$FIRST$
+    is_triggered_only = yes
+    diplomatic = yes
+    custom_gui = "movie_desk"
+    picture_event_data = { portrait = root room = default_room }
+    title = movie_title
+    desc = $TAKE$
+    immediate = { log = "MOVIE OPEN $FIRST$ [movie_subject.GetName]" }
+    option = {
+        name = movie_replay
+        custom_gui = "movie_replay_btn"
+        hidden_effect = {
+            log = "MOVIE replay"
+            event_target:movie_subject = {
+                mis_camera_push = { distance = $AD$ seconds = $AS$ }
+                mis_camera_push = { distance = $BD$ seconds = $BS$ queue = yes }
+            }
+            country_event = { id = movie_home.$FIRST$ }
+        }
+    }
+    option = {
+        name = movie_return
+        custom_gui = "movie_return_btn"
+        default_hide_option = yes
+        hidden_effect = {
+            log = "MOVIE return"
+            event_target:movie_subject = { mis_camera_stop = yes }
+            country_event = { id = movie_home.$EDIT$ }
+        }
+    }
+}

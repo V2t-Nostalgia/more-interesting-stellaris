@@ -1,0 +1,7 @@
+decision_movie_home = {
+    owned_planets_only = yes
+    icon = decision_resources
+    potential = { owner = { is_ai = no } }
+    effect = { movie_home_open = yes }
+    ai_weight = { weight = 0 }
+}

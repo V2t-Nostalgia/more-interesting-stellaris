@@ -1,0 +1,4 @@
+movie_home_open = {
+    save_event_target_as = movie_subject
+    owner = { country_event = { id = movie_home.1 } }
+}

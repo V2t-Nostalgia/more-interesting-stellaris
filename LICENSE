@@ -14,6 +14,7 @@ MIT (LICENSES/MIT.txt)
   scripts, Mod fragments and guide.
 * The plugins/camera example, tests, sample Mod and guide, excluding
   any external game assets referenced by name.
+* The Movie Stellaris example in demos/movie and its author guide.
 * Every .h header, including core/include/mis/mis.h, internal core headers
   and include/mis/*.h. The license does not change which headers are public.
 * Everything under examples/, including Hello and Beacon code, guides
