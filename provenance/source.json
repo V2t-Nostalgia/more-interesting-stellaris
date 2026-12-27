@@ -567,6 +567,13 @@
   "tools/cinematography/README.md": "aa4861200f81840f1253da04005fd4d5df97c0a61ae37c3525f3d2619364d514",
   "tools/cinematography/requirements.txt": "19c33f5f4a0fcd8d023f02939441cb81b54d5e6388d903fa0d4cc7c6a308ca84",
   "tools/cinematography/server.py": "610fb2821325d21f1193454958eafdbc9c3fac6b525e97d4bbbeed3bc2963f42",
+  "tools/launcher/README.md": "5d76c49450f5985d2417ade5dc7a6c0d77e31759f6b464ef2be372550b7557cc",
+  "tools/launcher/assemble.py": "88c41c7e3f5ce7e326993ec31b7629b58680d352358aebede7168f45b0ba438e",
+  "tools/launcher/build.cmd": "1cc8396e06a35ea8fa0dbb30dd337c00746affaa72ed5761a4eed50bec0944ea",
+  "tools/launcher/child.h": "3e3fda6e5ab6f5f04a1ccdb635c5ac0f1e5432f4264c572d99652a30496386f6",
+  "tools/launcher/launch.cpp": "ea616426db9a27fcf4e984b689d52cbdac6be40b424d62ea4ab21a01c6e6ea1c",
+  "tools/launcher/seal.py": "fa3eda6dc3ef646bdbb3cd3f345011e9726412fbcbe174c0f2b812b3430f44e8",
+  "tools/launcher/steam.h": "e2e9fac24c8abc388f91600deb33a50c996c05bddb60a9da6ec79b31df13c159",
   "tools/movie_project.py": "f57d980d3bfc60372ad719d49f120c585ed0213cba1970560ede61c42b1d34a9",
   "tools/register_mod.py": "f5f63928ede681eed4f3df356147c1624aa750a3772e03f26acda9db9c2c77f8",
   "tools/test_register_mod.py": "c4b1e750c041a63ebf670e7932a1ed92d5809fb186b1cc6b0862093c0631f384"

@@ -647,3 +647,7 @@ Manifest SHA-256 2377f821b89a124ed163f125e42523c2752cd22d82c4603ed93f679191d3543
 M-064 R4 follows 1e39396bb85cc568187e9837f88d5e1ef8da8687. Include two optional authors building distinct script plugins against the installed SDK. 13 files from two-authors.patch, 571 entries total.
 Patch SHA-256 6957941f00b1a0a0cf48b5e86a2af6e7a278ef37a5727d8f0c29cdb4ea4a8ec3
 Manifest SHA-256 87ae94aeb0646c8c4c9dd4ec70938453801c0a720a9e78def530fef670b9ffe4
+
+M-038 R11 follows e081685ab1ccf002d00fb4af5b6d78d1de215359. Assemble a shared Steam launcher from reviewed package inputs independently of Mod and host implementations. 7 files from launcher-licensed.patch, 578 entries total.
+Patch SHA-256 25a94d2899e1aa60c1a17a1073a3902a1575f75c935e2e66f8aac9fb8be6c420
+Manifest SHA-256 873d25d27b1765e032bc256abb1d6bebe2cb32e8f7d15e3b2d315e80badf8db2
