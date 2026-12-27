@@ -1,0 +1,4 @@
+convoy_eligible = {
+ has_fleet_flag = convoy_requested
+ NOT = { has_fleet_flag = convoy_supplied }
+}

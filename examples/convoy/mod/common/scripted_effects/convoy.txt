@@ -1,0 +1,6 @@
+convoy_grant = {
+ set_fleet_flag = convoy_supplied
+ change_variable = { which = convoy_deliveries value = 1 }
+ add_modifier = { modifier = convoy_resupplied days = 30 }
+ log = "CONVOY grant once"
+}

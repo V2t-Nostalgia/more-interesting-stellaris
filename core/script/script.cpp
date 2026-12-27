@@ -46,6 +46,7 @@ uint32_t kind(const char* p) noexcept {
     if(!p)return 0;
     if(!std::strcmp(p,"planet"))return 2;
     if(!std::strcmp(p,"country"))return 4;
+    if(!std::strcmp(p,"fleet"))return 64;
     return 0;
 }
 void clear() noexcept {
@@ -134,7 +135,7 @@ bool prepare(Services svc,std::span<const Declaration> scripts,std::span<const A
         }
         // Compile exclusively from the trusted snapshot. No plugin-supplied buffer reaches the compiler.
         for(auto& e:s.entries){
-            const mis_script v{e.kind==2?"planet":"country",e.type,e.source.c_str()};
+            const mis_script v{e.kind==2?"planet":e.kind==64?"fleet":"country",e.type,e.source.c_str()};
             e.code=svc.compile(v);
             if(!e.code)return reject();
         }

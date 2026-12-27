@@ -1,0 +1,32 @@
+namespace = convoy
+event = {
+ id = convoy.1
+ is_triggered_only = yes
+ hide_window = yes
+ immediate = {
+  every_country = {
+   limit = { is_ai = no NOT = { has_country_flag = convoy_demo_started } }
+   set_country_flag = convoy_demo_started
+   random_owned_fleet = {
+    limit = { is_mobile = yes }
+    set_fleet_flag = convoy_requested
+    log = "CONVOY requested [This.GetName]"
+    convoy_resupply = yes
+    convoy_resupply = yes
+    if = {
+     limit = { has_fleet_flag = convoy_supplied has_modifier = convoy_resupplied }
+     log = "CONVOY delivered [This.GetName] [This.convoy_deliveries]"
+    }
+   }
+   random_owned_fleet = {
+    limit = { is_mobile = yes NOT = { has_fleet_flag = convoy_requested } }
+    set_fleet_flag = convoy_control
+    convoy_resupply = yes
+    if = {
+     limit = { NOR = { has_fleet_flag = convoy_supplied has_modifier = convoy_resupplied is_variable_set = convoy_deliveries } }
+     log = "CONVOY withheld [This.GetName]"
+    }
+   }
+  }
+ }
+}

@@ -205,3 +205,11 @@ separate content registrations. Private bindings, profiles and runtime
 artifacts are excluded. No changes to the plugin, host or SDK.
 
 Manifest SHA-256 29539187c5ff88c0ed9a2fa415433dc57270d8d8037b146936aaae124fba87d3
+
+M-046 R1 follows 9246ee7b5944a90895b9aa9ab941eef5f8c0fe59. The 152-file manifest
+adds fleet support to the reference and script services, an opt-in CMake
+target and the examples/convoy plugin and Mod. The example uses a
+separate single-player provider. No new ABI slots or default dispatch
+routes are enabled. Private game integration and saves are excluded.
+
+Manifest SHA-256 b9f6036da735af83d032bcd67264b6e0e8f3f432301546fac368480585c06200
