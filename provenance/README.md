@@ -213,3 +213,10 @@ separate single-player provider. No new ABI slots or default dispatch
 routes are enabled. Private game integration and saves are excluded.
 
 Manifest SHA-256 b9f6036da735af83d032bcd67264b6e0e8f3f432301546fac368480585c06200
+
+M-043 R1 follows 3641a7ddda466f1bf38133a703e66e1d722ee67f. The 164-file manifest
+adds plugins/input/held.h and examples/helm with MIT notices on the
+C++ sources. The two-leg exercise needs a separate input and button
+provider. The private test driver and test scenario are not included.
+
+Manifest SHA-256 75d9f9669d9e7551fcfd656fb72353988f96c7c8fa74efdc89e7c159cdfabb8e

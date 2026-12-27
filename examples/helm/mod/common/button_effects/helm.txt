@@ -1,0 +1,95 @@
+helm43_Launch = {
+ potential = { is_scope_type = fleet }
+ allow = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } has_fleet_flag = helm43_training is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } NOT = { has_fleet_flag = helm43_used } is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } }
+ effect = {
+  if = {
+   limit = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } has_fleet_flag = helm43_training is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } NOT = { has_fleet_flag = helm43_used } is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } }
+   save_event_target_as = helm43_base
+   solar_system = { save_event_target_as = helm43_system }
+   create_ambient_object = { type = "large_debris_object" location = this }
+   last_created_ambient_object = {
+    if = {
+     limit = { is_ambient_object_type = large_debris_object solar_system = { is_same_value = event_target:helm43_system } }
+     set_location = { target = event_target:helm43_base distance = 26 angle = 120 }
+     save_event_target_as = helm43_goal
+    }
+   }
+   if = {
+    limit = { exists = event_target:helm43_goal }
+    set_fleet_flag = helm43_used set_timed_fleet_flag = { flag = helm43_session days = 30 }
+    queue_actions = { move_to = event_target:helm43_goal }
+    log = "H43 Launch [This.GetName]"
+   }
+  }
+ }
+}
+helm43_Port = {
+ potential = { is_scope_type = fleet }
+ allow = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } has_fleet_flag = helm43_training is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } has_fleet_flag = helm43_session is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } NOT = { has_fleet_flag = helm43_turned } }
+ effect = {
+  if = {
+   limit = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } has_fleet_flag = helm43_training is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } has_fleet_flag = helm43_session is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } NOT = { has_fleet_flag = helm43_turned } }
+   save_event_target_as = helm43_base
+   solar_system = { save_event_target_as = helm43_system }
+   create_ambient_object = { type = "large_debris_object" location = this }
+   last_created_ambient_object = {
+    if = {
+     limit = { is_ambient_object_type = large_debris_object solar_system = { is_same_value = event_target:helm43_system } }
+     set_location = { target = event_target:helm43_base distance = 100 angle = 170 }
+     save_event_target_as = helm43_goal
+    }
+   }
+   if = {
+    limit = { exists = event_target:helm43_goal }
+    set_fleet_flag = helm43_turned
+    queue_actions = { move_to = event_target:helm43_goal }
+    log = "H43 Port [This.GetName]"
+   }
+  }
+ }
+}
+helm43_Starboard = {
+ potential = { is_scope_type = fleet }
+ allow = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } has_fleet_flag = helm43_training is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } has_fleet_flag = helm43_session is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } NOT = { has_fleet_flag = helm43_turned } }
+ effect = {
+  if = {
+   limit = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } has_fleet_flag = helm43_training is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } has_fleet_flag = helm43_session is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } NOT = { has_fleet_flag = helm43_turned } }
+   save_event_target_as = helm43_base
+   solar_system = { save_event_target_as = helm43_system }
+   create_ambient_object = { type = "large_debris_object" location = this }
+   last_created_ambient_object = {
+    if = {
+     limit = { is_ambient_object_type = large_debris_object solar_system = { is_same_value = event_target:helm43_system } }
+     set_location = { target = event_target:helm43_base distance = 100 angle = 70 }
+     save_event_target_as = helm43_goal
+    }
+   }
+   if = {
+    limit = { exists = event_target:helm43_goal }
+    set_fleet_flag = helm43_turned
+    queue_actions = { move_to = event_target:helm43_goal }
+    log = "H43 Starboard [This.GetName]"
+   }
+  }
+ }
+}
+helm43_Slow = {
+ potential = { is_scope_type = fleet }
+ allow = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } has_fleet_flag = helm43_training is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order NOT = { has_modifier = helm43_slow } }
+ effect = {
+  if = {
+   limit = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } has_fleet_flag = helm43_training is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order NOT = { has_modifier = helm43_slow } }
+   add_modifier = { modifier = helm43_slow days = 6 } log = "H43 Slow [This.GetName]"
+  }
+ }
+}
+helm43_Leave = {
+ potential = { is_scope_type = fleet }
+ allow = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } has_fleet_flag = helm43_training is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } has_fleet_flag = helm43_session }
+ effect = {
+  if = {
+   limit = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } has_fleet_flag = helm43_training is_ship_class = shipclass_constructor num_ships = 1 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } has_fleet_flag = helm43_session }
+   remove_modifier = helm43_slow remove_fleet_flag = helm43_session log = "H43 Leave [This.GetName]"
+  }
+ }
+}
