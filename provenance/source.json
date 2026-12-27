@@ -288,6 +288,8 @@
   "plugins/camera/mod/interface/mislens.gui": "cc0697e366476623d379561651aa379faa7f0786e21df6de1f41874be5ee9ac5",
   "plugins/camera/mod/localisation/english/home_l_english.yml": "2934ca32e57a821ab06eea2dd6888446c83065ccc80ffb7ed43c83b17658efff",
   "plugins/camera/mod/localisation/simp_chinese/home_l_simp_chinese.yml": "8a456f76d856e5885eef6694e08a74afe4ff5117dd129eb33363ad17b6ea1357",
+  "plugins/camera/observer.h": "7b17cd7411e6857cc5a6c6bbbe137efdaa7209bf6941d1a1254278664bc202d8",
+  "plugins/camera/observer_example.cpp": "aa82ae1d936f229c4407ac54b4056959a12a76d71520b5fce86e28feaae63dba",
   "plugins/camera/plugin.cpp": "c08dfe6b47c9ef2639d7821479da9390605c215fc0da6c83ed6e54e4a3fd2452",
   "plugins/camera/port.h": "6fe5e6ed5f9ed3d1afbde03debf352df1037bb3a8c500a94d9b0927cccab446b",
   "plugins/input/held.h": "67515fdeb08a1922054a6b77983c3a42d63400dfb218299b532d88253eb52ba0",

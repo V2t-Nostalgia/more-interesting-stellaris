@@ -416,3 +416,9 @@ covers the reviewed candidate from bb6afa1 (2 paths including removals).
 window.patch SHA-256 419e97c0d4645e3b589d419ce27a65dc536cc9458d00126f275b0d6bc7d35cae
 
 Manifest SHA-256 6c02162faa21e8a5769bd92fe72be891a52ec2fa1445affbb6a6a405c54b5f13
+
+M-042 R5 follows a5d78f0016173340ac9e8a808ef7264554a7114e. The 338-file manifest
+covers the reviewed candidate from bb6afa1 (2 paths including removals).
+M-042.patch SHA-256 3bbc07111580ff5a27829335e12bbace14970c543a79f0aedfbc78a6b4cdb7a4
+
+Manifest SHA-256 9abd7b30a224b85de6b8401558d31afc858e4564a12359dd698f74382be276a1
