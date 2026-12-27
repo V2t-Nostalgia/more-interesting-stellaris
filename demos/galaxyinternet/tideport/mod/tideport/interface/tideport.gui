@@ -1,0 +1,301 @@
+guiTypes = {
+    containerWindowType = {
+        name = "tideport_page"
+        orientation = center
+        origo = center
+        moveable = yes
+        size = { width = 1140 height = 664 }
+        background = {
+            name = "background"
+            quadTextureSprite ="GFX_gir4_article"
+        }
+        iconType = {
+            name = "empire_header_line"
+            quadTextureSprite = "GFX_line_long_caravaneer"
+            position = { x = -4000 y = -4000 }
+            alwaysTransparent = yes
+        }
+        buttonType = {
+            name = "focus_button"
+            position = { x = -4000 y = -4000 }
+            orientation = "UPPER_RIGHT"
+            spriteType = "GFX_fleetview_focus_caravaneer"
+            buttonFont = "cg_16b"
+            shortcut = "q"
+        }
+        buttonType = {
+            name = "tts_button"
+            position = { x = -4000 y = -4000 }
+            spriteType = "GFX_button_tts_start"
+            buttonFont = "cg_16b"
+            shortCut = "t"
+        }
+        buttonType = {
+            name = "close"
+            quadTextureSprite = "GFX_gir4_exit"
+            position = { x= -4000 y = -4000 }
+            Orientation = "UPPER_RIGHT"
+            clicksound = "back_click"
+        }
+        instantTextBoxType = {
+            name = "heading"
+            font = "malgun_goth_24"
+            text = "gir4_home"
+            position = { x = -4000 y = -4000 }
+            maxWidth = 543
+            maxHeight = 22
+            fixedSize = yes
+            alwaysTransparent = yes
+        }
+        buttonType = {
+            name = "alien_message_background"
+            size = { x = 485 y = 240 }
+            position = { x = -4000 y = -4000 }
+            spriteType = "GFX_tiles_dark_area_cut_8"
+            alwaysTransparent = yes
+        }
+        instantTextBoxType = {
+            name = "alien_message"
+            font = "cg_16b"
+            position = { x = -4000 y = -4000 }
+            maxWidth = 798
+            maxHeight = 119
+            format = left
+            scrollbartype = "standardtext_slider"
+        }
+        buttonType = {
+            name = "confirm_button"
+            quadTextureSprite = "GFX_standard_button_142_34_button"
+            position = { x= -4000 y = -4000  }
+            Orientation = "UPPER_RIGHT"
+            font = "cg_16b"
+            text = "MESSAGE_OK"
+            clicksound = "confirmation"
+        }
+        containerWindowType = {
+            name = "portrait_background"
+            position = { x = -4000 y = -4000 }
+            size = { width = 964 height = 350 }
+            clipping = yes
+            iconType = {
+                name = "event_picture"
+                spriteType = "GFX_diplomacy_portrait_frame"
+                position = { x = -6 y = -5 }
+            }
+            iconType = {
+                name = "portrait"
+                position = { x = 250 y = 0 }
+                spriteType = "GFX_portrait_character"
+            }
+        }
+        containerWindowType = {
+            name = "portrait"
+            position = { x = -4000 y = -4000 }
+            size = { width = 964 height = 350 }
+            clipping = yes
+            iconType = {
+                name = "portrait"
+                spriteType = "GFX_portrait_gamesetup_mask"
+                alwaysTransparent = yes
+            }
+            iconType = {
+                name = "black_frame"
+                spriteType = "GFX_diplomacy_portrait_shadow_frame"
+                position = { x = -4 y = -5}
+                alwaysTransparent = yes
+            }
+            iconType = {
+                name = "stripes_1"
+                spriteType = "GFX_diplomacy_stripes_2"
+                alwaysTransparent = yes
+            }
+            iconType = {
+                name = "city_frame"
+                spriteType = "GFX_diplomacy_portrait_frame_caravaneer"
+                position = { x = -6 y = -5 }
+                alwaysTransparent = yes
+            }
+        }
+        iconType = {
+            name = "empire_info_bg"
+            spriteType = "GFX_diplomacy_dark_fade_bg"
+            position = { x = -4000 y = -4000 }
+            alwaysTransparent = yes
+        }
+        instantTextBoxType={
+            name = "empire_name"
+            font = "malgun_goth_24"
+            text = ""
+            position = { x = -4000 y = -4000 }
+            maxWidth = 800
+            maxHeight = 16
+            format = LEFT
+            text_color_code = "E"
+            fixedsize = yes
+        }
+        instantTextBoxType={
+            name = "empire_government_type"
+            font = "cg_16b"
+            text = ""
+            position = { x = -4000 y = -4000 }
+            maxWidth = 250
+            maxHeight = 16
+            format = LEFT
+            fixedsize = yes
+            text_color_code = "Y"
+        }
+        instantTextBoxType={
+            name = "empire_personality_type"
+            font = "cg_16b"
+            text = ""
+            position = { x = -4000 y = -4000 }
+            maxWidth = 250
+            maxHeight = 16
+            format = LEFT
+            fixedsize = yes
+        }
+        OverlappingElementsBoxType = {
+            name = "empire_ethics_icons"
+            position = { x = -4000 y = -4000 }
+            size = { x = 240 y = 30 }
+            spacing = 2.0
+            format = left
+        }
+        buttonType = {
+            name = "empire_flag"
+            quadTextureSprite = "GFX_empire_flag_128_trader"
+            position = { x = -4000 y = -4000 }
+            orientation = UPPER_LEFT
+        }
+        containerWindowType = {
+            name = "leader_details"
+            position = { x = -4000 y = -4000 }
+            containerWindowType = {
+                name = "empire_traits_box"
+                position = { x = 0 y = -5 }
+                size = { width = 210 height = 75 }
+                background = {
+                    name = "ethics_bg"
+                    spriteType = "GFX_tiles_dark_area_cut_8"
+                }
+            }
+            instantTextBoxType = {
+                name = "empire_traits_label"
+                position = { x = 214 y = 37 }
+                font = "cg_16b"
+                maxWidth = 230
+                maxHeight = 20
+                fixedSize = yes
+                format = left
+                text = "RULER_TRAITS"
+                alwaysTransparent = yes
+            }
+            overlappingElementsBoxType = {
+                name = "leader_traits"
+                position = { x = 215 y = 55 }
+                size = { x = 125 y = 330 }
+            }
+            instantTextBoxType = {
+                name = "leader_name"
+                position = { x = 10 y = 0 }
+                font = "cg_16b"
+                maxWidth = 330
+                maxHeight = 20
+                fixedSize = yes
+                format = left
+                text = ""
+                text_color_code = "E"
+            }
+            instantTextBoxType = {
+                name = "leader_species"
+                position = { x = 10 y = 18 }
+                font = "cg_16b"
+                maxWidth = 330
+                maxHeight = 20
+                fixedSize = yes
+                text = ""
+                format = left
+            }
+        }
+        containerWindowType = {
+            name = "opinion_window"
+            position = { x = -4000 y = -4000 }
+            size = { width = 94 height = 30 }
+            background = {
+                name = "opinion_bg"
+                spriteType = "GFX_tiled_window_transparent"
+            }
+            iconType = {
+                name = "their_opinion_icon"
+                spriteType = "GFX_diplomacy_opinion"
+                position = { x = 7 y = 4 }
+                alwaysTransparent = yes
+            }
+            instantTextBoxType = {
+                name = "their_opinion"
+                font = "cg_16b"
+                maxWidth = 40
+                position = { x = 40 y = 7 }
+                format = left
+                text = "100"
+                alwaysTransparent = yes
+            }
+        }
+        containerWindowType = {
+            name = "EVENT_DIPLO"
+            position = { x = 0 y = 0 }
+            size = { width=1140 height=664 }
+            moveable = no
+            instantTextBoxType = {
+                name = "action_title"
+                font = "malgun_goth_24"
+                position = { x = -4000 y = -4000 }
+                maxWidth = 800
+                alwaysTransparent = yes
+            }
+            instantTextBoxType = {
+                name = "action_desc"
+                font = "malgun_goth_24"
+                position = { x = -4000 y = -4000 }
+                maxWidth = 500
+                maxHeight = 180
+                Orientation = "UPPER_LEFT"
+                format = center
+                alwaysTransparent = yes
+                text_color_code = "H"
+            }
+            listboxType = {
+                name = "option_list"
+                position = { x = 0 y = 0 }
+                backGround=""
+                size = { x = 1140 y = 664 }
+                spacing = 0
+                scrollbartype = "standardlistbox_slider"
+                borderSize = { x = 0 y = 0 }
+                Orientation = "UPPER_LEFT"
+            }
+        }
+
+
+        iconType = { name = "gir4_img0" spriteType = "GFX_gir4_brand" position = { x = 15 y = 8 } alwaysTransparent = yes }
+        iconType = { name = "gir4_img1" spriteType = "GFX_gir4_forwardDim" position = { x = 326 y = 13 } alwaysTransparent = yes }
+        instantTextBoxType = { name = "tide_stamp" text = "tide_stamp" font = "cg_16b" position = { x = 890 y = 21 } maxWidth = 182 maxHeight = 24 alwaysTransparent = yes }
+        iconType = { name = "gir4_img3" spriteType = "GFX_gir4_face6" position = { x = 21 y = 590 } alwaysTransparent = yes }
+        instantTextBoxType = { name = "gir4_visitor" text = "gir4_visitor" font = "cg_16b" position = { x = 77 y = 589 } maxWidth = 110 maxHeight = 24 alwaysTransparent = yes }
+        instantTextBoxType = { name = "gir4_location" text = "gir4_location" font = "cg_16b" position = { x = 77 y = 612 } maxWidth = 118 maxHeight = 24 alwaysTransparent = yes }
+        iconType = { name = "tide_art" spriteType = "GFX_gir4_media6" position = { x = 272 y = 86 } alwaysTransparent = yes }
+        instantTextBoxType = { name = "tide_title" text = "tide_title" font = "malgun_goth_24" position = { x = 272 y = 356 } maxWidth = 545 maxHeight = 36 alwaysTransparent = yes }
+        instantTextBoxType = { name = "tide_zone" text = "tide_zone" font = "cg_16b" position = { x = 819 y = 363 } maxWidth = 253 maxHeight = 26 format = right alwaysTransparent = yes }
+        instantTextBoxType = { name = "tide_line" text = "tide_line" font = "cg_16b" position = { x = 272 y = 399 } maxWidth = 800 maxHeight = 24 alwaysTransparent = yes }
+        instantTextBoxType = {
+            name = "tide_board"
+            text = "tide_wait"
+            font = "malgun_goth_24"
+            position = { x = 272 y = 438 }
+            maxWidth = 800
+            maxHeight = 92
+            alwaysTransparent = yes
+        }
+        instantTextBoxType = { name = "tide_help" text = "tide_help" font = "cg_16b" position = { x = 272 y = 542 } maxWidth = 800 maxHeight = 26 alwaysTransparent = yes }
+    }
+}

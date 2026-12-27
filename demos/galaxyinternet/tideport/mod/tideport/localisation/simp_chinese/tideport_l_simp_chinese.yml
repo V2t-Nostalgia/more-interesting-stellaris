@@ -1,0 +1,8 @@
+﻿l_simp_chinese:
+ tideport_enter:0 "进入潮汐星港"
+ tide_stamp:0 "§E星港广播　/　本地站§!"
+ tide_title:0 "潮汐星港　§E到站牌§!"
+ tide_zone:0 "§Y东区　·　旅客到达层§!"
+ tide_line:0 "§L南门二　—　天狼星　—　潮汐星港　　　　环线客运　/　每班一报§!"
+ tide_wait:0 "港务台尚未接通。"
+ tide_help:0 "§L点顶部圆箭头收听下一条广播。接站请以最新公布的廊桥为准。§!"

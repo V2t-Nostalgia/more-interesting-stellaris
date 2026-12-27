@@ -351,3 +351,9 @@ adds a reusable page text helper and an optional test to posttext.
 The two game providers, their controls and recorded payloads stay external.
 
 Manifest SHA-256 36a509f840f76c77788f706a76d65685a53363eb5c0d0b597d85bc4b18119509
+
+M-045 R3 follows 874e31e7fee2a1f75fe030851ea3c95eabf00d1d. The 246-file manifest
+adds the third-site example with a local responder and packer. The base
+site, other authors and native text provider are separate dependencies.
+
+Manifest SHA-256 9896b986a1c2064aea1befec3da73fbd9db03a550d98cc845c6a27b2623218b6

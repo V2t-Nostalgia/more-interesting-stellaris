@@ -1,0 +1,1 @@
+option = { name = tideport_enter custom_gui = "gi_site_c" hidden_effect = { country_event = { id = tideport.1 } } }
