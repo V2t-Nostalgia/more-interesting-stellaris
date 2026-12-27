@@ -470,3 +470,8 @@ M-040 R16 follows ce379a0b58c7353022d1dc3c86dfbcf0d2bf49d3. The 365-file manifes
 optional.patch SHA-256 b5491726e772940f0cd9e6157283569c1a181086037d96ca6071588e57fa7d89
 
 Manifest SHA-256 f86d71d00cd29c10eee884c6dcf9a0babd5854070196e691edbafe42fa38c6c2
+
+M-045 R8 follows 680ff4bab8ffc69474171b94cb74331200e27c40. The 369-file manifest includes 4 reviewed paths from ce379a0.
+playset.patch SHA-256 9b40b9baee7e596a78320e2e4001306054d098a42a69d2a62368182f30d75eb0
+
+Manifest SHA-256 13ae5947745f6d9caebca5af38d9d53f2f566bb55a8fef053198b579bec9a07c
