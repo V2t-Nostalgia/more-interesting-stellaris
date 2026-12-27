@@ -1,0 +1,52 @@
+spriteTypes = {
+    spriteType = { name = "GFX_gir4_active" textureFile = "gfx/gir4/active.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_article" textureFile = "gfx/gir4/article.dds" effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_back" textureFile = "gfx/gir4/back.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_backDim" textureFile = "gfx/gir4/backDim.dds" }
+    spriteType = { name = "GFX_gir4_brand" textureFile = "gfx/gir4/brand.dds" }
+    spriteType = { name = "GFX_gir4_dishes" textureFile = "gfx/gir4/dishes.dds" }
+    spriteType = { name = "GFX_gir4_earth" textureFile = "gfx/gir4/earth.dds" }
+    spriteType = { name = "GFX_gir4_exit" textureFile = "gfx/gir4/exit.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_face0" textureFile = "gfx/gir4/face0.dds" }
+    spriteType = { name = "GFX_gir4_face1" textureFile = "gfx/gir4/face1.dds" }
+    spriteType = { name = "GFX_gir4_face2" textureFile = "gfx/gir4/face2.dds" }
+    spriteType = { name = "GFX_gir4_face3" textureFile = "gfx/gir4/face3.dds" }
+    spriteType = { name = "GFX_gir4_face4" textureFile = "gfx/gir4/face4.dds" }
+    spriteType = { name = "GFX_gir4_face5" textureFile = "gfx/gir4/face5.dds" }
+    spriteType = { name = "GFX_gir4_face6" textureFile = "gfx/gir4/face6.dds" }
+    spriteType = { name = "GFX_gir4_feed" textureFile = "gfx/gir4/feed.dds" effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_forward" textureFile = "gfx/gir4/forward.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_forwardDim" textureFile = "gfx/gir4/forwardDim.dds" }
+    spriteType = { name = "GFX_gir4_fruit" textureFile = "gfx/gir4/fruit.dds" }
+    spriteType = { name = "GFX_gir4_gate" textureFile = "gfx/gir4/gate.dds" }
+    spriteType = { name = "GFX_gir4_home" textureFile = "gfx/gir4/home.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_hot" textureFile = "gfx/gir4/hot.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_like" textureFile = "gfx/gir4/like.dds" }
+    spriteType = { name = "GFX_gir4_map" textureFile = "gfx/gir4/map.dds" }
+    spriteType = { name = "GFX_gir4_market" textureFile = "gfx/gir4/market.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_marketOn" textureFile = "gfx/gir4/marketOn.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_media0" textureFile = "gfx/gir4/media0.dds" }
+    spriteType = { name = "GFX_gir4_media2" textureFile = "gfx/gir4/media2.dds" }
+    spriteType = { name = "GFX_gir4_media3" textureFile = "gfx/gir4/media3.dds" }
+    spriteType = { name = "GFX_gir4_media4" textureFile = "gfx/gir4/media4.dds" }
+    spriteType = { name = "GFX_gir4_media6" textureFile = "gfx/gir4/media6.dds" }
+    spriteType = { name = "GFX_gir4_news" textureFile = "gfx/gir4/news.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_newsOn" textureFile = "gfx/gir4/newsOn.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_open" textureFile = "gfx/gir4/open.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_page" textureFile = "gfx/gir4/page.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_reload" textureFile = "gfx/gir4/reload.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_reply" textureFile = "gfx/gir4/reply.dds" }
+    spriteType = { name = "GFX_gir4_saved" textureFile = "gfx/gir4/saved.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_savedOn" textureFile = "gfx/gir4/savedOn.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_share" textureFile = "gfx/gir4/share.dds" }
+    spriteType = { name = "GFX_gir4_sites" textureFile = "gfx/gir4/sites.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_sitesOn" textureFile = "gfx/gir4/sitesOn.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_social" textureFile = "gfx/gir4/social.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_socialOn" textureFile = "gfx/gir4/socialOn.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_start" textureFile = "gfx/gir4/start.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_startOn" textureFile = "gfx/gir4/startOn.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_tab" textureFile = "gfx/gir4/tab.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_text" textureFile = "gfx/gir4/text.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_wiki" textureFile = "gfx/gir4/wiki.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+    spriteType = { name = "GFX_gir4_wikiOn" textureFile = "gfx/gir4/wikiOn.dds" noOfFrames = 3 effectFile = "gfx/FX/buttonstate_onlydisable.shader" }
+}

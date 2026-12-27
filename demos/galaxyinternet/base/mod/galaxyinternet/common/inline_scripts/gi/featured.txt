@@ -1,0 +1,1 @@
+option = { name = gir4_empty custom_gui = "gir4_open_272_593_11" trigger = { always = no } }

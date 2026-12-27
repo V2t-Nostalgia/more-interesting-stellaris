@@ -1,0 +1,1 @@
+option = { name = starletter_enter custom_gui = "gi_site_b" hidden_effect = { country_event = { id = starletter.1 } } }

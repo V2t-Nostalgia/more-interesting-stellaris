@@ -1,0 +1,1 @@
+gir4_refresh_lin = { mis_refresh_text = { channel = "lin.departure" } }

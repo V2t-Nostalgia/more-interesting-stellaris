@@ -1,0 +1,3 @@
+spriteTypes = {
+    spriteType = { name = "GFX_gir4_station" textureFile = "gfx/gir4/station.dds" }
+}

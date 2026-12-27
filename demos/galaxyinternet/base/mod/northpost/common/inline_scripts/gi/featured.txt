@@ -1,0 +1,1 @@
+option = { name = northpost_enter custom_gui = "gir4_open_272_593_11" hidden_effect = { country_event = { id = northpost.1 } } }

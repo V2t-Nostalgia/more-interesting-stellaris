@@ -1,0 +1,57 @@
+# 静图来源
+
+以下纹理由 MIS 的 GalaxyInternet 美术作者 Astra-32 使用 Python、Pillow 和 NumPy 从画布绘制。所有条目均为项目原创或表中所列原创图的派生图。交付成品 DDS，不依赖重绘环境。两处字样只保留画面像素，不分发字体文件。星门来信与潮汐星港通过精灵名复用现有图片。路径相对本目录的 mod/。
+
+|文件|来源与处理|SHA-256|
+|---|---|---|
+|galaxyinternet/gfx/gir4/active.dds|自绘三态圆角控件|2e3e87717dd2273b3101d1f5075b3168f26755a4b3430ab22e2a45ee0dcc425e|
+|galaxyinternet/gfx/gir4/article.dds|程序绘制的页面底板与分隔线|aab04c28e391eef93d086f8a3ad5b4906168e9e721a7b794babc66e4f08f3339|
+|galaxyinternet/gfx/gir4/back.dds|自绘导航图形与按钮状态，几何路径|321b4af16bf958e16df99ffa1ec965a9489253b173de508a5645c9b4e0a7859c|
+|galaxyinternet/gfx/gir4/backDim.dds|自绘导航图形与按钮状态，几何路径|d06aea71804793b44bc6c10f451e049b1525dfc4c8087f7e92ff7ab565062bbc|
+|galaxyinternet/gfx/gir4/brand.dds|标志与字标，几何绘制，Arial Bold 字样栅格化|4549b9984a0c9fcb6c566cb2a4fad357d33288bee25827b862a30772bd4130d1|
+|galaxyinternet/gfx/gir4/dishes.dds|由 media4 缩放并添加圆角|912f17a02c1abd05e67640a6c4a6a2096153cc21608bd04fb790b6ec52beeb34|
+|galaxyinternet/gfx/gir4/earth.dds|舷窗，程序噪声与轨道光照 orbit|0f671626a97886e08f0ffa8d0da735ab20f3aa5d0bb8e45c77be379ebbc2f706|
+|galaxyinternet/gfx/gir4/exit.dds|自绘导航图形与按钮状态，几何路径|6d58e7f5141082810b80514ec4c97aae10c30701eb5e216124a70acfce788a2a|
+|galaxyinternet/gfx/gir4/face0.dds|圆形头像，几何绘制 avatar(0)|e938818f14ecf27b6676c16766844bd2ddf279724332e7a2681d844cc54df8cb|
+|galaxyinternet/gfx/gir4/face1.dds|圆形头像，几何绘制 avatar(1)|f3a986f0625bae138fb649d983cd0747e81d9c5318074768e62e951e6e47d5ed|
+|galaxyinternet/gfx/gir4/face2.dds|圆形头像，几何绘制 avatar(2)|cc3666e15bc43d2560dae2cd3571ec4204f5fd07fc726f6d569f82b4dfa7513e|
+|galaxyinternet/gfx/gir4/face3.dds|圆形头像，几何绘制 avatar(3)|137605a27495b44b6f1b73052697f65770acfde1431b6531e68217495836b59a|
+|galaxyinternet/gfx/gir4/face4.dds|圆形头像，几何绘制 avatar(4)|64e6261cd7e9020d0517ab59882782b7ef22f68f2d0c3f3b0d1075160c2a1767|
+|galaxyinternet/gfx/gir4/face5.dds|圆形头像，几何绘制 avatar(5)|565606ddd7ecf4ab4db67a0d54752a8a13f94843570c0b5d7a3cc588b873a0de|
+|galaxyinternet/gfx/gir4/face6.dds|圆形头像，几何绘制 avatar(6)|435c90f3838960cf31a23bc3e9ed9a07a1e6941d231f9a63bf77cfa48e1ff6f7|
+|galaxyinternet/gfx/gir4/feed.dds|程序绘制的页面底板与分隔线|1ead8ebe546417e633b8acf7fa40cb15fb1169be881ce938cfa5ce4814ddcc20|
+|galaxyinternet/gfx/gir4/forward.dds|自绘导航图形与按钮状态，几何路径|8e7355ca89970035f6dd29a1e07d7b950dda5daae9c5e06bdae4b5d8eab13d83|
+|galaxyinternet/gfx/gir4/forwardDim.dds|自绘导航图形与按钮状态，几何路径|dc4408a13ee4ac08a1334807ccca59eba6fc5ea79fecf4fa18d3a4ad2caa764d|
+|galaxyinternet/gfx/gir4/fruit.dds|由 media3 缩放并添加圆角|79850a26406858e5a7e9c0ea3409b4fe89d2a087b02b4d76773dd997bd1b2230|
+|galaxyinternet/gfx/gir4/gate.dds|由 media0 缩放并添加圆角|73151aab8252fe3424c935c1ae5d81f4f2c8f5a1fc9f19d97f7fa19f4e99ccff|
+|galaxyinternet/gfx/gir4/home.dds|自绘导航图形与按钮状态，几何路径|f6aeb4ec5e15e9fa8de21cadc84a83e9300efc79a1b26ddb8cb20d88b23d4033|
+|galaxyinternet/gfx/gir4/hot.dds|自绘三态圆角控件|c4c3568dea021122e681b27fbd8a05e23fe893fe70cf0a00c7e7f0813052d21e|
+|galaxyinternet/gfx/gir4/like.dds|线条和圆弧绘制的互动图标|dcf1b0932c49518fbc2c8c5d04a440abb4b5aae3d9aad079912cd29fd7f4b5d3|
+|galaxyinternet/gfx/gir4/map.dds|由 media2 缩放并添加圆角|950c3e185f407ffc4d73924145ef9501f8dba5e13c0bb37bd8e8374f8b661c9a|
+|galaxyinternet/gfx/gir4/market.dds|自绘导航图形与按钮状态，几何路径|2c03359820099f49aa991f6ac2a27cd2931a5f1a4251005299b51e3dc574024c|
+|galaxyinternet/gfx/gir4/marketOn.dds|自绘导航图形与按钮状态，几何路径|7a5115e331e6a85625f3e8911f01599eff529db648da8f92e50a5f5add7ed1a6|
+|galaxyinternet/gfx/gir4/media0.dds|原创程序插画，art(0)|dd54d933607343891784432799a78294b7353aa21638c2395ab830d27a0c5ebf|
+|galaxyinternet/gfx/gir4/media2.dds|原创程序插画，paint(2)|a75da50a1dd24bc52f2eb0529df7037e160d674f015cf11608f6a223a101137d|
+|galaxyinternet/gfx/gir4/media3.dds|原创程序插画，paint(3)|b5d470e136feca5b91ec789311ba122deea86c2c7b70dc5323eef1688e74aaf7|
+|galaxyinternet/gfx/gir4/media4.dds|原创程序插画，paint(4)|6da10f2fb56561f2648c6b55dae27c6fa525320d60b2eed86c9815c6a6dd1329|
+|galaxyinternet/gfx/gir4/media6.dds|原创程序插画，art(6)|cafbe379d09dc2127930a7c875cd88cae4c2339ec8aa63ba9bbdbcb0c903c22d|
+|galaxyinternet/gfx/gir4/news.dds|自绘导航图形与按钮状态，几何路径|089a80e8c11da9c7052bd117e77056a321187ca2c0b2abfed5698dbced76604b|
+|galaxyinternet/gfx/gir4/newsOn.dds|自绘导航图形与按钮状态，几何路径|28b48d7ce3d7351f95eda2ece9dfa7022da08cdc148d4e556948a3ccf2910ff2|
+|galaxyinternet/gfx/gir4/open.dds|自绘三态圆角控件|6038bc20dec0039b8fe25a65b783b8e51b209fb84a2211cdb6b1e5f53cd95cb1|
+|galaxyinternet/gfx/gir4/page.dds|自绘三态圆角控件|037ce0146375996b3a337e2da5c2cb87dac789e05fc889d4defaf2cafb55223f|
+|galaxyinternet/gfx/gir4/reload.dds|自绘导航图形与按钮状态，几何路径|b02b13bab8e3dd36d1d35e254a5be3a2c9c656749e197251bbb4adacdf20f9c7|
+|galaxyinternet/gfx/gir4/reply.dds|线条和圆弧绘制的互动图标|3e4a168e2adee8a6fbbe8cdb227c2f7c27858bb1e8ee916cc101a77d3de637c8|
+|galaxyinternet/gfx/gir4/saved.dds|自绘导航图形与按钮状态，几何路径|100b9be1b3770ee1f3a73d9ba3353a75ba91bc4f4414486f858781f3a4386451|
+|galaxyinternet/gfx/gir4/savedOn.dds|自绘导航图形与按钮状态，几何路径|cc552814cff2297886650e4ea81c1f68ec2edbac59a385939edd39673c5e6366|
+|galaxyinternet/gfx/gir4/share.dds|线条和圆弧绘制的互动图标|3c29d54f9e1f5351a60473bdcde560f4b51452231427bdd31229bb73a69cc980|
+|galaxyinternet/gfx/gir4/sites.dds|自绘导航图形与按钮状态，几何路径|6cadb4501309ffb6ab9054d0216c23f9bd9bc86867adebd4f17e4e66a6a97dca|
+|galaxyinternet/gfx/gir4/sitesOn.dds|自绘导航图形与按钮状态，几何路径|5bd91fd64092a59bff225be9d1dec13280de13435802575981fc570555fbb2ce|
+|galaxyinternet/gfx/gir4/social.dds|自绘导航图形与按钮状态，几何路径|6cc9bc945c0ea4684b9e40ee9a9a9c6bdaf84a86c1a4d4dd7bcbf73a644cb3f2|
+|galaxyinternet/gfx/gir4/socialOn.dds|自绘导航图形与按钮状态，几何路径|26cd3f70373e502d6629e83fc134b89e5e2720bd496651393f0d00d6351dd964|
+|galaxyinternet/gfx/gir4/start.dds|自绘导航图形与按钮状态，几何路径|4ad58abfc5024c651240b022c5bc8b23fca94d7f0b12c32ba5e2947fab6149f8|
+|galaxyinternet/gfx/gir4/startOn.dds|自绘导航图形与按钮状态，几何路径|065acd636635dc88da00d58867418e264b18ed1cdc13f977a7c14e4e62df06e0|
+|galaxyinternet/gfx/gir4/tab.dds|自绘三态圆角控件|4982c3f33e5dde7e3f212b79e676de8af62ec9eac4a295d7c0a5bf1b6eec6492|
+|galaxyinternet/gfx/gir4/text.dds|自绘三态圆角控件|7c5ba48216110e9357ea0ad323cc9a4f86f95ca0d51b74eb56ea6b64bc9c5516|
+|galaxyinternet/gfx/gir4/wiki.dds|自绘导航图形与按钮状态，几何路径|9d81fc3eeb7354bc4aa835bf1285fb561ab6a1b076cd4f256218f08f76276b73|
+|galaxyinternet/gfx/gir4/wikiOn.dds|自绘导航图形与按钮状态，几何路径|ad0a6fb008151a3af8ae2a8107cd371119d20cdfa184dec33f9d26fc59f04586|
+|northpost/gfx/gir4/station.dds|北港夜景与潮汐台，程序绘图，微软雅黑粗体字样栅格化，缩至 800×290|ea93c6c18e8ae7531a7c89b5daafbce9bc069b8be5da6bc0424dfb500efb45fd|

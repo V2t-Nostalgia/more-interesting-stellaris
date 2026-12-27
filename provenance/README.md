@@ -375,3 +375,10 @@ adds chase controls, tests, a hidden marker and integration notes.
 Camera bindings, game input delivery and the recorded run stay external.
 
 Manifest SHA-256 81c7949979fa53f16b3f8be790bf4dc9aec9bc2108d1a23c24b51bfe715b37db
+
+M-045 R4 follows b2278d3a731d06d21e4dbe77fa3f46e559de1334. The 333-file manifest
+adds the base site, two neighbors, their artwork inventory and local peer.
+The kit reuses the news converter and the separate Tideport example.
+No recorded footage, game client, private provider or launcher is included.
+
+Manifest SHA-256 9d7d3aa259c7f9895de6806d175137b686c888e4deda5bb9d4347e30eec2e4a9
