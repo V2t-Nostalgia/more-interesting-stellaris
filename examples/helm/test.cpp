@@ -25,33 +25,50 @@ int main() {
         assert(sector(std::llround(100000*std::cos(rad)),
                       std::llround(100000*std::sin(rad)))==((a+7)/15)%24);
     }
+    Leg leg{1,5,2,2,3,100,-50};
+    assert(leg.owns(leg,1,0,true,100,-50));
+    assert(!leg.owns(leg,1,0,true,101,-50));
+    assert(!leg.owns(leg,2,0,true,100,-50));
+    assert(!leg.owns(leg,1,1,true,100,-50));
+    assert(!leg.owns(leg,1,0,false,100,-50));
+    auto other=leg;
+    ++other.world;
+    assert(!leg.matches(other));
+    other=leg;
+    ++other.action;
+    assert(!leg.matches(other));
     Course busy;
     busy.keys.enter(true);
-    busy.keys.edge(forward,true,false,true);
-    assert(busy.sample(false,true)==Button::none && !busy.keys.engaged);
+    assert(busy.sample(false,true,false,1,0)==Button::none && !busy.keys.engaged);
     for (int pattern=0;pattern<256;++pattern) {
         Course c;
         c.keys.enter(true);
         c.keys.edge(forward,true,false,true);
-        assert(c.sample(true,false)==Button::launch);
+        assert(c.sample(true,false,false,65535,0)==Button::launch);
+        assert(c.sample(true,false,false,65535,1)==Button::none);
         for (int i=0;i<8;++i) {
-            const auto turn=(pattern & (1<<i)) ? left : right;
+            auto turn=(pattern & (1<<i)) ? left : right;
             c.keys.edge(turn,true,false,true);
-            for (int repeat=0;repeat<2;++repeat) {
-                assert(c.sample(true,false)==Button::none);
-                assert(c.sample(false,true)==Button::none);
-                assert(c.sample(true,false)==(turn==left ? Button::port : Button::starboard));
-            }
+            auto button=turn==left ? Button::port : Button::starboard;
+            const int tick=36*(i+1);
+            assert(c.sample(false,true,true,i,tick)==button);
+            assert(c.sample(false,true,true,i,tick+1)==Button::none);
             c.keys.edge(turn,false,false,true);
         }
-        c.keys.edge(forward,false,false,true);
-        assert(c.sample(false,true)==Button::none);
-        assert(c.sample(true,false)==Button::none);
-        c.keys.edge(brake,true,false,true);
-        assert(c.sample(false,true)==Button::slow);
-        assert(c.sample(false,true)==Button::none);
-        assert(c.exit()==Button::leave);
-        assert(!c.keys.engaged && !c.keys.down);
-        assert(c.sample(true,false)==Button::none);
+        assert(c.sample(false,true,false,8,300)==Button::none && !c.keys.engaged);
     }
+    Course c;
+    c.keys.enter(true);
+    c.keys.edge(forward,true,false,true);
+    assert(c.sample(true,false,false,65535,0)==Button::launch);
+    c.keys.edge(right,true,false,true);
+    assert(c.sample(false,true,true,0,8)==Button::starboard);
+    c.keys.edge(right,false,false,true);
+    c.keys.edge(left,true,false,true);
+    assert(c.sample(false,true,true,1,16)==Button::port);
+    assert(c.sample(false,true,true,2,17)==Button::none);
+    c.keys.edge(forward,false,false,true);
+    c.keys.edge(brake,true,false,true);
+    assert(c.sample(false,true,true,2,18)==Button::slow);
+    assert(c.exit()==Button::leave && !c.keys.engaged);
 }

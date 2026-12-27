@@ -319,3 +319,9 @@ The game test used a separate native view provider with the Helm example.
 The provider, controls and game telemetry are not included in this change.
 
 Manifest SHA-256 3fc486a1e9319bce42f44d5244a83dda2fd37e886e4d2befa5b4a8b52ebe1791
+
+M-043 R3 follows 96a852e4fcedd0ae686ea422b8d91bb952f8cba7. The 227-file manifest
+updates the single-ship sample, receipt checks, controls and tests.
+The simulation adapter and directed key harness remain separate.
+
+Manifest SHA-256 5c0987c114ed3dccec3ecc9963ea939a16c152601b6823050dd57ef13ec6d8d4

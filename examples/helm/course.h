@@ -6,22 +6,42 @@ namespace helm {
 enum Key : unsigned { forward=1, brake=2, left=4, right=8 };
 enum class Button { none, launch, port, starboard, slow, leave };
 
-// Local. There is no heading or destination in the input channel.
+// Simulation-side receipt. Identities are opaque, scoped to one live world.
+// A point order alone is not evidence of provenance.
+struct Leg {
+    unsigned long long world=0, action=0;
+    unsigned fleet=0, ship=0, system=0;
+    long long x=0, y=0;
+    bool matches(const Leg& actual) const {
+        return world && action && world==actual.world && action==actual.action &&
+               fleet==actual.fleet && ship==actual.ship && system==actual.system &&
+               x==actual.x && y==actual.y;
+    }
+    bool owns(const Leg& actual, unsigned actions, unsigned waiting,
+              bool point, long long target_x, long long target_y) const {
+        return matches(actual) && actions==1 && !waiting && point &&
+               x==target_x && y==target_y;
+    }
+};
+
+// Local. A change of direction can interrupt an acknowledged leg.
+// The simulation must revalidate ownership when executing the button.
 struct Course {
     mis::input::Held keys;
     bool launched=false, pending=false, slowed=false;
-    Button sample(bool idle, bool point) {
+    unsigned previous=0, last_turn=0;
+    int issued=-1;
+    Button sample(bool idle, bool point, bool own, unsigned serial, int tick) {
         if (!keys.engaged) return Button::none;
         const auto held=keys.down;
-        if (!launched) {
-            if (!idle) keys.cancel();
-            else if ((held & (forward|brake))==forward) {
-                launched=pending=true;
-                return Button::launch;
-            }
+        if (tick<issued || (point && !own) || (!launched && !idle)) {
+            keys.cancel();
             return Button::none;
         }
-        if (point) pending=false;
+        if (pending) {
+            if (!point || serial==previous) return Button::none;
+            pending=false;
+        }
         if (held & brake) {
             if (point && !slowed && !(held & forward)) {
                 slowed=true;
@@ -29,11 +49,18 @@ struct Course {
             }
             return Button::none;
         }
-        if (!idle || pending) return Button::none;
         const auto turn=held & (left|right);
         if (turn==(left|right) || !(held & (forward|left|right))) return Button::none;
-        pending=true;
-        return turn==left ? Button::port : turn==right ? Button::starboard : Button::launch;
+        if (!launched && !(held & forward)) return Button::none;
+        if (!idle && !(point && turn && (turn!=last_turn || tick-issued>=36)))
+            return Button::none;
+        previous=serial;
+        issued=tick;
+        last_turn=turn;
+        const bool start=!launched;
+        launched=pending=true;
+        return start || !turn ? Button::launch :
+               turn==left ? Button::port : Button::starboard;
     }
     Button exit() {
         keys.cancel();
