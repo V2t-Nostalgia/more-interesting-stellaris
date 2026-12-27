@@ -485,3 +485,8 @@ M-046 R7 follows 3ea18fe9345492ed5e496d7d772048bf8c0b8fa0. The 372-file manifest
 atlas-combined.patch SHA-256 16e3129344abd7e9c14dd97b27c22cee76088857399c899898affe53f82959a1
 
 Manifest SHA-256 86f4a39df56ce4bac08db8994e0a5fc3b08d9e3a752cedfc7eb61fa985d69442
+
+M-032 R5 follows d83c781e9365d8b233c6d72134ec39a2eee1c82d. The 375-file manifest includes 3 reviewed paths from ce379a0.
+follow.patch SHA-256 7a90c3ad7e48899f89de1e18a7a5eadcba6cf269b17a2772b4c24b8d3a2933ac
+
+Manifest SHA-256 aa565996421950870110a5282295c0f7813e89c03bb520ef8dd983f1765a8029
