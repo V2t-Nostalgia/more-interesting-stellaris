@@ -1,5 +1,5 @@
 {
-  "CMakeLists.txt": "11cb243160ef7786534d76bc6e241ed07700f2af1e1547a9da786d58a64a73ef",
+  "CMakeLists.txt": "c3d98eefc8cef7dac00387c698f3c4923d16dd8d693c40d43a3fa8a27d71e730",
   "LICENSE": "ec28dd4f62f5e94863daf96114d61cb3fe5e5d18d942ba73dfa0dfbcc32fe7d4",
   "LICENSES/MIT.txt": "9bcff0c27897a1155383a3852d19ce4c661fcaca140de8f2f28a117f2eaf6663",
   "LICENSES/MPL-2.0.txt": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
@@ -50,7 +50,7 @@
   "core/views.h": "a62767428d456b765f4e6faf3de80b9ab1b9aa35de3a7cad744eac33f5286e83",
   "core/words.cpp": "2ccfb605ceb363c55396a53dcdc5390250cc9d5f998404671dccf60158ac2dbb",
   "core/words.h": "1d2832bf7febaf02060d2924561e4f4974c1411f15e0cf16902841d6f8da62cd",
-  "delivery.cmake": "27e99e9fad7b96c8496c1baf32df2948f32866312af006e095f69109e70b33c2",
+  "delivery.cmake": "2b5af23b7358d0849c560146b7b264b0fa56149969c0b07e13b19f9180fe946f",
   "demos/galaxyinternet/base/ART.md": "c6bc4c8f4f859253eac4e4d4e9dc8d7a0ca57b4192cef96856f2bc6b5b7e46fc",
   "demos/galaxyinternet/base/README.md": "72690eb2053c768de18f99e05730870bb23286515b6e9ab68bcd7a4852e03651",
   "demos/galaxyinternet/base/check.py": "4f0a2ca77f6268384e1fcad96fef07a6872bd9b188c5a44a1b9bac6e598b9c91",

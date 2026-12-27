@@ -29,4 +29,9 @@ if(MIS_MAILBOX)
         {"m23_desc",false,4,"",true}
     ]=])
 endif()
+if(MIS_POSTTEXT)
+    expect_words(posttext.dll [=[
+        {"mis_refresh_text",false,4,"channel:string",false,true}
+    ]=])
+endif()
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/expected.inc" CONTENT "${cases}")

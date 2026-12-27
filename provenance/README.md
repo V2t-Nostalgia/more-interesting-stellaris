@@ -545,3 +545,8 @@ M-043 R10 follows 593ddc33fbd694efcb00be6b90fbaab7b4e8ee70. The 407-file manifes
 06-M-043-R10.patch SHA-256 e1b2ead1501aff84d92eebb0c722fb22b9b75fd622ed9abd8b8527bed535aecc
 
 Manifest SHA-256 3b19af475bef179aaacaba25cbea81b4ca3a68ccd3dc4aa5b4f4fa0f010d9516
+
+M-029 R50 follows cc08fa169db91232e8d9575cb5cb7b9728c71cda. The 407-file manifest includes 2 reviewed paths from 3ea18fe with M-038 R7.
+product.patch SHA-256 1086fa72cab49abc085cec4f1416e15b2963339ebd8c719ee61e6c23f47614ce
+
+Manifest SHA-256 d8627d9372883d29e68a8bba1a9bc1cc270c48947f15b8e987ae0749f70d1c5c
