@@ -1,0 +1,28 @@
+namespace = tidal
+country_event = {
+    id = tidal.1
+    title = tidal.station
+    desc = tidal.incoming
+    diplomatic = yes
+    picture_event_data = { portrait = root.species room = root }
+    is_triggered_only = yes
+    option = {
+        name = tidal.sounding
+        response_text = coast.short_wave
+        is_dialog_only = yes
+    }
+    option = {
+        name = tidal.returning
+        response_text = coast.harbor_lights
+        is_dialog_only = yes
+    }
+    option = {
+        name = tidal.forecast
+        response_text = coast.shelter
+        is_dialog_only = yes
+    }
+    option = {
+        name = tidal.bye
+        default_hide_option = yes
+    }
+}

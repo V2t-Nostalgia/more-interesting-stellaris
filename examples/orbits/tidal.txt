@@ -1,0 +1,5 @@
+dialogue_videos = {
+    tidal.1.video = "mis/event_videos/405.mjf"
+    tidal.sounding.video = "mis/event_videos/name.mjf"
+    tidal.returning.video = "mis/event_videos/absent.mjf"
+}

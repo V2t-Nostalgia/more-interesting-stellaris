@@ -1,0 +1,10 @@
+﻿l_simp_chinese:
+ tidal.station:0 "潮声站"
+ tidal.incoming:0 "这里是潮声站。我们收到了来自大陆架的信号。"
+ tidal.sounding:0 "水下传来的是什么？"
+ coast.short_wave:0 "鲸群正在穿过海峡。水听器收到了第一声长鸣。"
+ tidal.returning:0 "船队什么时候回来？"
+ coast.harbor_lights:0 "领航船已经绕过海角。码头的灯会一直亮着。"
+ tidal.forecast:0 "今晚适合出港吗？"
+ coast.shelter:0 "今晚有雾。等明早潮水退了再出发吧。"
+ tidal.bye:0 "收到，祝你们一切顺利。"

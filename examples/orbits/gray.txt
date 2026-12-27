@@ -1,0 +1,8 @@
+dialogue_videos = {
+    graygoo.403.video = "mis/event_videos/403.mjf"
+    graygoo.404.video = "mis/event_videos/404.mjf"
+    graygoo.405.video = "mis/event_videos/405.mjf"
+    graygoo.406.video = "mis/event_videos/406.mjf"
+    graygoo.406.a.video = "mis/event_videos/abilities.mjf"
+    graygoo.406.b.video = "mis/event_videos/name.mjf"
+}

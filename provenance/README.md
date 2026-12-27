@@ -639,3 +639,7 @@ Manifest SHA-256 5c805660272aa7c331c8ab76a44bd6907f35151a37c70668b3568119c3d0bd0
 M-040 R21 follows 5ce9d095c9c8c38dfbbed1550085304edad92391. Separate dialogue video routes and native portrait mounting from the stories and player. 4 files from dialogue.patch, 551 entries total.
 Patch SHA-256 aa9f9b5ac5f682939423a9792b0d08fd48c1bec49b01622e301ea39bd35b67d9
 Manifest SHA-256 673229ed6cf303defea750eab6f389faf4c22700d83fe07cea43c95539fde01f
+
+M-040 R21 follows 26cd1bab4e243f83ee61ba71ec038a2b967099b4. Add two optional dialogue examples with authored video keys and independent fallback cases. 7 files from orbits.patch, 558 entries total.
+Patch SHA-256 a212f381cf810b4e3db5a9ccd9f6d5a1673924ce1ac449826090df37e07e22aa
+Manifest SHA-256 2377f821b89a124ed163f125e42523c2752cd22d82c4603ed93f679191d3543a
