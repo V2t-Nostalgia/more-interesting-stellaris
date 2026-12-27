@@ -1,0 +1,2 @@
+channel=lantern_watch
+picture=GFX_harbor40

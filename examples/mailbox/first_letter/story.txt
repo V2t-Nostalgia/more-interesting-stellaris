@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: MIT
+namespace = mis_external_story
+event = {
+    id = mis_external_story.10
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        every_country = {
+            limit = {
+                is_multiplayer = no
+                is_ai = no
+                exists = home_planet
+                NOT = { has_country_flag = lantern_watch_sent }
+            }
+            set_country_flag = lantern_watch_sent
+            country_event = { id = mis_external_story.2 days = 1 }
+            log = "HARBOR START"
+        }
+    }
+}
+country_event = {
+    id = mis_external_story.2
+    title = mis_external_story.title
+    picture = GFX_harbor40
+    desc = mis_external_story.desc
+    is_triggered_only = yes
+    immediate = { log = "HARBOR OPEN" }
+    option = {
+        name = mis_external_story.decline
+        log = "LANTERN ARCHIVE"
+    }
+    option = {
+        name = mis_external_story.accept
+        if = {
+            limit = { NOT = { has_country_flag = lantern_watch_paid } }
+            set_country_flag = lantern_watch_paid
+            add_resource = { energy = 100 }
+            log = "LANTERN PAID 100"
+        }
+        log = "HARBOR END"
+    }
+}

@@ -490,3 +490,8 @@ M-032 R5 follows d83c781e9365d8b233c6d72134ec39a2eee1c82d. The 375-file manifest
 follow.patch SHA-256 7a90c3ad7e48899f89de1e18a7a5eadcba6cf269b17a2772b4c24b8d3a2933ac
 
 Manifest SHA-256 aa565996421950870110a5282295c0f7813e89c03bb520ef8dd983f1765a8029
+
+M-034 R21 follows 401190cefee3b133c985e86b5a120e4924adbbe3. The 383-file manifest includes 9 reviewed paths from 680ff4b.
+letter.patch SHA-256 fd5afa58743dd28b2c3fe6c570b2ccdd6c9ef951c15e7802c066e4c1aa6fd521
+
+Manifest SHA-256 d5b35229a42970c5f6db9c496381fd7e55c64305935a2ac9881e9dbf6bfcf3c1

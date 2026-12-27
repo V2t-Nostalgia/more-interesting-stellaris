@@ -1,0 +1,8 @@
+﻿l_simp_chinese:
+ # SPDX-License-Identifier: MIT
+ mis_external_story.context:0 "帝国是[This.GetName]"
+ mis_external_story.title:0 "灯塔值班室"
+ mis_external_story.desc:0 "[Root.m23_desc]"
+ gi26_silent:0 "纸质回执已送达。护航酬金可在此签收。"
+ mis_external_story.decline:0 "只归档，不领取"
+ mis_external_story.accept:0 "签收 100 能量"

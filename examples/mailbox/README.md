@@ -2,6 +2,8 @@
 
 这里的 Mod 决定故事走向。外部程序只提供一段正文和一张 16×12 的 RGBA 图。每次开窗各自申请一封。程序和 DLL 都不接收选项编号。
 
+先试[灯塔值班室](first_letter/README.md)，只换文字和像素图就能生成一封带原版奖励选项的信。
+
 ## 作者改哪里
 
 1. 在 mod/mis/mailbox.txt 写一次声明。第一行 channel=harbor_news，第二行 picture=GFX_harbor40。UTF-8 无 BOM。频道允许 1 到 48 个小写字母、数字、下划线或短横线。改频道只改第一行，例如 deep_orbit。示例后端按请求里的频道选择标题前缀。
