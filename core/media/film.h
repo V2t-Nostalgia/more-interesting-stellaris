@@ -114,6 +114,28 @@ inline bool bind_plugin(HMODULE module) noexcept {
     match=reinterpret_cast<Match>(GetProcAddress(module,"mis_film_match"));
     return deliver && match;
 }
+#ifdef MIS_PAGE_START
+// Combined delivery verifies the module and revalidates the mounted view
+// including the preloaded declaration before entering a world.
+inline bool capture_page_resources(files::Reader r) noexcept {
+    if(!here() || blocked || !visible.empty() || !r.accept || r.required.empty())return false;
+    constexpr std::string_view dirs[]{"mis/event_media","mis/event_videos"};
+    files::stop();
+    return files::capture(r,dirs);
+}
+// Use only after the shared page delivery prepared the surface and file view.
+// The same checked owner calls update and leaving, never two subscriptions.
+inline bool join_page(HMODULE module, life::Entry entry, Check checked) noexcept {
+    if(!module || !entry || !checked || owner || deliver || match ||
+       GetProcAddress(module,"mis_plugin")!=reinterpret_cast<FARPROC>(entry))return false;
+    owner=GetCurrentThreadId();
+    if(!bind_plugin(module) || !life::pair_world_only(entry)){
+        owner=0; deliver=nullptr; match=nullptr; return false;
+    }
+    check=checked;
+    return true;
+}
+#endif
 // Defined by trusted build-specific delivery. No permissive fallback.
 bool attach() noexcept;
 bool verified_connect() noexcept;

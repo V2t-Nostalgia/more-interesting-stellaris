@@ -162,9 +162,24 @@ bool end_page(Entry key) noexcept {
     sweep();
     return ok;
 }
+// The delivery may pin one separately verified world-only companion before seal.
+// It must never receive a page tick. Retain the single-publisher rule.
+static Entry companion{};
+bool pair_world_only(Entry entry) noexcept {
+    if(!entry || !owner || sealed || busy || stopped || companion || !draft.empty())return false;
+    for(const auto& g:live) if(g.key==entry && !g.dead && g.ticks.empty() && g.pairs.size()==1){
+        companion=entry;
+        return true;
+    }
+    return false;
+}
 bool sole_page_group(Entry key) noexcept {
-    if(!key || !available() || !current() || live.size()!=1)return false;
-    const auto& group=live.front();
+    if(!key || !available() || !current() || key==companion ||
+        live.size()!=(companion?2u:1u))return false;
+    const auto& other=live.front().key==key?live.back():live.front();
+    if(companion && (other.key!=companion || other.dead || !other.ticks.empty() ||
+        other.pairs.size()!=1 || !other.pairs.front().started))return false;
+    const auto& group=live.front().key==key?live.front():live.back();
     return group.key==key && !group.dead && group.ticks.size()==1 &&
            group.pairs.size()==1 && group.pairs.front().started;
 }

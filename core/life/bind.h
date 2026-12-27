@@ -27,6 +27,9 @@ bool stage(Entry) noexcept;
 bool valid() noexcept;
 void commit(bool accepted) noexcept;
 bool seal() noexcept;
+#ifdef MIS_PAGE_START
+bool pair_world_only(Entry verified) noexcept;
+#endif
 bool revoke(Entry) noexcept; // deferred during dispatch, never unload
 bool publishable(uint64_t world) noexcept;
 uint64_t current() noexcept;

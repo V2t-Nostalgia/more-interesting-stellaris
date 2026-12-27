@@ -23,4 +23,10 @@ expect_words(hello.dll [=[
 expect_words(convoy.dll [=[
     {"convoy_resupply",false,64,""}
 ]=])
+if(MIS_MAILBOX)
+    expect_words(notice.dll [=[
+        {"mis28_local_notice",false,4,"point:string",false,true,true},
+        {"m23_desc",false,4,"",true}
+    ]=])
+endif()
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/expected.inc" CONTENT "${cases}")

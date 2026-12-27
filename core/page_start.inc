@@ -14,6 +14,9 @@ thread_local bool admitted,opened,spent;
 thread_local life::Entry consumer;
 bool open() noexcept {
     if (!admitted || !lease || opened || spent || life::word_depth || !life::current()) return false;
+#ifdef MIS_FILM_SOURCE
+    if(media::film::blocked || !media::film::visible.empty())return false;
+#endif
     text_source::PublicRoute route{};
     if (!lease->open())return false;
     opened=true;
@@ -40,8 +43,17 @@ bool close() noexcept {
 bool begin(uint64_t id) noexcept {
     if(!admitted || !id || life::current() || life::retiring() || life::word_depth || !text::begin(id))return false;
     if(!pair.arm(id,[](uint64_t)noexcept{return text::end();},
-                       [](uint64_t)noexcept{return media::invalidate();})){text::end();return false;}
+#ifdef MIS_FILM_SOURCE
+                       [](uint64_t w)noexcept{return media::film::before_loss(w);}
+#else
+                       [](uint64_t)noexcept{return media::invalidate();}
+#endif
+                       )){text::end();return false;}
+#ifdef MIS_FILM_SOURCE
+    if(media::film::capture_page_resources(source.resources) && up(id))return true;
+#else
     if(up(id))return true;
+#endif
     pair.drain(id);return false;
 }
 bool loss(uint64_t id) noexcept {
@@ -63,6 +75,10 @@ void detach() noexcept {
 bool prepare() noexcept {
     if(!stage_native())return false;
     source=verified_sources();
+#ifdef MIS_FILM_SOURCE
+    if(!source.retire_page || !source.verify_film || !source.subscribe ||
+       !source.resources.accept || source.resources.required.empty())return false;
+#endif
     auto& d=source.direct;
     if(!source.permit || !source.inspect || !source.install || !source.remove ||
        !d.original || !d.accept || !d.inspect || !d.authorize || !d.assign || !d.snapshot || !d.open || !d.close)return false;

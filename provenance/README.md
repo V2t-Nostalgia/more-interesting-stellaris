@@ -459,3 +459,9 @@ covers the reviewed candidate from bb6afa1 with M-043 R6 (5 paths including remo
 M-043-R7.patch SHA-256 15ed1fc75ea08992d4d17553ab7e3ab9c90326d2efab6b9d501b0371e895eb0d
 
 Manifest SHA-256 1bc13ef63c7521c1451ab3123fa86f2f0793d8dff05fb39a00c6a1ced8f2d45d
+
+M-029 R47 follows 09e67be9827794297e112b1baeb012b30264fb53. The 365-file manifest
+covers the reviewed candidate from bb6afa1 (8 paths including removals).
+joint.patch SHA-256 0bad9e8964bd0d5c8bfeaeedefb4ea07d4ac145bb071c983f95ba54f656cdad7
+
+Manifest SHA-256 5b15ca89f90fbe63cdbdbe305a8cbe0d5e183ac8df5c8901a82c73d73d6fd607

@@ -115,6 +115,9 @@ void abort_startup(const char* reason) {
     diagnostic(done ? "startup services drained" : "startup cleanup pending; retain providers");
 }
 
+#if defined(MIS_PAGE_START) && defined(MIS_FILM_SOURCE)
+thread_local bool film_ready{};
+#endif
 void load_plugins() {
     auto dir = root / "mis" / "plugins";
     if (!fs::exists(dir)) return;
@@ -129,7 +132,12 @@ void load_plugins() {
         auto init = module ? GetProcAddress(module, "mis_plugin") : nullptr;
         if (init) {
             if (!admit(reinterpret_cast<void (*)(const mis_host*)>(init),expected_for(path),module)) FreeLibrary(module);
-#ifdef MIS_FILM_SOURCE
+#if defined(MIS_FILM_SOURCE) && defined(MIS_PAGE_START)
+            else if(path.filename()==L"eventfilm.dll") {
+                film_ready=media::film::join_page(module,reinterpret_cast<life::Entry>(init),
+                                                  page_start::source.verify_film(module));
+            }
+#elif defined(MIS_FILM_SOURCE)
             else if(path.filename()==L"eventfilm.dll" && !media::film::bind_plugin(module))diagnostic("film binding failed");
 #endif
         }
@@ -182,13 +190,16 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
             return;
         }
 #endif
-#ifdef MIS_FILM_SOURCE
+#if defined(MIS_FILM_SOURCE) && !defined(MIS_PAGE_START)
         if(!media::film::verified_connect()){abort_startup("film source unavailable");return;}
 #endif
         (void)host();  // Compose only after verify returned.
         load_plugins();
+#if defined(MIS_PAGE_START) && defined(MIS_FILM_SOURCE)
+        if (!film_ready) {abort_startup("missing page companion");return;}
+#endif
         if (!finish_plugins()) {
-#ifdef MIS_FILM_SOURCE
+#if defined(MIS_FILM_SOURCE) && !defined(MIS_PAGE_START)
             if(!media::film::attach())abort_startup("film subscription failed");
 #endif
 #ifdef MIS_PAGE_START
@@ -204,6 +215,14 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
         }
 #ifdef MIS_PLANET_START
         else planet_start::admitted=prepared;
+#elif defined(MIS_FILM_SOURCE) && defined(MIS_PAGE_START)
+        else {
+            page_start::admitted=true;
+            if(!page_start::source.subscribe()){
+                page_start::admitted=false;
+                abort_startup("combined subscription failed");
+            }
+        }
 #elif defined(MIS_FILM_SOURCE)
         else if(!media::film::attach())abort_startup("film subscription failed");
 #elif defined(MIS_PAGE_START)

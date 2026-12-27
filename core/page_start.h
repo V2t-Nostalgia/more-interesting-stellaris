@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 #include "page_fill.h"
+#ifdef MIS_FILM_SOURCE
+#include "media/film.h"
+#endif
 #include "text/bind.h"
 #include "media/provider.h"
 namespace mis::page_start {
@@ -21,6 +24,13 @@ struct Sources {
     bool (*retire_page)(life::Entry) noexcept{};
     Install install{};
     life::Remove remove{};
+#ifdef MIS_FILM_SOURCE
+    // Required only in the combined build. The delivery owns the reader
+    // and its required paths, including the preloaded declaration.
+    files::Reader resources{};
+    media::film::Check (*verify_film)(HMODULE) noexcept{};
+    bool (*subscribe)() noexcept{};
+#endif
 };
 bool stage_native() noexcept; // called after verify and before any service is prepared
 Sources verified_sources() noexcept; // one private link input, called after profile validation
