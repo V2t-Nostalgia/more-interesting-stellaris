@@ -289,3 +289,10 @@ index entry. The planet decision uses the camera plugin from M-042 R2.
 No game assets, camera provider, startup fixture or capture is included.
 
 Manifest SHA-256 accdeb48b30510da2afa15206e7976cc0f1ff97580dca98355082b7c66942c6c
+
+M-045 R2 follows b4b7ddea167fa05edf3efc9a92f54389d6432c8c. The 218-file manifest
+includes a planet decision to reopen GalaxyInternet and the revised
+news assembly example. Policy changes were made in the game menu.
+No game files, logs or site lab are included.
+
+Manifest SHA-256 11a90c5b47c729e21a7250d5d59f518c5e18705da5243c8cd8b20fff59586039

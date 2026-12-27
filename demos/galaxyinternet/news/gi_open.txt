@@ -1,0 +1,15 @@
+gi_open_network = {
+    owned_planets_only = yes
+    important = yes
+    icon = decision_resources
+    resources = { category = decisions }
+    potential = {
+        is_multiplayer = no
+        exists = owner
+        owner = { is_ai = no }
+    }
+    effect = {
+        owner = { country_event = { id = gir4.1 } }
+    }
+    ai_weight = { weight = 0 }
+}
