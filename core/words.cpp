@@ -171,13 +171,15 @@ template<class Invoke>
 bool dispatch(Instance& item,const Scope* scope,Invoke invoke) {
 #ifdef MIS_WORD_BORROW
     if(refs::source.resolve) {
-        // No raw planet fallback. Reject composites before narrowing to mis_ref.
-        if(life::word_depth || (scope->kind!=refs::source.kind && scope->kind!=4))return false;
+        if(life::word_depth)return false;
         Dispatch guard;
-        if(scope->kind==4) {
+        // Keep ordinary words on unrelated baseline scopes local. Never expose
+        // the source's protected kind without a validated callback borrow.
+        if(scope->kind!=refs::source.kind) {
+            if(scope->kind!=2 && scope->kind!=4)return false;
             refs::Callback mask;
             script::LocalOnly local;
-            mis_call c{{4,scope->id},item.args};
+            mis_call c{{static_cast<uint32_t>(scope->kind),scope->id},item.args};
             return invoke(c);
         }
         auto world=life::current();

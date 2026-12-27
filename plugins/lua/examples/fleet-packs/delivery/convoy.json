@@ -1,0 +1,1 @@
+{"folder":"convoy","publisher":"mis_lua.dll","scope":"fleet","action":"convoy_resupply","trigger":"convoy_eligible","effect":"convoy_grant"}

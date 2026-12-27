@@ -338,3 +338,10 @@ updates the Movie demo, its controls, localization and instructions.
 The game camera provider and the capture harness are external to this demo.
 
 Manifest SHA-256 44ef7e1134a8222099ad0644a945e36c513dd903a76f89882b3f9b7caf78e023
+
+M-046 R5 follows 641c7a94dd85f6206a871bf10e9efb00bbc4ae0b. The 233-file manifest
+allows a verified provider to supply an expected registration and keeps
+unrelated local scopes usable. Includes two example declarations and an
+assembly tool. Package selection and game-specific providers are external.
+
+Manifest SHA-256 65208bb3d04805ec9db847e25a7da6316fac22218ef3e712c54026ddff3320e9

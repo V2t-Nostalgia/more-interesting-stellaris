@@ -58,3 +58,5 @@ return {
 ~~~
 
 三个名称只能整体匹配本包授权。补给用 convoy_resupply、convoy_eligible、convoy_grant。训练用上表函数中的名称。只改 Lua 名称不能注册新词。资格和效果正文在 Mod 的 common/scripted_triggers 和 common/scripted_effects 下。令牌和舰队借用仅限本次同步回调。示例只用读档事件，不允许本地显示、外部消息或文件直接影响模拟，玩家输入只经原生预声明的同步按钮。
+
+[交付者配置与登记步骤](delivery/README.md)
