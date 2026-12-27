@@ -325,3 +325,10 @@ updates the single-ship sample, receipt checks, controls and tests.
 The simulation adapter and directed key harness remain separate.
 
 Manifest SHA-256 5c0987c114ed3dccec3ecc9963ea939a16c152601b6823050dd57ef13ec6d8d4
+
+M-041 R4 follows f2c87bf1bf4f6a4803fcaede7ba0c38c7d9dc8c7. The 229-file manifest
+moves Lua entries to mis/main.lua and includes the read_file probes.
+The two-pack staging guide and script use the same layout. The controlled
+game adapter, runtime binaries and save files are excluded.
+
+Manifest SHA-256 c0abaf3692514a242510bc16091e0ad9c99117d6a50a3b9b5fa554457846e552

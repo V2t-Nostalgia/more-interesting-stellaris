@@ -6,6 +6,7 @@
 #include <string.h>
 #include <mis/mis.h>
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"failed: %s\n", #x); exit(1); } } while (0)
+#include "probe_files.h"
 struct mis_call { mis_ref ref; const char *value; };
 static void (*run)(mis_call *);
 static int (*test)(mis_call *);
@@ -31,6 +32,7 @@ static void diagnostic(mis_call *c, const char *s) {
 int main(int argc, char **argv) {
     CHECK(argc == 5);
     expected = argv;
+    scenario = "";
     HMODULE dll = LoadLibraryA(argv[1]);
     CHECK(dll);
     void (*init)(const mis_host *) = (void (*)(const mis_host *))(void *)GetProcAddress(dll,"mis_plugin");
@@ -38,7 +40,10 @@ int main(int argc, char **argv) {
     mis_host h = {0};
     h.effect=effect; h.trigger=trigger; h.scope=scope; h.arg=arg; h.log=diagnostic;
     init(&h); CHECK(!run && !test);
-    h.abi=MIS_ABI; init(&h);
+    h.abi=MIS_ABI;
+    init(&h); CHECK(!run && !test);
+    h.read_file=snapshot;
+    init(&h); CHECK(reads == 1);
     if (!strcmp(argv[4],"reject")) {
         CHECK(!run && !test);
         return 0;

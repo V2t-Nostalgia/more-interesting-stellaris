@@ -19,13 +19,13 @@ static size_t length;
 static int ready, fleet_mode, dispatching;
 static const mis_script_handle *condition_handle, *effect_handle;
 static char declaration[3][64];
-extern IMAGE_DOS_HEADER __ImageBase;
+#define ENTRY_PATH "mis/main.lua"
 
 static void report(mis_call *call, const char *why) {
     char message[768];
     if (!why) why = "Lua failure";
     snprintf(message, sizeof message, "%s%.700s",
-             strncmp(why, "main.lua:", 9) ? "main.lua: " : "", why);
+             strncmp(why, ENTRY_PATH ":", sizeof ENTRY_PATH) ? ENTRY_PATH ": " : "", why);
     if (call && api.log) api.log(call, message);
     else {
         OutputDebugStringA(message);
@@ -33,19 +33,26 @@ static void report(mis_call *call, const char *why) {
     }
 }
 
-static int read_source(void) {
-    static wchar_t path[32768];
-    DWORD n = GetModuleFileNameW((HMODULE)&__ImageBase, path, 32768);
-    if (!n || n >= 32768) return 0;
-    wchar_t *leaf = wcsrchr(path, L'\\');
-    if (!leaf || 32768 - (leaf - path) < 10) return 0;
-    wcscpy_s(leaf + 1, 32767 - (leaf - path), L"main.lua");
-    FILE *file = NULL;
-    if (_wfopen_s(&file, path, L"rb")) return 0;
-    length = fread(source, 1, sizeof source, file);
-    int ok = !ferror(file) && length && length < sizeof source;
-    fclose(file);
-    return ok;
+// A view can be revoked even after its sink ran. Never parse in the sink.
+static void copy_source(const void *bytes, size_t size, void *ctx) {
+    int *seen = ctx;
+    if (*seen || !bytes || !size || size >= sizeof source) {
+        *seen = -1;
+        return;
+    }
+    memcpy(source, bytes, size);
+    length = size;
+    *seen = 1;
+}
+
+static int read_source(const mis_host *host) {
+    int seen = 0;
+    length = 0;
+    if (!host->read_file || host->read_file(ENTRY_PATH, copy_source, &seen) != 1 || seen != 1) {
+        length = 0;
+        return 0;
+    }
+    return 1;
 }
 
 typedef enum { ACTION, QUERY, LOAD, FLEET } Mode;
@@ -162,7 +169,7 @@ static int execute(lua_State *L) {
     void *ud;
     lua_getallocf(L, &ud);
     Frame *f = ud;
-    if (luaL_loadbufferx(L, source, length, "@main.lua", "t")) return lua_error(L);
+    if (luaL_loadbufferx(L, source, length, "@" ENTRY_PATH, "t")) return lua_error(L);
     lua_call(L, 0, LUA_MULTRET);
     if (lua_gettop(L) == 1 && lua_istable(L, 1)) return fleet_entry(L, f->mode);
     if (f->mode == FLEET || lua_gettop(L) != 4)
@@ -247,8 +254,8 @@ static void dispatch_fleet(mis_call *call) {
 void mis_plugin(const mis_host *host) {
     if (ready || !host || host->abi != MIS_ABI || !host->effect || !host->scope) return;
     fleet_mode = 0;
-    if (!read_source()) {
-        report(NULL, "missing, empty, unreadable or larger than 64 KiB");
+    if (!read_source(host)) {
+        report(NULL, "missing, invalid snapshot or larger than 64 KiB");
         return;
     }
     if (!invoke(LOAD, NULL)) return;

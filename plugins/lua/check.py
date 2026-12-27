@@ -16,10 +16,9 @@ with tempfile.TemporaryDirectory(dir=build) as work:
     print(digest)
 
     def run(source, result, marker="", watch=False):
-        (dll.parent / "main.lua").write_bytes(source)
         pair = ("watch_record", "watch_changed") if watch else ("relay_send", "relay_matches")
         p = subprocess.run([build / "probe.exe", dll, *pair, result],
-                           capture_output=True, timeout=5)
+                           input=source, capture_output=True, timeout=5)
         out = (p.stdout + p.stderr).decode(errors="replace")
         if p.returncode != 0 or marker not in out:
             raise RuntimeError((p.returncode, out))
@@ -27,9 +26,9 @@ with tempfile.TemporaryDirectory(dir=build) as work:
         if hashlib.sha256(dll.read_bytes()).hexdigest() != digest:
             raise RuntimeError("DLL changed")
 
-    relay = (root / "examples/relay/main.lua").read_bytes()
+    relay = (root / "examples/relay/mis/main.lua").read_bytes()
     run(relay, "1")
-    run((root / "examples/watch/main.lua").read_bytes(), "0", watch=True)
+    run((root / "examples/watch/mis/main.lua").read_bytes(), "0", watch=True)
     run(relay.replace(b"last ==", b"last ~="), "0")
     run(b"return (", "reject", "main.lua:1:")
     run(b"\x1bLua", "reject", "binary")
@@ -43,14 +42,13 @@ with tempfile.TemporaryDirectory(dir=build) as work:
     run(b"if io or os or require or package or debug or load or loadfile or dofile or "
         b"math or coroutine or mis or _G then denied() end\n" + relay, "1")
     print("PASS Lua checks")
-    def fleet(source, tests, outcome, policy="convoy"):
-        (dll.parent / "main.lua").write_bytes(source)
-        subprocess.run([build / "fleet_probe.exe", dll, str(tests), outcome, policy],
-                       check=True, timeout=5)
+    def fleet(source, tests, outcome, policy="convoy", scenario="ok"):
+        subprocess.run([build / "fleet_probe.exe", dll, str(tests), outcome, policy, scenario],
+                       input=source, check=True, timeout=5)
         if hashlib.sha256(dll.read_bytes()).hexdigest() != digest:
             raise RuntimeError("DLL changed")
 
-    normal = (root / "examples/convoy/main.lua").read_bytes()
+    normal = (root / "examples/convoy/mis/main.lua").read_bytes()
     fleet(normal, 3, "1")
     fleet(normal.replace(b") then", b") and false then"), 3, "0")
     fleet(normal.replace(b"if fleet:test", b"if false and fleet:test"), 0, "0")
@@ -60,7 +58,7 @@ with tempfile.TemporaryDirectory(dir=build) as work:
     fleet(normal.replace(b"fleet:run(rules.effect)", b"fleet:run(rules.effect) missing()"), 3, "error")
     fleet(normal.replace(b"fleet:run(rules.effect)", b"fleet:run(rules.effect) fleet:run(rules.effect)"), 3, "error")
     fleet(b"if token or io or os or debug or load or require or mis or arg or package then fail() end\n" + normal, 3, "1")
-    academy = (root / "examples/academy/main.lua").read_bytes()
+    academy = (root / "examples/academy/mis/main.lua").read_bytes()
     fleet(academy, 4, "2", "academy")
     fleet(academy.replace(b") then", b") and false then"), 4, "0", "academy")
     fleet(academy, 1, "reject")
@@ -71,3 +69,11 @@ with tempfile.TemporaryDirectory(dir=build) as work:
         fleet(normal.replace(b"convoy_eligible", bad), 0, "reject")
     fleet(b"return function() end", 0, "reject")
     print("PASS fleet checks")
+    # A valid legacy neighbor must not rescue an absent or invalid snapshot.
+    (dll.parent / "main.lua").write_bytes(academy)
+    for scenario in ("no-slot", "no-run", "missing", "silent", "twice", "revoked"):
+        fleet(academy, 0, "reject", "academy", scenario)
+    fleet(b"", 0, "reject", "academy")
+    fleet(academy.ljust(65536), 4, "2", "academy")
+    fleet(academy.ljust(65537), 0, "reject", "academy")
+    print("PASS snapshot checks")

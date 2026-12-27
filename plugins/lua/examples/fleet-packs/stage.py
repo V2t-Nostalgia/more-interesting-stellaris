@@ -15,7 +15,8 @@ def stage(name, output):
     shutil.copytree(pack, dest)
     plugins.mkdir(parents=True)
     shutil.copyfile(source / "mis/plugins/mis_lua.dll", plugins / "mis_lua.dll")
-    shutil.copyfile(dest / "main.lua", plugins / "main.lua")
+    if not (dest / "mis/main.lua").is_file():
+        raise FileNotFoundError(dest / "mis/main.lua")
     key = f"mod/{name}.mod"
     desc = (dest / "descriptor.mod").read_bytes()
     if not desc.endswith(b"\n"):

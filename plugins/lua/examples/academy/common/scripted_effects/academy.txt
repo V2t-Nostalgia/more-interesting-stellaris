@@ -10,3 +10,6 @@ academy_lesson = {
         log = "ACADEMY navigation"
     }
 }
+
+# Preserve a valid event when the approved Lua entry is absent.
+academy_train = { log = "ACADEMY fallback" }

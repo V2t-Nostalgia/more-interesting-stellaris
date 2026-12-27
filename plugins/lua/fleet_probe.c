@@ -6,6 +6,7 @@
 #include <string.h>
 #include <mis/mis.h>
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "failed: %s\n", #x); exit(1); } } while (0)
+#include "probe_files.h"
 struct mis_call { mis_ref ref; int requested; };
 struct mis_script_handle { int index; };
 static const mis_script_handle handles[] = {{0}, {1}};
@@ -61,7 +62,8 @@ static void diagnostic(mis_call *c, const char *s) {
     CHECK(c && strstr(s,"main.lua")); ++errors; puts(s);
 }
 int main(int argc, char **argv) {
-    CHECK(argc == 5);
+    CHECK(argc == 6);
+    scenario = argv[5];
     CHECK(!strcmp(argv[4],"convoy") || !strcmp(argv[4],"academy"));
     policy = &policies[!strcmp(argv[4],"academy")];
     HMODULE dll = LoadLibraryA(argv[1]);
@@ -76,10 +78,11 @@ int main(int argc, char **argv) {
     host.alive = alive;
     host.compile = claim;
     host.test = test;
-    init(&host);
-    CHECK(!compiled && !action);
     host.run = run;
+    if (strcmp(scenario,"no-slot")) host.read_file = snapshot;
+    if (!strcmp(scenario,"no-run")) host.run = NULL;
     init(&host);
+    CHECK(reads == (host.read_file != NULL));
     if (!strcmp(argv[3],"reject")) {
         CHECK(!action && !tests && !grants && compiled == atoi(argv[2]));
         CHECK(rejected == (compiled != 0));
