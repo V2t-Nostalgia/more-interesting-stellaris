@@ -1,6 +1,11 @@
 -- SPDX-License-Identifier: MIT
-return function(fleet, rules)
-    if fleet:test(rules.eligible) and false then
-        fleet:run(rules.grant)
+return {
+    action = "convoy_resupply",
+    trigger = "convoy_eligible",
+    effect = "convoy_grant",
+    execute = function(fleet, rules)
+        if fleet:test(rules.trigger) and false then
+            fleet:run(rules.effect)
+        end
     end
-end
+}

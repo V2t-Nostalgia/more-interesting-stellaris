@@ -43,9 +43,9 @@ with tempfile.TemporaryDirectory(dir=build) as work:
     run(b"if io or os or require or package or debug or load or loadfile or dofile or "
         b"math or coroutine or mis or _G then denied() end\n" + relay, "1")
     print("PASS Lua checks")
-    def fleet(source, tests, outcome):
+    def fleet(source, tests, outcome, policy="convoy"):
         (dll.parent / "main.lua").write_bytes(source)
-        subprocess.run([build / "fleet_probe.exe", dll, str(tests), outcome],
+        subprocess.run([build / "fleet_probe.exe", dll, str(tests), outcome, policy],
                        check=True, timeout=5)
         if hashlib.sha256(dll.read_bytes()).hexdigest() != digest:
             raise RuntimeError("DLL changed")
@@ -53,11 +53,21 @@ with tempfile.TemporaryDirectory(dir=build) as work:
     normal = (root / "examples/convoy/main.lua").read_bytes()
     fleet(normal, 3, "1")
     fleet(normal.replace(b") then", b") and false then"), 3, "0")
-    fleet(b"return function() end", 0, "0")
+    fleet(normal.replace(b"if fleet:test", b"if false and fleet:test"), 0, "0")
     fleet(normal, 3, "expired")
-    fleet(normal.replace(b"rules.eligible", b"rules.grant"), 0, "error")
-    fleet(normal.replace(b"fleet:test(rules.eligible)", b"true"), 0, "error")
-    fleet(normal.replace(b"fleet:run(rules.grant)", b"fleet:run(rules.grant) missing()"), 3, "error")
-    fleet(normal.replace(b"fleet:run(rules.grant)", b"fleet:run(rules.grant) fleet:run(rules.grant)"), 3, "error")
+    fleet(normal.replace(b"rules.trigger", b"rules.effect"), 0, "error")
+    fleet(normal.replace(b"fleet:test(rules.trigger)", b"true"), 0, "error")
+    fleet(normal.replace(b"fleet:run(rules.effect)", b"fleet:run(rules.effect) missing()"), 3, "error")
+    fleet(normal.replace(b"fleet:run(rules.effect)", b"fleet:run(rules.effect) fleet:run(rules.effect)"), 3, "error")
     fleet(b"if token or io or os or debug or load or require or mis or arg or package then fail() end\n" + normal, 3, "1")
+    academy = (root / "examples/academy/main.lua").read_bytes()
+    fleet(academy, 4, "2", "academy")
+    fleet(academy.replace(b") then", b") and false then"), 4, "0", "academy")
+    fleet(academy, 1, "reject")
+    fleet(normal, 1, "reject", "academy")
+    fleet(normal.replace(b"convoy_grant", b"academy_lesson"), 2, "reject")
+    fleet(normal.replace(b"convoy_resupply", b"other_action"), 2, "reject")
+    for bad in (b"free = yes", b"123", b"convoy_grant", b"x"*64, b"x\x00y"):
+        fleet(normal.replace(b"convoy_eligible", bad), 0, "reject")
+    fleet(b"return function() end", 0, "reject")
     print("PASS fleet checks")

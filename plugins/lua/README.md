@@ -1,29 +1,54 @@
 <!-- SPDX-License-Identifier: MIT -->
-# Lua 行星词与同步舰队补给
+# Lua 舰队动作与行星词
 
-单机作者包先运行 `python -B check.py bin`。用同一份 DLL 验证原有行星词和下列舰队动作。负例会故意打印报错，最终应见 PASS Lua checks 和 PASS fleet checks。
+Windows x64，ABI 1，受控单机。先解压作者包，在 author 下执行 `python -B -u check.py bin`。看到 PASS Lua checks 和 PASS fleet checks 就通过了。负例会故意输出诊断。两个探针调用真实 DLL 和 Lua，提供受控的宿主函数，不代替游戏验证。
 
-## 舰队补给
+## 写一个舰队训练事件
+
+从 [Academy](examples/academy) 复制整个目录。舰队先学导航，再练编队，结业后无法再上课。修改 [main.lua](examples/academy/main.lua) 的三个名称和函数体。
+
+~~~lua
+return {
+    action = "academy_train",
+    trigger = "academy_can_train",
+    effect = "academy_lesson",
+    execute = function(fleet, rules)
+        if fleet:test(rules.trigger) then
+            fleet:run(rules.effect)
+        end
+    end
+}
+~~~
+
+|字段|在 Mod 中哪里使用|
+|---|---|
+|action|在[事件](examples/academy/events/academy.txt)的舰队作用域写 `academy_train = yes`，无参数。|
+|trigger|在 [scripted_triggers](examples/academy/common/scripted_triggers/academy.txt) 定义报名且尚未结业的条件。|
+|effect|在 [scripted_effects](examples/academy/common/scripted_effects/academy.txt) 定义一节课，计数和进度交给游戏保存。|
+|execute|同步调用一次。可以跳过测试或放弃执行。|
+
+三个名字必须不同，均用小写英文字母开头，后接小写字母、数字或下划线，最长 63 字节。只填名字，不填 `= yes` 或脚本文本。改剧情时同步修改事件及两个脚本文件。新建 Mod 还需 descriptor.mod 和事件入口。装配方把选定 Mod 的 main.lua 原样放到 mis/plugins/mis_lua.dll 旁。退出游戏再更换，一次只装一份，撤除时同时停用 Mod 和插件。仅更改 Lua 分支不会改变声明。
+
+用至少两支可移动舰队、尚未启动示例的单机档。读档事件在一支报名舰队上连调三次，对旁观舰队调用一次。预期 game.log 中 ACADEMY 后依次为 enrolled、navigation、formation、graduate、observer。存档中仅学员有 academy_navigation、academy_graduate 和 academy_lessons=2。将第 7 行改为 `if fleet:test(rules.trigger) and false then`，重新复制 Lua 并用原档启动。日志只剩 enrolled 和 observer，两支都没有课时。
+
+## 换成补给
 
 [独立宿主接入和两场存档对照](examples/convoy/README.md)
 
-把 [main.lua](examples/convoy/main.lua) 与仓库 examples/convoy/mod 的内容放在同一个普通 Mod 根目录。作者包已将它们合在 examples/convoy 下。启用这一份 Mod，把选定的 main.lua 复制到 mis/plugins/mis_lua.dll 旁边。卸下同名词的原生插件。修改后重新复制并重启。
+[补给脚本](examples/convoy/main.lua) 与仓库 examples/convoy/mod 配套。作者包已把它们合在 examples/convoy。不要同时装原生同名插件。请求者调用两次，仅第一次获得补给，未请求者调用一次，不能获得补给。检查 CONVOY grant、delivered 和 withheld 各一次，存档请求方 convoy_deliveries 为 1。
 
-~~~lua
-return function(fleet, rules)
-    if fleet:test(rules.eligible) then
-        fleet:run(rules.grant)
-    end
-end
-~~~
+旧版仅返回函数的舰队脚本不能标明授权对象，本版拒绝登记。迁移时给原函数加上上述三个名字，将函数作为 execute 字段，把 rules.eligible 和 rules.grant 分别改为 rules.trigger 和 rules.effect。原行星样例保持原写法。
 
-只返回一个函数会选择固定的同步动作 convoy_resupply。普通事件在当前舰队内写 `convoy_resupply = yes`。加载时宿主须为本插件路由预声明 fleet / MIS_TRIGGER / `convoy_eligible = yes` 和 fleet / MIS_EFFECT / `convoy_grant = yes`。这两个名字的正文由 Mod 的 scripted_triggers 和 scripted_effects 决定。需要 ABI 1 的 effect、scope、alive、compile、test、run 和同步舰队分派。默认五槽不支持，缺依赖或声明不登记。加载期只领这两个句柄，数据库更新后重新装载。只用受检的隔离单机宿主。
+## 宿主授权
 
-条件取假也可能是提供方拒绝。只能在本次 test 为真后请求一次 run，不能再 test。Lua 函数正常返回且当前借用仍有效才执行请求，无成功回执。传错规则、伪造接收者、重复请求、超限或脚本错误均放弃。新 VM 仅得到当次舰队及两个不透明标记，不能读行星消息、编号、文件、外部消息或玩家输入，不能传源码。宿主须负责授权和同步调用来源。信任边界是已批准的 Mod 和宿主，不支持多人。
+插件无内置玩法名。宿主维护者按实际插件文件名、发布者、同步动作和作用域选择一行，分别授权同一条路由上的条件和效果。更换玩法需更新宿主授权，静态清单的宿主需重新构建，Lua DLL 保持不变。不要直接将未审核的 Lua 声明当作授权。
 
-用至少两支可移动舰队的全新测试档。读档事件会对请求方连发两次，对未请求者发一次。检查 game.log 的 CONVOY grant、delivered、withheld 各一次，存档仅请求者 convoy_deliveries 为 1。将第 3 行改为 `if fleet:test(rules.eligible) and false then`，用原档重新运行。仍会测试，此时两支均不发放，日志保留 requested 与 withheld。撤除时同时停用该 Mod、DLL 和旁边的脚本。
+|舰队 effect 名，空参数，种类 64|fleet MIS_TRIGGER 精确文本|fleet MIS_EFFECT 精确文本|
+|---|---|---|
+|academy_train|academy_can_train = yes|academy_lesson = yes|
+|convoy_resupply|convoy_eligible = yes|convoy_grant = yes|
 
-独立测试程序 fleet_probe.exe 用安装头提供受控的调用期引用，检查领取、派发、重复和失效。它不执行游戏 PDXScript。构建步骤见下文，生成两个探针与一个 DLL。
+加载期插件需要 effect、scope、alive、compile、test、run。默认五项不支持。宿主须校验登记的动作名。插件按顺序用 compile 领取两个不同的非空句柄，任一失败就不登记。只在批准的同步舰队动作借用本次对象。test 为假也可能是宿主拒绝。最近一次 test 为真后最多请求一次 run，此后不能再 test。返回时没有脚本错误且借用仍有效才执行，无成功回执。每次使用独立 VM，只给当前对象和本次不透明令牌，不提供编号、运行期源码入口、行星消息或外部输入。只用可信 Mod。数据库更换后需重新装载。
 
 
 ## 用一个 Lua 文件定义两个行星词

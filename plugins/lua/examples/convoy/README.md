@@ -20,11 +20,17 @@
 ## 怎样写
 
 ~~~lua
-return function(fleet, rules)
-    if fleet:test(rules.eligible) then
-        fleet:run(rules.grant)
+-- SPDX-License-Identifier: MIT
+return {
+    action = "convoy_resupply",
+    trigger = "convoy_eligible",
+    effect = "convoy_grant",
+    execute = function(fleet, rules)
+        if fleet:test(rules.trigger) then
+            fleet:run(rules.effect)
+        end
     end
-end
+}
 ~~~
 
 放弃版本只在条件后加 and false。不要把 false 放在 test 前面，否则短路后看不到游戏判断。fleet 是本次同步回调借用的对象。只有本次测试为真才可申请一次发放，函数正常结束后插件复查借用并提交。run 无成功回执，以游戏状态为准。

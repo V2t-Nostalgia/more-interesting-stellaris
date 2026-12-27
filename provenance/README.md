@@ -296,3 +296,11 @@ news assembly example. Policy changes were made in the game menu.
 No game files, logs or site lab are included.
 
 Manifest SHA-256 11a90c5b47c729e21a7250d5d59f518c5e18705da5243c8cd8b20fff59586039
+
+M-041 R3 follows 890a3e13ed609e1b7a49febfba9f37538aab8849. The 224-file manifest
+includes author-declared Lua fleet actions and Academy training.
+The optional Convoy decline variant, guide and link from M-046 R3
+were carried forward to the new named-table format. The independent
+game provider and Lua runtime are not included.
+
+Manifest SHA-256 1630223c7d2e68f7ed9d2c0e8959d900a9c9fb2b04840a06a636fba5071beace

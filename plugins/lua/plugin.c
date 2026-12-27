@@ -16,8 +16,9 @@
 static mis_host api;
 static char source[65537], names[2][64], token[256];
 static size_t length;
-static int ready, convoy, dispatching;
-static const mis_script_handle *eligible, *grant;
+static int ready, fleet_mode, dispatching;
+static const mis_script_handle *condition_handle, *effect_handle;
+static char declaration[3][64];
 extern IMAGE_DOS_HEADER __ImageBase;
 
 static void report(mis_call *call, const char *why) {
@@ -95,14 +96,14 @@ static Frame *borrow(lua_State *L) {
 static int fleet_test(lua_State *L) {
     Frame *f = borrow(L);
     if (f->requested) return luaL_error(L, "test after run");
-    f->passed = api.test(f->ref, eligible) == 1;
+    f->passed = api.test(f->ref, condition_handle) == 1;
     lua_pushboolean(L, f->passed);
     return 1;
 }
 
 static int fleet_run(lua_State *L) {
     Frame *f = borrow(L);
-    if (!f->passed || f->requested) return luaL_error(L, "expected one eligible grant");
+    if (!f->passed || f->requested) return luaL_error(L, "run requires a successful test and no prior request");
     f->requested = 1;
     return 0;
 }
@@ -121,13 +122,39 @@ static int call_fleet(lua_State *L) {
     lua_newuserdatauv(L, 1, 0);
     lua_newtable(L);
     lua_newtable(L);
-    method(L, "eligible", "test", fleet_test);
-    method(L, "grant", "run", fleet_run);
+    method(L, "trigger", "test", fleet_test);
+    method(L, "effect", "run", fleet_run);
     lua_pushvalue(L, 4);
     lua_setfield(L, 4, "__index");
     lua_setmetatable(L, 2);
     lua_call(L, 2, 0);
     return 0;
+}
+
+// Replaying the cached chunk builds a new closure, never another authorization.
+static int fleet_entry(lua_State *L, Mode mode) {
+    static const char *keys[] = {"action", "trigger", "effect"};
+    if (mode != LOAD && mode != FLEET) return luaL_error(L, "unexpected fleet entry");
+    for (int i = 0; i < 3; ++i) {
+        size_t n;
+        if (lua_getfield(L, 1, keys[i]) != LUA_TSTRING)
+            return luaL_error(L, "expected name for %s", keys[i]);
+        const char *name = lua_tolstring(L, -1, &n);
+        if (!identifier(name, n)) return luaL_error(L, "invalid %s identifier", keys[i]);
+        if (mode == LOAD) memcpy(declaration[i], name, n+1);
+        else if (strcmp(declaration[i], name)) return luaL_error(L, "fleet declaration changed");
+        for (int j = 0; j < i; ++j)
+            if (!strcmp(declaration[j], name)) return luaL_error(L, "duplicate fleet name");
+        lua_pop(L, 1);
+    }
+    if (lua_getfield(L, 1, "execute") != LUA_TFUNCTION)
+        return luaL_error(L, "expected fleet execute function");
+    if (mode == LOAD) {
+        fleet_mode = 1;
+        return 0;
+    }
+    lua_remove(L, 1);
+    return call_fleet(L);
 }
 
 // Protected by pcall, including allocations for arguments and result validation.
@@ -137,16 +164,9 @@ static int execute(lua_State *L) {
     Frame *f = ud;
     if (luaL_loadbufferx(L, source, length, "@main.lua", "t")) return lua_error(L);
     lua_call(L, 0, LUA_MULTRET);
-    if (lua_gettop(L) == 1 && lua_isfunction(L, 1)) {
-        if (f->mode == LOAD) {
-            convoy = 1;
-            return 0;
-        }
-        if (f->mode == FLEET) return call_fleet(L);
-        return luaL_error(L, "unexpected fleet entry");
-    }
+    if (lua_gettop(L) == 1 && lua_istable(L, 1)) return fleet_entry(L, f->mode);
     if (f->mode == FLEET || lua_gettop(L) != 4)
-        return luaL_error(L, "expected one fleet function or a local word pair");
+        return luaL_error(L, "expected a fleet declaration or a local word pair");
     for (int i = 0; i < 2; ++i) {
         int slot = 1 + 2*i;
         size_t n;
@@ -210,14 +230,14 @@ static int invoke(Mode mode, mis_call *call) {
     int result = ok && (mode != QUERY || lua_toboolean(L, -1));
     lua_close(L);
     if (mode == FLEET && ok && f.requested && api.alive(f.ref))
-        api.run(f.ref, grant);
+        api.run(f.ref, effect_handle);
     return result;
 }
 
 static void effect(mis_call *call) { invoke(ACTION, call); }
 static int trigger(mis_call *call) { return invoke(QUERY, call); }
 
-static void resupply(mis_call *call) {
+static void dispatch_fleet(mis_call *call) {
     if (dispatching) return;
     dispatching = 1;
     invoke(FLEET, call);
@@ -226,23 +246,34 @@ static void resupply(mis_call *call) {
 
 void mis_plugin(const mis_host *host) {
     if (ready || !host || host->abi != MIS_ABI || !host->effect || !host->scope) return;
-    convoy = 0;
+    fleet_mode = 0;
     if (!read_source()) {
         report(NULL, "missing, empty, unreadable or larger than 64 KiB");
         return;
     }
     if (!invoke(LOAD, NULL)) return;
-    if (convoy) {
-        static const mis_script condition = {"fleet", MIS_TRIGGER, "convoy_eligible = yes"};
-        static const mis_script action = {"fleet", MIS_EFFECT, "convoy_grant = yes"};
-        static const mis_word word = {"convoy_resupply", "fleet", "", "sim: Supply an eligible fleet once."};
+    if (fleet_mode) {
         if (!host->compile || !host->alive || !host->test || !host->run) return;
-        eligible = host->compile(&condition);
-        grant = host->compile(&action);
-        if (!eligible || !grant || grant == eligible) return;
+        // At most 63 identifier bytes, six suffix bytes and the terminator.
+        char test_text[70], run_text[70];
+        snprintf(test_text, sizeof test_text, "%s = yes", declaration[1]);
+        snprintf(run_text, sizeof run_text, "%s = yes", declaration[2]);
+        const mis_script condition = {"fleet", MIS_TRIGGER, test_text};
+        const mis_script effect_spec = {"fleet", MIS_EFFECT, run_text};
+        const mis_word word = {declaration[0], "fleet", "", "sim: Execute a declared fleet rule."};
+        condition_handle = host->compile(&condition);
+        if (!condition_handle) {
+            report(NULL, "fleet trigger not authorized");
+            return;
+        }
+        effect_handle = host->compile(&effect_spec);
+        if (!effect_handle || effect_handle == condition_handle) {
+            report(NULL, "fleet effect unavailable or wrong handle");
+            return;
+        }
         api = *host;
         ready = 1;
-        api.effect(&word, resupply);
+        api.effect(&word, dispatch_fleet);
         return;
     }
     if (!host->trigger || !host->arg || !host->log) return;

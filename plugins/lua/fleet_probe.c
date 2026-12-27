@@ -11,17 +11,33 @@ struct mis_script_handle { int index; };
 static const mis_script_handle handles[] = {{0}, {1}};
 static mis_call *current;
 static void (*action)(mis_call *);
-static int compiled, tests, grants, errors, reject, expire;
+static int compiled, tests, grants, errors, expire, rejected;
+typedef struct {
+    const char *word, *trigger, *effect;
+    unsigned lessons;
+} Policy;
+static const Policy policies[] = {
+    {"convoy_resupply", "convoy_eligible = yes", "convoy_grant = yes", 1},
+    {"academy_train", "academy_can_train = yes", "academy_lesson = yes", 2}
+};
+static const Policy *policy;
 
 static const mis_script_handle *claim(const mis_script *s) {
     int i = compiled++;
     CHECK(i < 2 && !strcmp(s->scope,"fleet"));
     CHECK(s->kind == (i ? MIS_EFFECT : MIS_TRIGGER));
-    CHECK(!strcmp(s->text, i ? "convoy_grant = yes" : "convoy_eligible = yes"));
-    return reject == i+1 ? NULL : &handles[i];
+    if (strcmp(s->text, i ? policy->effect : policy->trigger)) {
+        rejected++;
+        return NULL;
+    }
+    return &handles[i];
 }
 static void effect(const mis_word *w, void (*fn)(mis_call *)) {
-    CHECK(!action && fn && compiled == 2 && !strcmp(w->name,"convoy_resupply"));
+    CHECK(!action && fn && compiled == 2 && !rejected);
+    if (strcmp(w->name,policy->word)) {
+        rejected++;
+        return;
+    }
     CHECK(!strcmp(w->scopes,"fleet") && !*w->params);
     action = fn;
 }
@@ -32,12 +48,12 @@ static int alive(mis_ref r) {
 static int test(mis_ref r, const mis_script_handle *h) {
     CHECK(alive(r) && r.kind == 64 && h == handles);
     ++tests;
-    int ok = current->requested && !grants;
+    int ok = current->requested && (unsigned)grants < policy->lessons;
     if (expire) current = NULL;
     return ok;
 }
 static void run(mis_ref r, const mis_script_handle *h) {
-    CHECK(alive(r) && h == &handles[1] && current->requested && !grants);
+    CHECK(alive(r) && h == &handles[1] && current->requested && (unsigned)grants < policy->lessons);
     ++grants;
     action(current); // nested dispatch must do nothing
 }
@@ -45,7 +61,9 @@ static void diagnostic(mis_call *c, const char *s) {
     CHECK(c && strstr(s,"main.lua")); ++errors; puts(s);
 }
 int main(int argc, char **argv) {
-    CHECK(argc == 4);
+    CHECK(argc == 5);
+    CHECK(!strcmp(argv[4],"convoy") || !strcmp(argv[4],"academy"));
+    policy = &policies[!strcmp(argv[4],"academy")];
     HMODULE dll = LoadLibraryA(argv[1]);
     CHECK(dll);
     void (*init)(const mis_host *) = (void (*)(const mis_host *))(void *)GetProcAddress(dll,"mis_plugin");
@@ -61,13 +79,13 @@ int main(int argc, char **argv) {
     init(&host);
     CHECK(!compiled && !action);
     host.run = run;
-    for (reject = 1; reject <= 2; ++reject) {
-        compiled = 0;
-        init(&host);
-        CHECK(!action);
-    }
-    reject = compiled = 0;
     init(&host);
+    if (!strcmp(argv[3],"reject")) {
+        CHECK(!action && !tests && !grants && compiled == atoi(argv[2]));
+        CHECK(rejected == (compiled != 0));
+        printf("denied claims=%d registered=0\n",compiled);
+        return 0;
+    }
     CHECK(action && compiled == 2);
     mis_call c = {{64,0},1};
     action(&c); // no active lease
@@ -77,14 +95,14 @@ int main(int argc, char **argv) {
     CHECK(!tests && !grants);
     c.ref.kind = 64;
     expire = !strcmp(argv[3],"expired");
-    for (unsigned i = 0; i < 3; ++i) {
+    for (unsigned i = 0; i < policy->lessons+2; ++i) {
         c.ref.id = i;
-        c.requested = i != 2;
+        c.requested = i <= policy->lessons;
         current = &c;
         action(&c);
         current = NULL;
     }
-    printf("fleet compile=%d test=%d run=%d errors=%d\n",compiled,tests,grants,errors);
+    printf("%s [%s] [%s] compile=%d test=%d run=%d errors=%d\n",policy->word,policy->trigger,policy->effect,compiled,tests,grants,errors);
     CHECK(compiled == 2 && tests == atoi(argv[2]));
     CHECK(grants == atoi(argv[3]) && (!!errors == (!strcmp(argv[3],"error") || expire)));
     return 0;

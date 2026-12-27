@@ -1,0 +1,12 @@
+academy_lesson = {
+    change_variable = { which = academy_lessons value = 1 }
+    if = {
+        limit = { has_fleet_flag = academy_navigation }
+        set_fleet_flag = academy_graduate
+        log = "ACADEMY formation"
+    }
+    else = {
+        set_fleet_flag = academy_navigation
+        log = "ACADEMY navigation"
+    }
+}

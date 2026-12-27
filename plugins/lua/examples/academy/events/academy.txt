@@ -1,0 +1,33 @@
+namespace = academy
+event = {
+    id = academy.1
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        every_country = {
+            limit = { is_ai = no NOT = { has_country_flag = academy_started } }
+            set_country_flag = academy_started
+            random_owned_fleet = {
+                limit = { is_mobile = yes }
+                set_fleet_flag = academy_enrolled
+                log = "ACADEMY enrolled [This.GetName]"
+                academy_train = yes
+                academy_train = yes
+                academy_train = yes
+                if = {
+                    limit = { has_fleet_flag = academy_graduate }
+                    log = "ACADEMY graduate [This.GetName] [This.academy_lessons]"
+                }
+            }
+            random_owned_fleet = {
+                limit = { is_mobile = yes NOT = { has_fleet_flag = academy_enrolled } }
+                set_fleet_flag = academy_observer
+                academy_train = yes
+                if = {
+                    limit = { NOT = { is_variable_set = academy_lessons } }
+                    log = "ACADEMY observer [This.GetName]"
+                }
+            }
+        }
+    }
+}

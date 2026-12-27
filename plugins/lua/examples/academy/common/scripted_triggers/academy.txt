@@ -1,0 +1,4 @@
+academy_can_train = {
+    has_fleet_flag = academy_enrolled
+    NOT = { has_fleet_flag = academy_graduate }
+}
