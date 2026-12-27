@@ -520,3 +520,8 @@ M-042 R6 follows 9661bb74c28ed891396bad62ba91807698a9923b. The 395-file manifest
 01-M-042-R6.patch SHA-256 4966b7658003912e60e037c63a0e583960db79c279232e6df15275973d645066
 
 Manifest SHA-256 f42564aefadb2c141f7b8f286ab0db34c9c0aa6d2817e258e8bb1ba2a00b9803
+
+M-042 R7 follows 1bdaa8eefc71d9d8097641a0713a3cedd7ca9028. The 398-file manifest includes 3 reviewed paths in the 401190c deck series, step 2.
+02-M-042-R7.patch SHA-256 ff0ccccd846e4d6443b35478b6e09c478ae9d670fcafc9b8acdaee8106cdefc6
+
+Manifest SHA-256 f72338a3bd9c3c62591e5182209ca4f92c7ec8f1c0bb69970d6910683a69b48a
