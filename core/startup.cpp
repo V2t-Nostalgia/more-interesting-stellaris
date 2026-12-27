@@ -3,6 +3,12 @@
 #endif
 #include "files/view.h"
 #include "life/bind.h"
+#ifdef MIS_FRAME_SOURCE
+#include "life/frame_source.h"
+#if !defined(MIS_WITH_life) || defined(MIS_PLANET_START) || defined(MIS_PAGE_START) || defined(MIS_FILM_SOURCE)
+#error A frame source requires exclusive ownership of life
+#endif
+#endif
 #include "media/provider.h"
 #include "text/bind.h"
 #include "refs/bind.h"
@@ -218,7 +224,7 @@ void diagnostic(const char* message) {
 
 extern "C" __declspec(dllexport) void mis_start() noexcept {
     if (services::closed()) return;
-#if defined(MIS_PLANET_START) || defined(MIS_PAGE_START) || defined(MIS_FILM_SOURCE)
+#if defined(MIS_PLANET_START) || defined(MIS_PAGE_START) || defined(MIS_FILM_SOURCE) || defined(MIS_FRAME_SOURCE)
     static bool attempted=false;
     if(attempted)return;
     attempted=true;
@@ -252,6 +258,13 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
 #if defined(MIS_FILM_SOURCE) && !defined(MIS_PAGE_START)
         if(!media::film::verified_connect()){abort_startup("film source unavailable");return;}
 #endif
+#ifdef MIS_FRAME_SOURCE
+        const auto frames=life::verified_frames();
+        if (!life::connect(nullptr,frames.install,frames.remove,frames.withdraw)) {
+            abort_startup("frame source unavailable");
+            return;
+        }
+#endif
         (void)host();  // Compose only after verify returned.
 #ifdef MIS_FILM_SOURCE
         if(!load_plugins()){abort_startup("publisher selection rejected");return;}
@@ -274,6 +287,9 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
         }
 #endif
         if (!scripts) {
+#ifdef MIS_FRAME_SOURCE
+            abort_startup("frame source without script publisher");
+#endif
 #if defined(MIS_FILM_SOURCE) && !defined(MIS_PAGE_START)
             if(!media::film::attach())abort_startup("film subscription failed");
 #endif

@@ -34,4 +34,11 @@ if(MIS_POSTTEXT)
         {"mis_refresh_text",false,4,"channel:string",false,true}
     ]=])
 endif()
+if(TARGET mis_camera_provider)
+    expect_words(camera.dll [=[
+        {"mis_camera_push",false,2,"distance:int seconds:int",false,true},
+        {"mis_camera_stern",false,2,"distance:int seconds:int",false,true},
+        {"mis_camera_stop",false,2,"",false,true}
+    ]=])
+endif()
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/expected.inc" CONTENT "${cases}")

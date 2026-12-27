@@ -570,3 +570,8 @@ M-040 R18 follows 97ab0c28cc54a9d37f84c78888de4b0e041dfe1a. The 411-file manifes
 feed.patch SHA-256 caa57ec9f1d76adf8530cb0ecda6f75a23267bc8218e23c64719602540249778
 
 Manifest SHA-256 a282daa37db6de56a159a9166c794beb70ef2fb10d9a502a8d5071d7574d8e2d
+
+M-042 R9 follows ae641be2915f7d83b7c932b6f15e7f4daae53e89. The 415-file manifest includes 7 reviewed paths from ae641be.
+atlas-r9.patch SHA-256 b9f251e447916a4a89d7300b6addd31fe87dc12ced5ab257832bb42531931633
+
+Manifest SHA-256 8ea3c30e5dc84a41f20745b4df5006d57253b57d212dade98009bd07fd7470b8
