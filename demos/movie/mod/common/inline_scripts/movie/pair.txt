@@ -44,6 +44,14 @@ country_event = {
         }
     }
     option = {
+        name = movie_shoot
+        custom_gui = "movie_shoot_btn"
+        hidden_effect = {
+            log = "MOVIE shoot"
+            country_event = { id = movie_home.$READY$ }
+        }
+    }
+    option = {
         name = movie_exit
         custom_gui = "movie_exit_btn"
         default_hide_option = yes
@@ -73,6 +81,60 @@ country_event = {
             country_event = { id = movie_home.$FIRST$ }
         }
     }
+    option = {
+        name = movie_return
+        custom_gui = "movie_return_btn"
+        default_hide_option = yes
+        hidden_effect = {
+            log = "MOVIE return"
+            event_target:movie_subject = { mis_camera_stop = yes }
+            country_event = { id = movie_home.$EDIT$ }
+        }
+    }
+}
+
+country_event = {
+    id = movie_home.$READY$
+    is_triggered_only = yes
+    diplomatic = yes
+    custom_gui = "movie_desk"
+    picture_event_data = { portrait = root room = default_room }
+    title = movie_title
+    desc = movie_prompt
+    immediate = { log = "MOVIE OPEN $READY$ [movie_subject.GetName]" }
+    option = {
+        name = movie_roll
+        custom_gui = "movie_replay_btn"
+        hidden_effect = {
+            log = "MOVIE roll"
+            event_target:movie_subject = {
+                mis_camera_push = { distance = $AD$ seconds = $AS$ }
+                mis_camera_push = { distance = $BD$ seconds = $BS$ queue = yes }
+            }
+            country_event = { id = movie_home.$ROLL$ }
+        }
+    }
+    option = {
+        name = movie_return
+        custom_gui = "movie_return_btn"
+        default_hide_option = yes
+        hidden_effect = {
+            log = "MOVIE return"
+            event_target:movie_subject = { mis_camera_stop = yes }
+            country_event = { id = movie_home.$EDIT$ }
+        }
+    }
+}
+
+country_event = {
+    id = movie_home.$ROLL$
+    is_triggered_only = yes
+    diplomatic = yes
+    custom_gui = "movie_desk"
+    picture_event_data = { portrait = root room = default_room }
+    title = movie_title
+    desc = movie_rolling
+    immediate = { log = "MOVIE OPEN $ROLL$ [movie_subject.GetName]" }
     option = {
         name = movie_return
         custom_gui = "movie_return_btn"

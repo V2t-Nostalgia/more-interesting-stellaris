@@ -357,12 +357,26 @@ guiTypes = {
     }
 
     containerWindowType = {
+        name = "movie_shoot_btn"
+        size = { width = 350 height = 1 }
+        buttonType = {
+            name = "option_button"
+            quadTextureSprite = "GFX_standard_button_142_34_button"
+            position = { x = 186 y = 307 }
+            font = "cg_16b"
+            text = "OPTION_TEXT"
+        }
+        OverlappingElementsBoxType = { name = "trigger_icons" size = { x = 18 y = 18 } }
+        OverlappingElementsBoxType = { name = "effect_icons" size = { x = 18 y = 18 } }
+    }
+
+    containerWindowType = {
         name = "movie_exit_btn"
         size = { width = 350 height = 1 }
         buttonType = {
             name = "option_button"
             quadTextureSprite = "GFX_standard_button_142_34_button"
-            position = { x = 109 y = 308 }
+            position = { x = 32 y = 308 }
             font = "cg_16b"
             text = "OPTION_TEXT"
         }

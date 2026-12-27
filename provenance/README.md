@@ -332,3 +332,9 @@ The two-pack staging guide and script use the same layout. The controlled
 game adapter, runtime binaries and save files are excluded.
 
 Manifest SHA-256 c0abaf3692514a242510bc16091e0ad9c99117d6a50a3b9b5fa554457846e552
+
+M-044 R2 follows 2ecf62ff0cb23702e157d84a1f5e845141186f45. The 229-file manifest
+updates the Movie demo, its controls, localization and instructions.
+The game camera provider and the capture harness are external to this demo.
+
+Manifest SHA-256 44ef7e1134a8222099ad0644a945e36c513dd903a76f89882b3f9b7caf78e023

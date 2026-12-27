@@ -26,3 +26,7 @@
  movie_take_7:0 "取景　§Y[movie_subject.GetName]§!\n\n01　近景推进　　　　§Y3 秒§!\n02　远景推进　　　　§Y3 秒§!\n\n两镜连拍　　还镜后可重演"
  movie_sheet_8:0 "取景　§Y[movie_subject.GetName]§!\n\n01　近景推进　　　　§Y3 秒§!\n02　远景推进　　　　§Y6 秒§!\n\n两镜共 9 秒　　可选 3 或 6 秒"
  movie_take_8:0 "取景　§Y[movie_subject.GetName]§!\n\n01　近景推进　　　　§Y3 秒§!\n02　远景推进　　　　§Y6 秒§!\n\n两镜连拍　　还镜后可重演"
+ movie_shoot:0 "净屏拍摄"
+ movie_roll:0 "开拍"
+ movie_prompt:0 "§Y[movie_subject.GetName]§!　准备拍摄\n\n按 Ctrl + F9 隐藏，再按 Enter 开拍。\n\n中止或拍完后，按 Ctrl + F9 显示，\n点「中止并返回」继续剪辑。"
+ movie_rolling:0 "§Y[movie_subject.GetName]§!　双镜连拍\n\n点击下方按钮中止或回到原编排。"
