@@ -388,3 +388,9 @@ adds a declaration merge helper, usage notes and standalone tests. Each
 source is verified separately by the host. No player material is included.
 
 Manifest SHA-256 b6fdf6305fe305eb7bc7a58d098792fb3e9cd3b66c4f4d03b5e106175e2ea3b3
+
+M-045 R5 follows d631eb180b39241be7f4b16a78e9f222a026af09. The 336-file manifest
+updates only the example checker. Reading an unavailable response now
+shares the original deadline. A malformed reply still fails immediately.
+
+Manifest SHA-256 340a611d300a5246f67a78055f7da36ddd994e5516f3756fa3e78ec5d012ea55

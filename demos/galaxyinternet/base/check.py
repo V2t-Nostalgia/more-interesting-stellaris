@@ -40,11 +40,16 @@ def ask(box, index, channel):
     tmp.rename(path.with_suffix(".request"))
     out = path.with_suffix(".sent")
     deadline = time.monotonic() + 5
-    while not out.exists():
-        if time.monotonic() > deadline:
-            raise TimeoutError(req)
-        time.sleep(.02)
-    msg = json.loads(out.read_bytes())
+    while True:
+        try:
+            raw = out.read_bytes()
+            break
+        except (FileNotFoundError, PermissionError):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError(req)
+            time.sleep(min(.02, remaining))
+    msg = json.loads(raw)
     lines = msg["lines"]
     if msg != dict(req, type="mis.text.response", lines=lines) or len(lines) != 2:
         raise ValueError(msg)
