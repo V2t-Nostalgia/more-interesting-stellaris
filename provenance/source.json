@@ -164,6 +164,7 @@
   "demos/galaxyinternet/news/test_site.py": "86b0081e6a418056d07b4745d25df9f68eed60ae82c94250b3aac7ee538124c8",
   "demos/galaxyinternet/playset/README.md": "f10228ff999f864a314fd07a5bf1c2a5cdf7aa961209685cc3c54df4983d27bb",
   "demos/galaxyinternet/playset/build.py": "877e3a936fd39a81ad268c41d80331dbd357a2d0524275953ff11220ddaca9df",
+  "demos/galaxyinternet/playset/install_review.py": "3145d941352a04b40e73c66cbde49b0feda98ae833690e51dc7aced1ebf05790",
   "demos/galaxyinternet/playset/test_build.py": "b2fbab94f8046c621ceafc2126cf3b4b6bc40282181e9f55b1da828abef9bde2",
   "demos/galaxyinternet/playset/verify.py": "39ec4d86b882a5e3a1bd2ce69c76c5261ff48d7289902115f2bc2b71e9835d80",
   "demos/galaxyinternet/tideport/README.md": "b2923bb00b8bfb7ff394e07551c994ffe7e43e4a58d16e1bfac648694e822f25",

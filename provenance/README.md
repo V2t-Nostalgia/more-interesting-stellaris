@@ -555,3 +555,8 @@ M-032 R6 follows 40741455b94490ec7fec60bc731c2abc084f89f8. The 409-file manifest
 bindings.patch SHA-256 e3b69dfa8f262751728db4a82a128eda2cc7dc6a4b62c0f4c8e027dae14edd94
 
 Manifest SHA-256 37e1819c2f462d2c95f6334467d9bf75ca8e3db53208d86c153a1ad00c07c2dd
+
+M-040 R17 follows 3ae92674b080bce9f5bc3a6cf0d1a10e92aeeb25. The 410-file manifest includes 1 reviewed paths from ce379a0 and M-045 R8.
+review-install.patch SHA-256 73fcb232eb5124c3d3943b6c657372dcb78111bbb62cdc39a176b1e86fe7b300
+
+Manifest SHA-256 5e046d23d0e2d664434f42711c72d0660a3ca603bc479d4cd30e04a14b20bea7
