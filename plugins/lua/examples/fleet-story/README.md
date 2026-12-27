@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MIT -->
 # 第一张星图
 
+两位作者独立投稿、审核与组合装配见 [双人投稿指南](SUBMIT.md)。下文保留单故事与 Hello 联用的流程。
+
 在仓库根打开 PowerShell，使用 Python 3.10 或更新版本。作者只需一个 Lua 回调文件。下面会在空目录创建名为 starwake 的故事，连同 Hello 一起装入新的隔离 userdir。生成时不用 DLL，也不会执行 Lua 或批准声明。
 
 ~~~powershell
