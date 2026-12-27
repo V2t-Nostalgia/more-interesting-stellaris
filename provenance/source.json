@@ -478,6 +478,7 @@
   "src/engine_adapter.cpp": "cac28ae9dfd615b2affc5223367d64e2a69a794491db07989feb9ce4e06935ca",
   "src/event_media.cpp": "866d6740e1c6a6cc75974e40c73a78a2c136861bc4f19a5d610308cd4be04c58",
   "src/event_media_runtime.cpp": "7c412d2eae8b50c4b8d069630da10731fca12999d0728210476cb3c88ad30398",
+  "tools/movie_project.py": "f57d980d3bfc60372ad719d49f120c585ed0213cba1970560ede61c42b1d34a9",
   "tools/register_mod.py": "f5f63928ede681eed4f3df356147c1624aa750a3772e03f26acda9db9c2c77f8",
   "tools/test_register_mod.py": "c4b1e750c041a63ebf670e7932a1ed92d5809fb186b1cc6b0862093c0631f384"
 }

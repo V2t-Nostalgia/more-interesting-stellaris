@@ -623,3 +623,7 @@ Manifest SHA-256 6c892eb711f6aebde54491006e82095776ba61248ef59f9c0e239d4d3656cfd
 M-064 R4 follows 61550eaa576f8badfc0fdfe32ed6287f66699559. Install combined script and media SDK without camera or demo dependencies. 44 files from standalone-language.patch, 481 entries total.
 Patch SHA-256 adab96881063e1c1b057d69447b9b5d289d51ecf762efbfea10b8fc6afbeb023
 Manifest SHA-256 89f91dd216b21bdc3065a92880c29e9edea63ed5b28053d96b4c3290b5440ebe
+
+M-068 R1 follows 7d4f85ff322b0beaf25c55967eb495ac2c2b6a8e. Export role-bound camera projects as ordinary PDXScript. 1 files from M068.patch, 482 entries total.
+Patch SHA-256 c5ffd250e0755fba7106046fc5db2b03d0fb385e623ffe4b89ae2fcd84329827
+Manifest SHA-256 96d4038f5d2044e4f27121f9cca75918d8ba206f3b1713fc7193c263a36d8331
