@@ -5,6 +5,8 @@
 
 ## 舰队补给
 
+[独立宿主接入和两场存档对照](examples/convoy/README.md)
+
 把 [main.lua](examples/convoy/main.lua) 与仓库 examples/convoy/mod 的内容放在同一个普通 Mod 根目录。作者包已将它们合在 examples/convoy 下。启用这一份 Mod，把选定的 main.lua 复制到 mis/plugins/mis_lua.dll 旁边。卸下同名词的原生插件。修改后重新复制并重启。
 
 ~~~lua

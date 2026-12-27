@@ -275,3 +275,10 @@ the ship heading. The game-specific input and heading providers and
 the training session evidence are not part of this tree.
 
 Manifest SHA-256 6e59a67f3bee2fd2223d21fdf998143dd61ed032c9021dfeb1d8374f8ca90764
+
+M-046 R3 follows df1b54011443c9309fd71bf1c2863364c9bee1f5. The 207-file manifest
+adds a Lua Convoy walkthrough, an optional publisher-selection patch
+and the decline variant. Native Convoy stays the default choice.
+The external Lua DLL, isolated saves and game provider are excluded.
+
+Manifest SHA-256 3916becafe8dd276a215095154e0590eda157fa30f83a776741d5d02cc3417fd
