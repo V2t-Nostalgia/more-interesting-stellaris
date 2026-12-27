@@ -9,12 +9,15 @@ PALETTE = dict(zip('.oywrt', ('102239', 'ff9d40', 'ffe783', 'fff7df', 'd95949', 
 
 
 def build(out, source=HERE):
-    lines = (source / 'mailbox.txt').read_text('utf8').splitlines()
+    declaration = (source / 'mailbox.txt').read_bytes()
+    lines = declaration.decode('utf8').splitlines()
     if (len(lines) != 2 or not re.fullmatch(r'channel=[a-z0-9_-]{1,48}', lines[0])
-            or not re.fullmatch(r'picture=GFX_[a-zA-Z0-9_]{1,11}', lines[1])):
+            or not re.fullmatch(r'picture=GFX_[a-zA-Z0-9_]+', lines[1])):
         raise ValueError('check channel and picture in mailbox.txt')
     channel = lines[0].split('=', 1)[1]
     picture = lines[1].split("=", 1)[1]
+    if len(picture) > 63 or len(declaration) > 160:
+        raise ValueError('picture or declaration exceeds the mailbox format')
     body = (source / 'body.txt').read_text('utf-8-sig').removesuffix('\n')
     if (not body.strip() or len(body.encode()) > 384 or not body.isprintable()
             or any(c in body for c in '"\\[]$' + '{}|§')):

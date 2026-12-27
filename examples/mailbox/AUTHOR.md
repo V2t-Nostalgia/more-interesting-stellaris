@@ -8,9 +8,13 @@ python -B -X utf8 kit/build_letter.py kit/wind_archive my-output
 
 ## 换作品只改两个文件
 
-* letter.json 里 name 是本作唯一的小写 ASCII 标识，以字母开头，可含数字和下划线。它同时命名 Mod、事件命名空间、文字函数和静态退路。channel 是专用频道，使用 1 至 48 个小写字母、数字、下划线或短横线。picture 是本事件专用图键，含 GFX_ 共不超过 15 个 ASCII 字母、数字或下划线。texture 引用已安装的游戏 DDS，若用自绘静图，将有权分发的文件按该相对路径随 Mod 提供。entry 对应单机读档入口事件编号。
+* letter.json 里 name 是本作唯一的小写 ASCII 标识，以字母开头，可含数字和下划线。它同时命名 Mod、事件命名空间、文字函数和静态退路。channel 是专用频道，使用 1 至 48 个小写字母、数字、下划线或短横线。picture 是本事件专用图键，以 GFX_ 开头，后接一个或多个 ASCII 字母、数字或下划线。沿用信箱声明格式，图键含前缀最多 63 个字符，整份 mis/mailbox.txt 含换行最多 160 个 UTF-8 字节。texture 引用已安装的游戏 DDS，若用自绘静图，将有权分发的文件按该相对路径随 Mod 提供。entry 对应单机读档入口事件编号。
 * title、paper、options 是原版标题、无回件时的正文和选项文案。body 是收到的正文。stamp 每行等宽，colors 把每个字符映射到小写六位 RGB。示例为 22×11。沿用单行纯文本、动态正文 UTF-8 最多 384 字节，整封回件含换行最多 4096 字节。生成器校验声明和回件大小。
 * story.txt 是作者的原生脚本。@NAME@ 和 @PICTURE@ 会展开。读档入口 .3 在玩家国家安排 .41，第一项归档并设置本国标记，第二项留待下次读档。可改事件号、条件、选项和效果，保持入口与 entry 一致，选项键与 options 对应。使用玩家国家事件、自己的 .body 和专图。效果只写在脚本中。生成器不检查游戏脚本语义。
+
+## 沿用自己的图键
+
+示例直接填写 GFX_galaxy_internet_news。改 letter.json 的 picture 即可，story.txt 用 @PICTURE@。生成后核对 mis/mailbox.txt 的 picture、interface 下精灵的 name、events 下国家事件的 picture 和装配方核准的图键，四处应大小写完全一致。请使用本作独占的图位，避免覆盖其他 Mod 或游戏公共资源。无需短名或别名。图键只用于本地资源定位，不计入回件正文和图像预算。
 
 ## 运行
 

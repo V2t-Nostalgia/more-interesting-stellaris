@@ -11,7 +11,7 @@
 ## 作者改哪里
 
 1. 在 mod/mis/mailbox.txt 写一次声明。第一行 channel=harbor_news，第二行 picture=GFX_harbor40。UTF-8 无 BOM。频道允许 1 到 48 个小写字母、数字、下划线或短横线。改频道只改第一行，例如 deep_orbit。示例后端按请求里的频道选择标题前缀。
-2. 换图键时，同步改第二行、mod/interface/m23story.gfx 的 name、mod/events/story.txt 的 picture。保留原版静态底图。配套的内部实机提供方只接受已核准专图，键连 GFX_ 不超过 15 个 ASCII 字符，更换图键或国家事件时将二者一同交装配方核准。不要覆盖公共贴图。
+2. 换图键时，同步改第二行、mod/interface/m23story.gfx 的 name、mod/events/story.txt 的 picture。保留原版静态底图。配套的内部实机提供方只接受已核准专图，以 GFX_ 开头，后接一个或多个 ASCII 字母、数字或下划线。沿用信箱声明格式，图键含前缀最多 63 个字符，整份 mis/mailbox.txt 含换行最多 160 个 UTF-8 字节，更换图键或国家事件时将二者一同交装配方核准。不要覆盖公共贴图。
 3. 在 mod/events/story.txt 中，选项一隔天再次排入同一事件。选项二只记录结束。可在第一项增加自己的原版条件。启动事件每国仅排一次，测试存档无需改动。标题、两个选项和未收信时的文字在简体中文翻译中。
 4. 修改 responder.py 里的 generate 可以替换内容。保留紧凑 UTF-8 JSON 的字段顺序、请求号和频道。width 与 height 为无前导零的正十进制整数，rgba 按行排列，每像素 8 个小写十六进制字符。含末尾 LF 的完整回包最多 4096 字节。正文不超过 384 字节，使用无格式普通文字。拒绝转义、控制字符和脚本占位符。应答中没有指令或脚本字段。
 

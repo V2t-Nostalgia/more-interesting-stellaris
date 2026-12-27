@@ -44,7 +44,9 @@ def build(source, out):
     if re.fullmatch('con|prn|aux|nul|com[1-9]|lpt[1-9]', name):
         raise ValueError('reserved folder name')
     ch = check('[a-z0-9_-]{1,48}', spec['channel'])
-    picture = check('GFX_[A-Za-z0-9_]{1,11}', spec['picture'])
+    picture = check('GFX_[A-Za-z0-9_]+', spec['picture'])
+    if len(picture) > 63:
+        raise ValueError('picture exceeds the mailbox declaration field')
     texture = check(r'gfx/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.dds', spec['texture'])
     entry = check('[0-9]+', spec['entry'])
     declaration = f'channel={ch}\npicture={picture}\nname={name}\n'

@@ -15,7 +15,7 @@ python -B -X utf8 examples/mailbox/first_letter/build.py out/lantern
 
 |文件|改哪里|
 |---|---|
-|[mailbox.txt](mailbox.txt)|将第一行的 lantern_watch 改为自己的频道。限 1–48 个小写英文字母、数字、下划线或短横线。第二行写专属 picture=GFX_ 图键，含前缀最多 15 个 ASCII 字母、数字或下划线。保留两行顺序和无 BOM 的 UTF-8 编码。|
+|[mailbox.txt](mailbox.txt)|将第一行的 lantern_watch 改为自己的频道。限 1–48 个小写英文字母、数字、下划线或短横线。第二行写专属 picture=GFX_ 图键，以 GFX_ 开头，后接一个或多个 ASCII 字母、数字或下划线。沿用信箱声明格式，图键含前缀最多 63 个字符，整份 mis/mailbox.txt 含换行最多 160 个 UTF-8 字节。保留两行顺序和无 BOM 的 UTF-8 编码。|
 |[body.txt](body.txt)|一行普通正文，最多 384 个 UTF-8 字节。避免双引号、反斜线、控制符、格式码和脚本占位符。长句还需实看窗口是否放得下。|
 |[stamp.txt](stamp.txt)|画任意非空等宽矩形。灯塔为 16×12，整封回包含图文与换行最多 4096 字节。点号为深蓝，o 橙、y 黄、w 白、r 红、t 青。每格完全不透明。|
 |[story_l_simp_chinese.yml](story_l_simp_chinese.yml)|改标题、纸质回执和选项。保留 UTF-8 BOM、键名和正文引用 [Root.m23_desc]。|

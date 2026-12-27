@@ -1,7 +1,7 @@
 {
   "name": "wind_archive",
   "channel": "cloud_sounding",
-  "picture": "GFX_windmap",
+  "picture": "GFX_galaxy_internet_news",
   "texture": "gfx/event_pictures/alien_nature.dds",
   "entry": "3",
   "title": "云海测风局",
