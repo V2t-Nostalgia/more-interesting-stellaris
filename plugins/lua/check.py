@@ -43,3 +43,21 @@ with tempfile.TemporaryDirectory(dir=build) as work:
     run(b"if io or os or require or package or debug or load or loadfile or dofile or "
         b"math or coroutine or mis or _G then denied() end\n" + relay, "1")
     print("PASS Lua checks")
+    def fleet(source, tests, outcome):
+        (dll.parent / "main.lua").write_bytes(source)
+        subprocess.run([build / "fleet_probe.exe", dll, str(tests), outcome],
+                       check=True, timeout=5)
+        if hashlib.sha256(dll.read_bytes()).hexdigest() != digest:
+            raise RuntimeError("DLL changed")
+
+    normal = (root / "examples/convoy/main.lua").read_bytes()
+    fleet(normal, 3, "1")
+    fleet(normal.replace(b") then", b") and false then"), 3, "0")
+    fleet(b"return function() end", 0, "0")
+    fleet(normal, 3, "expired")
+    fleet(normal.replace(b"rules.eligible", b"rules.grant"), 0, "error")
+    fleet(normal.replace(b"fleet:test(rules.eligible)", b"true"), 0, "error")
+    fleet(normal.replace(b"fleet:run(rules.grant)", b"fleet:run(rules.grant) missing()"), 3, "error")
+    fleet(normal.replace(b"fleet:run(rules.grant)", b"fleet:run(rules.grant) fleet:run(rules.grant)"), 3, "error")
+    fleet(b"if token or io or os or debug or load or require or mis or arg or package then fail() end\n" + normal, 3, "1")
+    print("PASS fleet checks")

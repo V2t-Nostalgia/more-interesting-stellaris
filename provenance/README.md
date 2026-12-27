@@ -253,3 +253,11 @@ single-player test. That implementation and the lab are excluded.
 The default host still exposes its five base functions.
 
 Manifest SHA-256 4ab44a8dd0142ea0d63f35fe9824629c4aee6fccdc93d6b157c1a091269d3ab5
+
+M-041 R2 follows fd2c3d8700a0e5d4d8e01a23d64ad295bd05fc01. The 203-file manifest
+adds the Convoy script and fleet probe, and updates the Lua plugin,
+build, tests and author guide. Both gameplay cases used the same DLL
+with a separate test provider and different Lua decisions.
+Neither that provider nor the external Lua VM source is included.
+
+Manifest SHA-256 f07630c569df2bdc948eadaf300b4eb7959865daa03cb944d74616bb0e460fb4
