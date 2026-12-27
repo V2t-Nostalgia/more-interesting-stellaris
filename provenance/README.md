@@ -245,3 +245,11 @@ The provider, game assets, machine-specific bindings and lab are excluded.
 The standalone check uses an in-process test double and installed headers.
 
 Manifest SHA-256 fa923cb04f8d167bdee4b46d656a3fd5e17a2cfc62b1f48ca189f018b58a4ce7
+
+M-046 R2 follows d6f36298d9dd27beff588252877ca41d6b3dc841. The 201-file manifest
+updates seven core files, the Convoy word declaration in delivery.cmake
+and the example guide. A separate fleet provider was linked for the
+single-player test. That implementation and the lab are excluded.
+The default host still exposes its five base functions.
+
+Manifest SHA-256 4ab44a8dd0142ea0d63f35fe9824629c4aee6fccdc93d6b157c1a091269d3ab5

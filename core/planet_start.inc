@@ -44,7 +44,7 @@ bool withdraw(uint64_t) noexcept {
 bool prepare() noexcept {
     inputs=verified_sources();
     auto& w=inputs.words;
-    if(!w.sites || !w.authorize || !w.resolve || !w.number || !inputs.install || !inputs.remove ||
+    if(!w.sites || !w.authorize || !w.resolve || (w.kind==2 && !w.number) || !inputs.install || !inputs.remove ||
        !life::connect(attach,nullptr,detach,withdraw)){
         inputs={};
         diagnostic("planet source unavailable");

@@ -6,7 +6,7 @@ namespace mis::lease {
 // Never publish an engine id from another API in this namespace.
 class Planet {
     uint64_t last_{};
-    uint32_t issued_{}, raw_{};
+    uint32_t issued_{}, raw_{}, kind_{};
     const void* object_{};
     bool active_{}, borrowed_{};
 public:
@@ -20,16 +20,17 @@ public:
         return true;
     }
     void revoke() noexcept {active_=false;}
-    mis_ref borrow(uint64_t serial,uint32_t raw,const void* object) noexcept {
-        if(!active_ || serial!=last_ || borrowed_ || !object ||
+    mis_ref borrow(uint64_t serial,uint32_t raw,const void* object,uint32_t kind=2) noexcept {
+        if((kind!=2 && kind!=64) || !active_ || serial!=last_ || borrowed_ || !object ||
            raw==UINT32_MAX || issued_>=UINT32_MAX-1)return {};
         raw_=raw;
         object_=object;
         borrowed_=true;
-        return {2,++issued_};
+        kind_=kind;
+        return {kind_,++issued_};
     }
     bool matches(mis_ref r,uint64_t serial,uint32_t live,const void* object) const noexcept {
-        return borrowed_ && active_ && serial==last_ && r.kind==2 && r.id==issued_
+        return borrowed_ && active_ && serial==last_ && r.kind==kind_ && r.id==issued_
             && live==raw_ && object==object_;
     }
     void release() noexcept {borrowed_=false; object_=nullptr;}

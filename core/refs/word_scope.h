@@ -21,6 +21,7 @@ struct PlanetWords {
     const void* (*resolve)(const void* scope,uint32_t raw,uint64_t world) noexcept;
     std::optional<double> (*number)(const void* object,std::string_view) noexcept;
     WordSites sites{};
+    uint32_t kind{2}; // One verified object source per host.
 };
 bool prepare_words(PlanetWords) noexcept;
 script::Frame word_frame() noexcept;

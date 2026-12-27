@@ -20,4 +20,7 @@ expect_words(hello.dll [=[
     {"mis_hello",false,2,"message:string"},
     {"mis_is_hello",true,2,"message:string"}
 ]=])
+expect_words(convoy.dll [=[
+    {"convoy_resupply",false,64,""}
+]=])
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/expected.inc" CONTENT "${cases}")

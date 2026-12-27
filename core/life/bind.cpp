@@ -130,6 +130,9 @@ bool retiring() noexcept { return owner && closing; }
 bool fenced() noexcept {
     return owner && (closing || stopped || (latest && !world));
 }
+Entry staged_entry() noexcept {
+    return owner && !draft.empty() && !bad ? draft.front().key : nullptr;
+}
 bool staged_world() noexcept {
     return owner && !draft.empty() && !draft.front().pairs.empty();
 }

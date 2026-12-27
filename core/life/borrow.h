@@ -6,10 +6,10 @@ namespace mis::life::planet {
 // Single owner. The caller re-resolves the engine object on every use.
 inline lease::Planet issuer;
 inline bool held{};
-inline mis_ref acquire(uint32_t raw,const void* resolved) noexcept {
+inline mis_ref acquire(uint32_t raw,const void* resolved,uint32_t kind=2) noexcept {
     if (!current() || held) return {};
-    auto r=issuer.borrow(current(),raw,resolved);
-    held=r.kind==2;
+    auto r=issuer.borrow(current(),raw,resolved,kind);
+    held=r.kind!=0;
     return r;
 }
 inline bool valid(mis_ref r,uint32_t raw,const void* resolved) noexcept {
@@ -18,7 +18,7 @@ inline bool valid(mis_ref r,uint32_t raw,const void* resolved) noexcept {
 class Callback final {
     mis_ref value_;
 public:
-    Callback(uint32_t raw,const void* obj) noexcept:value_(acquire(raw,obj)){}
+    Callback(uint32_t raw,const void* obj,uint32_t kind=2) noexcept:value_(acquire(raw,obj,kind)){}
     Callback(const Callback&)=delete;
     Callback& operator=(const Callback&)=delete;
     ~Callback(){if(value_.kind){issuer.release();held=false;}}

@@ -19,6 +19,7 @@ inline constexpr bool fenced() noexcept { return false; }
 bool retiring() noexcept;
 bool fenced() noexcept;
 #endif
+Entry staged_entry() noexcept; // owner only, cleared at commit
 bool staged_world() noexcept;
 inline thread_local unsigned word_depth{};
 bool connect(Install worlds, Install with_frames, Remove, Withdraw) noexcept;

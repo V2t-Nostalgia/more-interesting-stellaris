@@ -45,7 +45,7 @@ thread_local Context* active_word{};
 const void* checked(mis_call& c,mis_ref r) noexcept {
     auto* x=active_word;
     if(!x || x->call!=&c || life::current()!=x->frame.world ||
-       r.kind!=2 || r.id!=x->frame.subject.id) return nullptr;
+       r.kind!=source.kind || r.id!=x->frame.subject.id) return nullptr;
     auto obj=source.resolve(x->scope,x->raw,x->frame.world);
     return life::planet::valid(r,x->raw,obj) ? obj : nullptr;
 }
@@ -65,7 +65,7 @@ bool prepare_words(PlanetWords p) noexcept {
 #ifdef MIS_PLANET_START
     if(!p.sites)return false;
 #endif
-    if(frozen || source.resolve || !p.resolve || !p.authorize ||
+    if((p.kind!=2 && p.kind!=64) || frozen || source.resolve || !p.resolve || !p.authorize ||
        !prepare({live_word,p.number?read_number:nullptr}))return false;
     source=p;
     return true;
@@ -137,6 +137,9 @@ void add(const mis_word* spec, Run run, Test test, Getter get=nullptr) {
     for (std::string name; scopes >> name;) {
         if (name == "planet") mask |= 2;
         else if (name == "country") mask |= 4;
+#ifdef MIS_WORD_BORROW
+        else if (name == "fleet" && refs::source.kind==64 && refs::source.resolve && !get) mask |= 64;
+#endif
         else { rejected=true; return diagnostic("unsupported scope"); }
     }
     if (!mask) { rejected=true; return diagnostic("missing scope"); }
@@ -169,7 +172,7 @@ bool dispatch(Instance& item,const Scope* scope,Invoke invoke) {
 #ifdef MIS_WORD_BORROW
     if(refs::source.resolve) {
         // No raw planet fallback. Reject composites before narrowing to mis_ref.
-        if(life::word_depth || (scope->kind!=2 && scope->kind!=4))return false;
+        if(life::word_depth || (scope->kind!=refs::source.kind && scope->kind!=4))return false;
         Dispatch guard;
         if(scope->kind==4) {
             refs::Callback mask;
@@ -186,7 +189,7 @@ bool dispatch(Instance& item,const Scope* scope,Invoke invoke) {
         const auto raw=scope->id;
         auto obj=refs::source.resolve(scope,raw,world);
         if(!obj || life::current()!=world)return false;
-        life::planet::Callback ticket(raw,obj);
+        life::planet::Callback ticket(raw,obj,refs::source.kind);
         auto r=ticket.value();
         if(!r.kind)return false;
         mis_call c{r,item.args};
@@ -334,7 +337,7 @@ const mis_host* host() {
         h.trigger = [](const mis_word* word, Test test) { add(word, nullptr, test); };
         h.scope = [](mis_call* call) {
 #ifdef MIS_WORD_BORROW
-            if(refs::source.resolve && call && call->ref.kind==2 &&
+            if(refs::source.resolve && call && call->ref.kind==refs::source.kind &&
                !refs::checked(*call,call->ref))return mis_ref{};
 #endif
             return call ? call->ref : mis_ref{};
