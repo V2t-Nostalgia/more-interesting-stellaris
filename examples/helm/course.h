@@ -6,38 +6,38 @@ namespace helm {
 enum Key : unsigned { forward=1, brake=2, left=4, right=8 };
 enum class Button { none, launch, port, starboard, slow, leave };
 
-// Two legs on an isolated training course. No retries of unconfirmed presses.
+// Local. There is no heading or destination in the input channel.
 struct Course {
     mis::input::Held keys;
-    bool launched=false, moving=false, turned=false, slowed=false;
+    bool launched=false, pending=false, slowed=false;
     Button sample(bool idle, bool point) {
         if (!keys.engaged) return Button::none;
-        const auto held = keys.down;
+        const auto held=keys.down;
         if (!launched) {
             if (!idle) keys.cancel();
-            else if ((held & (forward|brake)) == forward) {
-                launched=true;
+            else if ((held & (forward|brake))==forward) {
+                launched=pending=true;
                 return Button::launch;
             }
             return Button::none;
         }
-        if (point) moving=true;
-        if ((held & (brake|forward)) == brake && point && !slowed) {
-            slowed=true;
-            return Button::slow;
-        }
-        if (idle && moving && !turned && !(held & brake)) {
-            auto turn=held & (left|right);
-            if (turn==left || turn==right) {
-                turned=true;
-                return turn==left ? Button::port : Button::starboard;
+        if (point) pending=false;
+        if (held & brake) {
+            if (point && !slowed && !(held & forward)) {
+                slowed=true;
+                return Button::slow;
             }
+            return Button::none;
         }
-        return Button::none;
+        if (!idle || pending) return Button::none;
+        const auto turn=held & (left|right);
+        if (turn==(left|right) || !(held & (forward|left|right))) return Button::none;
+        pending=true;
+        return turn==left ? Button::port : turn==right ? Button::starboard : Button::launch;
     }
     Button exit() {
         keys.cancel();
-        return slowed ? Button::leave : Button::none;
+        return launched ? Button::leave : Button::none;
     }
 };
 }

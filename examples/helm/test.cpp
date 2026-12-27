@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-#include <initializer_list>
+#include "bearing.h"
+#include <cmath>
 #include "course.h"
 #include <cassert>
 using namespace helm;
@@ -17,38 +18,40 @@ int main() {
     assert(h.down==2);
     h.edge(2,true,false,false);
     assert(!h.engaged && !h.down);
-    for (auto turn : {left,right}) {
+
+    assert(sector(0,0)==-1 && sector(200000,1)==-1);
+    for (int a=0;a<360;++a) {
+        double rad=a*3.141592653589793/180;
+        assert(sector(std::llround(100000*std::cos(rad)),
+                      std::llround(100000*std::sin(rad)))==((a+7)/15)%24);
+    }
+    Course busy;
+    busy.keys.enter(true);
+    busy.keys.edge(forward,true,false,true);
+    assert(busy.sample(false,true)==Button::none && !busy.keys.engaged);
+    for (int pattern=0;pattern<256;++pattern) {
         Course c;
         c.keys.enter(true);
         c.keys.edge(forward,true,false,true);
         assert(c.sample(true,false)==Button::launch);
-        assert(c.sample(true,false)==Button::none);
-        c.keys.edge(turn,true,false,true);
-        assert(c.sample(false,true)==Button::none);
+        for (int i=0;i<8;++i) {
+            const auto turn=(pattern & (1<<i)) ? left : right;
+            c.keys.edge(turn,true,false,true);
+            for (int repeat=0;repeat<2;++repeat) {
+                assert(c.sample(true,false)==Button::none);
+                assert(c.sample(false,true)==Button::none);
+                assert(c.sample(true,false)==(turn==left ? Button::port : Button::starboard));
+            }
+            c.keys.edge(turn,false,false,true);
+        }
         c.keys.edge(forward,false,false,true);
-        assert(c.sample(true,false)==(turn==left ? Button::port : Button::starboard));
+        assert(c.sample(false,true)==Button::none);
         assert(c.sample(true,false)==Button::none);
         c.keys.edge(brake,true,false,true);
         assert(c.sample(false,true)==Button::slow);
         assert(c.sample(false,true)==Button::none);
         assert(c.exit()==Button::leave);
+        assert(!c.keys.engaged && !c.keys.down);
         assert(c.sample(true,false)==Button::none);
     }
-    // A tap that ends before the fork cannot trigger later steering.
-    Course released;
-    released.keys.enter(true);
-    released.keys.edge(forward,true,false,true);
-    assert(released.sample(true,false)==Button::launch);
-    released.keys.edge(left,true,false,true);
-    assert(released.sample(false,true)==Button::none);
-    released.keys.edge(left,false,false,true);
-    assert(released.sample(true,false)==Button::none);
-    released.keys.edge(right,true,false,true);
-    released.keys.cancel();
-    assert(!released.keys.down && released.sample(true,false)==Button::none);
-    assert(!released.keys.edge(right,true,true,true));
-    Course busy;
-    busy.keys.enter(true);
-    busy.keys.edge(forward,true,false,true);
-    assert(busy.sample(false,true)==Button::none && !busy.keys.engaged);
 }

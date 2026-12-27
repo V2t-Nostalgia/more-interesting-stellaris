@@ -268,3 +268,10 @@ first on the same planet, using one local clock and one restore.
 The game-specific provider and the lab remain outside the repository.
 
 Manifest SHA-256 830331d4e989994e3a5110466bd6a413e9a947fcab891c9a160b97cf3329e12d
+
+M-043 R2 follows 34f152887e4fe1874545446fdfb0e0f7fa8496b1. The 204-file manifest
+covers five Helm example changes for repeated helm inputs relative to
+the ship heading. The game-specific input and heading providers and
+the training session evidence are not part of this tree.
+
+Manifest SHA-256 6e59a67f3bee2fd2223d21fdf998143dd61ed032c9021dfeb1d8374f8ca90764
