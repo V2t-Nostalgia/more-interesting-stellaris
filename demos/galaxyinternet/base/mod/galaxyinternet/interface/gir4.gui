@@ -14970,4 +14970,19 @@ guiTypes = {
         OverlappingElementsBoxType = { name = "trigger_icons" position = { x = 700 y = 580 } size = { x = 18 y = 18 } }
         OverlappingElementsBoxType = { name = "effect_icons" position = { x = 864 y = 580 } size = { x = 18 y = 18 } format = right }
     }
+    containerWindowType = {
+        name = "gi_more"
+        position = { x = 0 y = 0 }
+        size = { width = 1120 height = 1 }
+        moveable = no
+        buttonType = {
+            name = "option_button"
+            quadTextureSprite = "GFX_gir4_page"
+            position = { x = 956 y = 579 }
+            font = "cg_16b"
+            text = "OPTION_TEXT"
+        }
+        OverlappingElementsBoxType = { name = "trigger_icons" position = { x = 956 y = 579 } size = { x = 18 y = 18 } }
+        OverlappingElementsBoxType = { name = "effect_icons" position = { x = 1050 y = 579 } size = { x = 18 y = 18 } format = right }
+    }
 }

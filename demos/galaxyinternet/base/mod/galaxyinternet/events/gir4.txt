@@ -190,6 +190,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -487,6 +488,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -669,6 +671,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -990,6 +993,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -1179,6 +1183,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -1399,6 +1404,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -1800,6 +1806,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -2113,6 +2120,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -2326,6 +2334,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -2539,6 +2548,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -3213,6 +3223,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -3426,6 +3437,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -3639,6 +3651,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -4245,6 +4258,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -4270,6 +4284,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -4295,6 +4310,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -4320,6 +4336,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -4345,6 +4362,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -4370,6 +4388,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -4924,6 +4943,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -5168,6 +5188,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -5412,6 +5433,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -6450,6 +6472,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -6694,6 +6717,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -7694,6 +7718,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -7938,6 +7963,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -9079,6 +9105,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {
@@ -9323,6 +9350,7 @@ country_event = {
     inline_script = gi/featured
     inline_script = gi/second
     inline_script = gi/third
+    inline_script = gi/more
 }
 
 country_event = {

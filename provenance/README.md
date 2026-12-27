@@ -435,3 +435,9 @@ covers the reviewed candidate from bb6afa1 (12 paths including removals).
 eventfilm-sources.patch SHA-256 53d08862c7e38967d762cd6b313ad5d446dc07c125b6d4bd21edb69fefef97a3
 
 Manifest SHA-256 e34f8cc5bf5326e3d1fd0cc2ab972e68a5dd5f4f0ba334c32a5e6eb7197a0488
+
+M-045 R6 follows 2891fd5600f08fe54268b7003a1c06f7644c864c. The 361-file manifest
+covers the reviewed candidate from bb6afa1 (13 paths including removals).
+directory.patch SHA-256 aa4205321c8c48f6285973355bf1e6ebd05f6b83f668d84284274f946906d3df
+
+Manifest SHA-256 f634ffe92ea990fdf10e9ab4758737c6c2825d0b7a09223a16c947c69681d341
