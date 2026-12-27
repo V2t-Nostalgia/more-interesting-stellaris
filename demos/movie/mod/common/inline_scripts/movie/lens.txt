@@ -1,0 +1,89 @@
+country_event = {
+    id = movie_home.$PANEL$
+    is_triggered_only = yes
+    diplomatic = yes
+    custom_gui = "movie_desk"
+    picture_event_data = { portrait = root room = default_room }
+    title = movie_title
+    desc = movie_lens_$SEC$_$DIST$
+    immediate = { log = "MOVIE OPEN $PANEL$ [movie_subject.GetName]" }
+    option = {
+        name = movie_arc
+        custom_gui = "movie_wide_btn"
+        hidden_effect = {
+            log = "MOVIE arc $SEC$ $DIST$"
+            home_planet = {
+                mis_camera_push = { distance = 158 seconds = $SEC$ }
+                mis_camera_stern = { distance = $DIST$ seconds = 4 transition = arc }
+            }
+            country_event = { id = movie_home.$WATCH$ }
+        }
+    }
+    option = {
+        name = movie_choose_cut
+        custom_gui = "movie_near_btn"
+        hidden_effect = { country_event = { id = movie_home.$CUT$ } }
+    }
+    option = {
+        name = movie_time_$SEC$
+        custom_gui = "movie_swap_btn"
+        hidden_effect = { country_event = { id = movie_home.$TIME$ } }
+    }
+    option = {
+        name = movie_range_$DIST$
+        custom_gui = "movie_preview_btn"
+        hidden_effect = { country_event = { id = movie_home.$RANGE$ } }
+    }
+    option = {
+        name = movie_try
+        custom_gui = "movie_shoot_btn"
+        hidden_effect = {
+            log = "MOVIE preview arc $SEC$ $DIST$"
+            home_planet = {
+                mis_camera_push = { distance = 158 seconds = $SEC$ }
+                mis_camera_stern = { distance = $DIST$ seconds = 4 transition = arc }
+            }
+            country_event = { id = movie_home.$WATCH$ }
+        }
+    }
+    option = {
+        name = movie_back
+        custom_gui = "movie_exit_btn"
+        default_hide_option = yes
+        hidden_effect = {
+            log = "MOVIE return"
+            home_planet = { mis_camera_stop = yes }
+            country_event = { id = movie_home.$EDIT$ }
+        }
+    }
+}
+
+country_event = {
+    id = movie_home.$WATCH$
+    is_triggered_only = yes
+    diplomatic = yes
+    custom_gui = "movie_desk"
+    picture_event_data = { portrait = root room = default_room }
+    title = movie_title
+    desc = movie_watch_$SEC$_$DIST$
+    immediate = { log = "MOVIE OPEN $WATCH$ [movie_subject.GetName]" }
+    option = {
+        name = movie_close_arc
+        custom_gui = "movie_replay_btn"
+        hidden_effect = {
+            log = "MOVIE return"
+            home_planet = { mis_camera_stop = yes }
+            country_event = { id = movie_home.$EDIT$ }
+        }
+    }
+    option = {
+        name = movie_retune
+        custom_gui = "movie_return_btn"
+        default_hide_option = yes
+        hidden_effect = {
+            log = "MOVIE retune"
+            home_planet = { mis_camera_stop = yes }
+            country_event = { id = movie_home.$PANEL$ }
+        }
+    }
+}

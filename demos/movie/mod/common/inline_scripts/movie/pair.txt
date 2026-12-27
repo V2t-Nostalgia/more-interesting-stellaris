@@ -155,42 +155,104 @@ country_event = {
     }
 }
 
-country_event = {
-    id = movie_home.$LAUNCH$
-    is_triggered_only = yes
-    diplomatic = yes
-    custom_gui = "movie_desk"
-    picture_event_data = { portrait = root room = default_room }
-    title = movie_title
-    desc = $CARD$
-    immediate = { log = "MOVIE OPEN $LAUNCH$ [movie_subject.GetName]" }
-    option = {
-        name = movie_arc
-        custom_gui = "movie_wide_btn"
-        hidden_effect = {
-            log = "MOVIE arc"
-            home_planet = {
-                mis_camera_push = { distance = 158 seconds = 9 }
-                mis_camera_stern = { distance = 103 seconds = 4 transition = arc }
-            }
-            country_event = { id = movie_home.$SAIL$ }
-        }
-    }
-    option = {
-        name = movie_choose_cut
-        custom_gui = "movie_near_btn"
-        hidden_effect = { country_event = { id = movie_home.$CUT$ } }
-    }
-    option = {
-        name = movie_return
-        custom_gui = "movie_return_btn"
-        default_hide_option = yes
-        hidden_effect = {
-            log = "MOVIE return"
-            home_planet = { mis_camera_stop = yes }
-            country_event = { id = movie_home.$EDIT$ }
-        }
-    }
+inline_script = {
+    script = movie/lens
+    EDIT = $EDIT$
+    CUT = $CUT$
+    PANEL = $LAUNCH$
+    WATCH = $EDIT$50
+    TIME = $EDIT$03
+    RANGE = $EDIT$01
+    SEC = 9
+    DIST = 103
+}
+inline_script = {
+    script = movie/lens
+    EDIT = $EDIT$
+    CUT = $CUT$
+    PANEL = $EDIT$01
+    WATCH = $EDIT$51
+    TIME = $EDIT$04
+    RANGE = $EDIT$02
+    SEC = 9
+    DIST = 78
+}
+inline_script = {
+    script = movie/lens
+    EDIT = $EDIT$
+    CUT = $CUT$
+    PANEL = $EDIT$02
+    WATCH = $EDIT$52
+    TIME = $EDIT$05
+    RANGE = $LAUNCH$
+    SEC = 9
+    DIST = 140
+}
+inline_script = {
+    script = movie/lens
+    EDIT = $EDIT$
+    CUT = $CUT$
+    PANEL = $EDIT$03
+    WATCH = $EDIT$53
+    TIME = $EDIT$06
+    RANGE = $EDIT$04
+    SEC = 6
+    DIST = 103
+}
+inline_script = {
+    script = movie/lens
+    EDIT = $EDIT$
+    CUT = $CUT$
+    PANEL = $EDIT$04
+    WATCH = $EDIT$54
+    TIME = $EDIT$07
+    RANGE = $EDIT$05
+    SEC = 6
+    DIST = 78
+}
+inline_script = {
+    script = movie/lens
+    EDIT = $EDIT$
+    CUT = $CUT$
+    PANEL = $EDIT$05
+    WATCH = $EDIT$55
+    TIME = $EDIT$08
+    RANGE = $EDIT$03
+    SEC = 6
+    DIST = 140
+}
+inline_script = {
+    script = movie/lens
+    EDIT = $EDIT$
+    CUT = $CUT$
+    PANEL = $EDIT$06
+    WATCH = $EDIT$56
+    TIME = $LAUNCH$
+    RANGE = $EDIT$07
+    SEC = 12
+    DIST = 103
+}
+inline_script = {
+    script = movie/lens
+    EDIT = $EDIT$
+    CUT = $CUT$
+    PANEL = $EDIT$07
+    WATCH = $EDIT$57
+    TIME = $EDIT$01
+    RANGE = $EDIT$08
+    SEC = 12
+    DIST = 78
+}
+inline_script = {
+    script = movie/lens
+    EDIT = $EDIT$
+    CUT = $CUT$
+    PANEL = $EDIT$08
+    WATCH = $EDIT$58
+    TIME = $EDIT$02
+    RANGE = $EDIT$06
+    SEC = 12
+    DIST = 140
 }
 
 country_event = {
@@ -200,7 +262,7 @@ country_event = {
     custom_gui = "movie_desk"
     picture_event_data = { portrait = root room = default_room }
     title = movie_title
-    desc = movie_cut_prompt
+    desc = $CARD$
     immediate = { log = "MOVIE OPEN $CUT$ [movie_subject.GetName]" }
     option = {
         name = movie_roll
