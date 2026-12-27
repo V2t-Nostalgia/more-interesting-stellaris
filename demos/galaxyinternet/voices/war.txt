@@ -1,0 +1,11 @@
+country_event = {
+    id = gi_news.2
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = no
+        is_ai = no
+        from = { attacker = { is_same_value = root } }
+    }
+    immediate = { log = "GI_NEWS declared" }
+}

@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: MIT
 from pathlib import Path
 import tempfile
-import time
+import threading
 import unittest
-from enable import enable, decision
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
+from enable import enable, decision, feed, agency, local_agency
 from joint import combine
 from service import render
 
@@ -47,33 +49,165 @@ class TestDesk(unittest.TestCase):
             with self.assertRaises(ValueError):
                 checked(r, ok | update)
 
-    def test_late(self):
-        gate = self.ns['threading'].Event()
-        def slow(r):
-            gate.wait(1)
-            return dict(session=r['session'], request=r['request'], lines=['2210年1月1日首次接触协议改为谨慎', '迟稿'])
-        self.ns['exchange'] = slow
-        poll = self.desk.poll
-        self.assertIsNone(poll('a', 'news.contact'))
-        self.desk.jobs['a'] = (0, self.desk.jobs['a'][1])
-        self.assertNotIn('迟稿', poll('a', 'news.contact')['lines'])
-        gate.set()
-        self.assertTrue(self.desk.slot.acquire(timeout=2))
-        self.desk.slot.release()
-        self.assertFalse(self.desk.jobs)
+    def refresh(self, mark):
+        self.desk.tick()
+        response = self.desk.poll(mark * 32, 'news.contact')
+        self.assertEqual(response['request_id'], mark * 32)
+        return response['lines']
 
-    def test_new_fact_during_write(self):
-        def change(r):
-            self.log.write_bytes(POLICY.replace(b'cautious', b'proactive'))
-            return dict(session=r['session'], request=r['request'], lines=['2210年1月1日首次接触协议改为谨慎', '旧稿'])
-        self.ns['exchange'] = change
-        for _ in range(100):
-            msg = self.desk.poll('a', 'news.contact')
-            if msg:
-                self.assertNotIn('旧稿', msg['lines'])
-                return
-            time.sleep(.01)
-        self.fail('no reply')
+    def test_generation_has_no_read_deadline(self):
+        request = dict(session=self.desk.session, request='a' * 32, facts=self.ns['facts'](self.log))
+        reply = dict(session=request['session'], request=request['request'],
+                     lines=render(request, 'fixture', 'brief'))
+        client = MagicMock()
+        response = client.getresponse.return_value.__enter__.return_value
+        response.status = 200
+        response.read.return_value = self.ns['encode'](reply)
+        with patch('http.client.HTTPConnection', return_value=client):
+            self.assertEqual(self.ns['exchange'](request), reply)
+            client.sock.settimeout.assert_called_once_with(None)
+            client.reset_mock()
+            client.getresponse.return_value.status = 200
+            client.getresponse.return_value.read.return_value = self.ns['encode'](
+                dict(response=self.ns['encode'](dict(lines=[reply['lines'][0], '十年内不能再改。'])).decode()))
+            self.assertEqual(render(request, 'mock', 'wire')[1], '十年内不能再改。')
+            client.sock.settimeout.assert_called_once_with(None)
+
+    def test_prompt_scope(self):
+        import json
+        request = dict(session=self.desk.session, request='e' * 32, facts=self.ns['facts'](self.log))
+        client = MagicMock()
+        response = client.getresponse.return_value
+        response.status = 200
+        lines = ['2210年1月1日，首次接触协议改为谨慎。', '十年内不能再改。']
+        with patch('http.client.HTTPConnection', return_value=client):
+            for second in (lines[1], '首次接触协议改为谨慎。'):
+                content = json.dumps(dict(lines=[lines[0], second]))
+                response.read.return_value = self.ns['encode'](dict(choices=[dict(message=dict(content=content))]))
+                if second == lines[1]:
+                    self.assertEqual(render(request, 'mock', 'wire', 1234), lines)
+                else:
+                    with self.assertRaises(ValueError):
+                        render(request, 'mock', 'wire', 1234)
+                payload = json.loads(client.request.call_args.args[2])
+                system, user = payload['messages']
+                self.assertNotIn(request['session'], system['content'])
+                self.assertEqual(json.loads(user['content']),
+                                 dict(date='2210年1月1日', first_contact_protocol='谨慎'))
+
+    def test_empty_and_runner(self):
+        self.assertIn('自动', self.desk.poll('a' * 32, 'news.contact')['lines'][1])
+        with self.assertRaises(ValueError):
+            enable(combine(SAMPLE.read_text('utf8'), HERE).replace('run(box,stop):', 'run(box,stop,extra):'))
+
+    def test_one_edition(self):
+        started, finish = threading.Event(), threading.Event()
+        calls = []
+
+        def delayed(request):
+            calls.append(request)
+            started.set()
+            finish.wait(3)
+            return dict(session=request['session'], request=request['request'],
+                        lines=render(request, 'fixture', 'brief'))
+
+        self.ns['exchange'] = delayed
+        self.log.write_bytes(POLICY)
+        now = 0
+        self.ns['time'] = SimpleNamespace(monotonic=lambda: now)
+        flash = self.refresh('a')
+        self.assertTrue(started.wait(2))
+        now += 86400
+        self.assertIn('谨慎', flash[1])
+        self.log.write_bytes(POLICY + OPEN)
+        self.assertEqual(self.refresh('b'), flash)
+        self.assertEqual(self.refresh('c'), flash)
+        finish.set()
+        self.wait_workers()
+        story = self.refresh('d')
+        self.assertIn(calls[0]['request'][:6], story[1])
+        self.assertEqual(self.refresh('e'), story)
+        self.assertEqual(len(calls), 1)
+
+    def wait_workers(self):
+        for _ in range(2):
+            self.assertTrue(self.desk.slots.acquire(timeout=3))
+        self.desk.slots.release(2)
+
+    def test_old_finishes_last(self):
+        started, finish = threading.Event(), threading.Event()
+        calls = []
+
+        def out_of_order(request):
+            calls.append(request['request'])
+            if len(calls) == 1:
+                started.set()
+                finish.wait(4)
+            return dict(session=request['session'], request=request['request'],
+                        lines=render(request, 'fixture', 'brief'))
+
+        self.ns['exchange'] = out_of_order
+        self.assertIn('谨慎', self.refresh('a')[1])
+        self.assertTrue(started.wait(2))
+        self.log.write_bytes(POLICY + OPEN + POLICY.replace(b'cautious', b'proactive'))
+        self.assertIn('积极', self.refresh('b')[1])
+        self.assertTrue(self.desk.slots.acquire(timeout=2))
+        self.desk.slots.release()
+        current = self.refresh('c')
+        self.assertIn('积极', current[0])
+        self.assertIn(calls[1][:6], current[1])
+        finish.set()
+        self.wait_workers()
+        self.assertEqual(self.refresh('d'), current)
+        self.assertEqual(len(set(calls)), 2)
+        self.log.write_bytes(POLICY + OPEN + POLICY.replace(b'cautious', b'proactive') + POLICY)
+        self.assertIn('谨慎', self.refresh('e')[1])
+        self.wait_workers()
+        self.assertIn(calls[2][:6], self.refresh('f')[1])
+
+    def test_unopened(self):
+        calls = []
+
+        def write(request):
+            calls.append(request)
+            return dict(session=request['session'], request=request['request'],
+                        lines=render(request, 'fixture', 'brief'))
+
+        self.ns['exchange'] = write
+        flash = self.desk.tick()
+        self.assertEqual(flash['stage'], 'flash')
+        self.wait_workers()
+        story = self.desk.tick()
+        self.assertEqual(story['stage'], 'story')
+        self.assertEqual(story['fact'], flash['fact'])
+        self.assertIsNone(self.desk.tick())
+        self.assertEqual(self.desk.poll('f'*32, 'news.contact')['lines'], story['lines'])
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0]['facts'], [flash['fact']])
+        self.assertFalse(self.box.exists())
+
+    def test_bindings(self):
+        controls = feed('gir4_newstext=news.contact\n')
+        self.assertEqual(controls.count('=news.contact'), 3)
+        self.assertEqual(feed(controls), controls)
+        with self.assertRaises(ValueError):
+            feed(controls.replace('gir4_r4post=news.contact', 'gir4_r4post=other'))
+        self.assertIn('本局报道', agency(' gir4_p4by:0 "old"'))
+        self.assertIn('gir4_p4body', local_agency('name = "gir4_p8body"'))
+
+    def test_failure_does_not_resubmit(self):
+        calls = []
+
+        def failed(request):
+            calls.append(request)
+            raise TimeoutError()
+
+        self.ns['exchange'] = failed
+        flash = self.refresh('a')
+        self.wait_workers()
+        self.assertIn('谨慎', flash[1])
+        self.assertEqual(self.refresh('b'), flash)
+        self.assertEqual(len(calls), 1)
 
 
 if __name__ == '__main__':

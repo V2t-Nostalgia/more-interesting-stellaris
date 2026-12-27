@@ -1,0 +1,45 @@
+namespace = lantern
+country_event = {
+    id = lantern.1
+    is_triggered_only = yes
+    diplomatic = yes
+    custom_gui = "lantern_page"
+    picture_event_data = { portrait = root room = default_room }
+    title = gir4_home
+    desc = gir4_empty
+    immediate = { log = "LANTERN OPEN" }
+    option = { name = gir4_exit custom_gui = "gir4_exit_1085_13_0" default_hide_option = yes log = "LANTERN CLOSED" }
+    inline_script = gi/return_lantern
+    option = { name = gir4_reload custom_gui = "gir4_reload_376_13_2" hidden_effect = { country_event = { id = lantern.1 } } }
+    option = { name = gir4_home custom_gui = "gir4_home_430_13_3" hidden_effect = { country_event = { id = gir4.1 } } }
+    option = { name = gir4_start custom_gui = "gir4_start_12_81_4" hidden_effect = { country_event = { id = gir4.1 } } }
+    option = { name = gir4_news custom_gui = "gir4_news_12_135_5" hidden_effect = { country_event = { id = gir4.2 } } }
+    option = { name = gir4_social custom_gui = "gir4_social_12_189_6" hidden_effect = { country_event = { id = gir4.3 } } }
+    option = { name = gir4_wiki custom_gui = "gir4_wiki_12_243_7" hidden_effect = { country_event = { id = gir4.4 } } }
+    option = { name = gir4_market custom_gui = "gir4_market_12_297_8" hidden_effect = { country_event = { id = gir4.5 } } }
+    option = { name = gir4_saved custom_gui = "gir4_saved_12_351_9" hidden_effect = { country_event = { id = gir4.6 } } }
+    option = { name = gir4_sites custom_gui = "gir4_sitesOn_12_405_10" hidden_effect = { country_event = { id = gir4.7 } } }
+    option = { name = lantern_reply custom_gui = "gir4_open_272_593_11" hidden_effect = { country_event = { id = lantern.2 } } }
+}
+country_event = {
+    id = lantern.2
+    is_triggered_only = yes
+    diplomatic = yes
+    custom_gui = "lantern_letter"
+    picture_event_data = { portrait = root room = default_room }
+    title = gir4_home
+    desc = gir4_empty
+    immediate = { log = "LANTERN LETTER" }
+    option = { name = gir4_exit custom_gui = "gir4_exit_1085_13_0" default_hide_option = yes log = "LANTERN CLOSED" }
+    inline_script = gi/return_lantern
+    option = { name = gir4_reload custom_gui = "gir4_reload_376_13_2" hidden_effect = { country_event = { id = lantern.2 } } }
+    option = { name = gir4_home custom_gui = "gir4_home_430_13_3" hidden_effect = { country_event = { id = gir4.1 } } }
+    option = { name = gir4_start custom_gui = "gir4_start_12_81_4" hidden_effect = { country_event = { id = gir4.1 } } }
+    option = { name = gir4_news custom_gui = "gir4_news_12_135_5" hidden_effect = { country_event = { id = gir4.2 } } }
+    option = { name = gir4_social custom_gui = "gir4_social_12_189_6" hidden_effect = { country_event = { id = gir4.3 } } }
+    option = { name = gir4_wiki custom_gui = "gir4_wiki_12_243_7" hidden_effect = { country_event = { id = gir4.4 } } }
+    option = { name = gir4_market custom_gui = "gir4_market_12_297_8" hidden_effect = { country_event = { id = gir4.5 } } }
+    option = { name = gir4_saved custom_gui = "gir4_saved_12_351_9" hidden_effect = { country_event = { id = gir4.6 } } }
+    option = { name = gir4_sites custom_gui = "gir4_sitesOn_12_405_10" hidden_effect = { country_event = { id = gir4.7 } } }
+    option = { name = lantern_first custom_gui = "gir4_open_272_593_11" hidden_effect = { country_event = { id = lantern.1 } } }
+}

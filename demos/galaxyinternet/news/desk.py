@@ -35,7 +35,7 @@ def exchange(request):
     conn = http.client.HTTPConnection('127.0.0.1', 18748, timeout=.4)
     try:
         conn.connect()
-        conn.sock.settimeout(2.8)
+        conn.sock.settimeout(None)  # The mailbox never waits for this socket.
         conn.request('POST', '/v1/news', encode(request), {'Content-Type': 'application/json'})
         with conn.getresponse() as response:
             if response.status != 200:
@@ -71,48 +71,71 @@ def checked(request, reply):
 
 
 class Desk:
+    """Only the mailbox loop owns the current edition. Workers own no files."""
+
     def __init__(self, box):
         self.log = box.parents[2] / 'userdir/logs/game.log'
         self.session = secrets.token_hex(16)
-        self.jobs = {}
-        self.slot = threading.BoundedSemaphore()
+        self.current = None
+        self.seen_size = None
+        self.items = []
+        self.policy = None
+        self.result = None
+        self.story = None
+        self.slots = threading.BoundedSemaphore(2)
 
-    def write(self, nonce, result):
-        fallback = report(None)
+    def write(self, request, result):
         try:
-            items = facts(self.log)
-            if not items:
-                return
-            item = items[0]
-            fallback = report((item['value'] + ' ' + item['date'] + '\n').encode())
-            request = dict(session=self.session, request=nonce, facts=items)
-            print(json.dumps(request), flush=True)
-            try:
-                lines = checked(request, exchange(request))
-            except (OSError, ValueError, http.client.HTTPException, RecursionError) as error:
-                print('news fallback', type(error).__name__, file=sys.stderr, flush=True)
-                lines = fallback
-            fallback = report(None)
-            if facts(self.log) == items:
-                fallback = lines
-        except (OSError, ValueError) as error:
+            result.put(checked(request, exchange(request)))
+        except (OSError, ValueError, http.client.HTTPException, RecursionError) as error:
             print('news fallback', type(error).__name__, file=sys.stderr, flush=True)
         finally:
-            result.put(fallback)
-            self.slot.release()
+            self.slots.release()
+
+    def edition(self, nonce, items):
+        if not items:
+            return report(None)
+        policy = items[0]
+        if policy != self.policy:
+            # Retire the entire queue. A late writer can only reach its old queue.
+            self.policy = policy
+            self.result = self.story = None
+        if self.result is None and self.slots.acquire(False):
+            self.result = Queue(1)
+            request = dict(session=self.session, request=nonce, facts=[policy])
+            print(json.dumps(request), flush=True)
+            threading.Thread(target=self.write, args=(request, self.result), daemon=True).start()
+        elif self.result is not None and self.story is None:
+            try:
+                self.story = self.result.get_nowait()
+            except Empty:
+                pass
+        if self.story:
+            return self.story
+        y, m, d = map(int, policy['date'].split('.'))
+        title = COPY[policy['value']][0]
+        return [f'快讯  {y}年{m}月{d}日', f'本国首次接触协议改为{title}。']
+
+    def tick(self):
+        """Call from the joint loop even when there are no visible controls."""
+        try:
+            size = self.log.stat().st_size
+            if size != self.seen_size:
+                self.items = facts(self.log)
+                self.seen_size = size
+        except (OSError, ValueError):
+            return None
+        if not self.items:
+            return None
+        lines = self.edition(secrets.token_hex(16), self.items)
+        stage = 'story' if self.story else 'flash'
+        update = dict(session=self.session, fact=self.policy, stage=stage,
+                      channel='news.contact', lines=lines)
+        if update == self.current:
+            return None
+        self.current = update
+        return update
 
     def poll(self, nonce, channel):
-        if nonce not in self.jobs:
-            result = Queue(1)
-            self.jobs[nonce] = time.monotonic() + 3.5, result
-            if self.slot.acquire(False):
-                threading.Thread(target=self.write, args=(nonce, result), daemon=True).start()
-            else:
-                result.put(['银河新闻正在核对通报。', '请稍后刷新本页。'])
-        end, result = self.jobs[nonce]
-        try:
-            lines = result.get_nowait() if time.monotonic() < end else ['银河新闻未能及时取得新稿。', '请稍后刷新本页。']
-        except Empty:
-            return None
-        del self.jobs[nonce]
+        lines = self.current['lines'] if self.current else ['暂无本国政策变更通报。', '新消息将自动刊登。']
         return dict(type='mis.text.response', request_id=nonce, channel=channel, lines=lines)

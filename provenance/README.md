@@ -627,3 +627,7 @@ Manifest SHA-256 89f91dd216b21bdc3065a92880c29e9edea63ed5b28053d96b4c3290b5440eb
 M-068 R1 follows 7d4f85ff322b0beaf25c55967eb495ac2c2b6a8e. Export role-bound camera projects as ordinary PDXScript. 1 files from M068.patch, 482 entries total.
 Patch SHA-256 c5ffd250e0755fba7106046fc5db2b03d0fb385e623ffe4b89ae2fcd84329827
 Manifest SHA-256 96d4038f5d2044e4f27121f9cca75918d8ba206f3b1713fc7193c263a36d8331
+
+M-032 R8 follows daf49b1cd6ab770357ab0a32e91d754b07b57026. Assemble GalaxyInternet and independent sites from declared assets and source. 48 files from joint.patch, 524 entries total.
+Patch SHA-256 38489b6042b2cd08b8b01b1e5f0e2b58520744bd85e863058c30d9e559687ac5
+Manifest SHA-256 eee20a208250999aca3468c51d236c64ae94cd3d1b606978d201f438dc430aec

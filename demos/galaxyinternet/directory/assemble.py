@@ -10,7 +10,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 def read_site(folder):
     key = folder.name
     if not re.fullmatch("[a-z][a-z0-9_]{0,31}", key) or key in {
-        "galaxyinternet", "northpost", "starletter", "tideport", "giindex", "gir4"
+        "galaxyinternet", "northpost", "starletter", "tideport", "giindex", "gir4", "givisits", "gistars"
     }:
         raise ValueError(folder)
     site = json.loads((folder / "site.json").read_bytes())
@@ -45,18 +45,100 @@ def templates(base):
     return layout, header
 
 
+def sidebar():
+    return (option("gi_visits", "gi_visits", "givisits.1")
+            + option("gi_stars", "gi_stars", "gistars.1"))
+
+
+def button(key, x, y):
+    return f"""    containerWindowType = {{
+        name = "{key}"
+        position = {{ x = 0 y = 0 }}
+        size = {{ width = 1120 height = 1 }}
+        moveable = no
+        buttonType = {{
+            name = "option_button"
+            quadTextureSprite = "GFX_gir4_open"
+            position = {{ x = {x} y = {y} }}
+            font = "cg_16b"
+            text = "OPTION_TEXT"
+        }}
+        OverlappingElementsBoxType = {{ name = "trigger_icons" position = {{ x = {x} y = {y} }} size = {{ x = 18 y = 18 }} }}
+        OverlappingElementsBoxType = {{ name = "effect_icons" position = {{ x = {x+164} y = {y} }} size = {{ x = 18 y = 18 }} format = right }}
+    }}
+"""
+
+
+def visit(key, site, label, gui, condition=""):
+    return (f'option = {{ name = {label} custom_gui = "{gui}" {condition}'
+            f'hidden_effect = {{ set_country_flag = gi_seen_{key} '
+            f'country_event = {{ id = {site["entry"]} }} }} }}\n')
+
+
+def bookmark(key, entry):
+    flag = "gi_star_" + key
+    return (f'option = {{ name = gi_add custom_gui = "gi_mark" '
+            f'trigger = {{ NOT = {{ has_country_flag = {flag} }} }} '
+            f'hidden_effect = {{ set_country_flag = {flag} country_event = {{ id = {entry} }} }} }}\n'
+            f'option = {{ name = gi_remove custom_gui = "gi_mark" '
+            f'trigger = {{ has_country_flag = {flag} }} '
+            f'hidden_effect = {{ remove_country_flag = {flag} country_event = {{ id = {entry} }} }} }}\n')
+
+
+def frame(header, tag, marker, page, prev):
+    body = header.replace("gir4_sites_prev", tag).replace("GIR4 page sites view 7", "GIINDEX " + marker)
+    body = body.replace("id = gir4.7\n", f"id = {page}\n")
+    targets = [prev, page, "gir4.1", *[f"gir4.{n}" for n in range(1, 8)]]
+    routes = iter(targets)
+    if body.count("country_event = { id = gir4.") != len(targets):
+        raise ValueError("unexpected navigation in gir4.7")
+    return re.sub(r"country_event = \{ id = gir4\.\d+ \}",
+                  lambda _: "country_event = { id = " + next(routes) + " }", body)
+
+
+def library(layout, header, sites, gui, loc, mode, title, flag):
+    # Reuse the three existing directory buttons. Inactive entries have no button.
+    namespace = "gi" + mode
+    events = [f"namespace = {namespace}\n"]
+    buttons = ("gir4_open_272_593_11", "gi_site_b", "gi_site_c")
+    pages = (len(sites) + len(buttons) - 1) // len(buttons)
+    for n in range(1, pages + 1):
+        tag = f"{namespace}_{n}"
+        page = f"{namespace}.{n}"
+        prev = f"{namespace}.{n-1}" if n > 1 else "gir4.7"
+        gui.append(layout.replace("gir4_sites_prev", tag)
+                   .replace("gir4_sitestitle", namespace)
+                   .replace("gir4_sitesmeta", tag + "_meta")
+                   .replace("gir4_sitestext", tag + "_text"))
+        loc.extend([f' {tag}_meta:0 "§E扩展站点    第 {n} / {pages} 页§!"\n',
+                    f' {tag}_text:0 "下方显示本页{title}的网站。点击站名重新访问。游览其他网站请点左侧「发现网站」。"\n'])
+        events.extend(["country_event = {\n", frame(header, tag, page, page, prev)])
+        for (key, site), control in zip(sites[(n-1)*len(buttons):], buttons):
+            condition = f"trigger = {{ has_country_flag = gi_{flag}_{key} }} "
+            events.append(visit(key, site, "giindex_" + key + "_name", control, condition))
+        if n < pages:
+            events.append(option("gir4_more", "gi_more", f"{namespace}.{n+1}"))
+        events.extend([sidebar(), "}\n"])
+    return "".join(events)
+
+
 def directory(base, sites):
     layout, header = templates(base)
-    files = {"common/inline_scripts/gi/more.txt": option("gir4_more", "gi_more", "giindex.1")}
+    files = {"common/inline_scripts/gi/more.txt": option("gir4_more", "gi_more", "giindex.1") + sidebar()}
     gui = ["guiTypes = {\n"]
     events = ["namespace = giindex\n"]
     loc = ["\ufeffl_simp_chinese:\n"]
+    gui.extend([button("gi_visits", 20, 455), button("gi_stars", 20, 507),
+                button("gi_mark", 486, 590)])
+    loc.extend([' gi_visits:0 "浏览历史"\n', ' gi_stars:0 "网站收藏"\n',
+                ' givisits:0 "浏览历史"\n', ' gistars:0 "网站收藏"\n',
+                ' gi_add:0 "收藏网站"\n', ' gi_remove:0 "取消收藏"\n'])
     for i, (key, site) in enumerate(sites, 1):
         page = f"giindex.{i}"
         prev = f"giindex.{i-1}" if i > 1 else "gir4.7"
         tag = "giindex_" + key
         files[f"common/inline_scripts/gi/return_{key}.txt"] = option(
-            "gir4_back", "gir4_back_276_13_1", page)
+            "gir4_back", "gir4_back_276_13_1", page) + bookmark(key, site["entry"]) + sidebar()
         gui.append(layout.replace("gir4_sites_prev", tag)
                    .replace("GFX_gir4_media6", site["image"])
                    .replace("gir4_sitesmeta", tag + "_meta")
@@ -64,20 +146,15 @@ def directory(base, sites):
         loc.extend([f' {tag}_meta:0 "§E本地站点目录    第 {i+1} / {len(sites)+1} 页§!"\n',
                     f' {tag}_text:0 "{site["name"]}\\n\\n点站名阅读，点左上角箭头返回目录。"\n',
                     f' {tag}_open:0 "进入{site["name"]}"\n'])
-        body = header.replace("gir4_sites_prev", tag).replace("GIR4 page sites view 7", "GIINDEX " + key)
-        body = body.replace("id = gir4.7\n", f"id = {page}\n")
-        targets = [prev, page, "gir4.1", *[f"gir4.{n}" for n in range(1, 8)]]
-        routes = iter(targets)
-        if body.count("country_event = { id = gir4.") != len(targets):
-            raise ValueError("unexpected navigation in gir4.7")
-        body = re.sub(r"country_event = \{ id = gir4\.\d+ \}",
-                      lambda _: "country_event = { id = " + next(routes) + " }", body)
-        events.extend(["country_event = {\n", body,
-                       option(tag + "_open", "gir4_open_272_593_11", site["entry"]),
+        loc.append(f' {tag}_name:0 "{site["name"]}"\n')
+        events.extend(["country_event = {\n", frame(header, tag, key, page, prev),
+                       visit(key, site, tag + "_open", "gir4_open_272_593_11"),
                        option("gir4_prev", "gi_site_b", prev)])
         if i < len(sites):
             events.append(option("gir4_more", "gi_site_c", f"giindex.{i+1}"))
-        events.append("}\n")
+        events.extend([sidebar(), "}\n"])
+    for mode, title, flag in (("visits", "访问过", "seen"), ("stars", "已收藏", "star")):
+        files[f"events/gi{mode}.txt"] = library(layout, header, sites, gui, loc, mode, title, flag)
     files["interface/giindex.gui"] = "".join(gui) + "}\n"
     files["events/giindex.txt"] = "".join(events)
     files["localisation/simp_chinese/giindex_l_simp_chinese.yml"] = "".join(loc)

@@ -1,71 +1,47 @@
-# 银河新闻的本地写稿接口
+# 给银河通讯社接一个写稿程序
 
-本例适用于 4.6.2 单机简中、可信站点、一次启动只载入一个世界。玩家在政府政策页改变首次接触协议，关闭政府页，选本国星球的“打开银河网”决议，进银河新闻并点圆箭头。旧正文会留到新回件到达。没有通报时不会请求模型。
-
-## 接入
-
-Python 3.11+，标准库。在仓库的 demos/galaxyinternet/news 中运行，OUT 必须是新目录。以下命令使用同库静图双帖站。
+先装支持同号更新的 posttext 示例（源码含 examples/posttext/sample/publish.py，插件也要重编）。从本目录执行，OUT 选一个不存在的目录。
 
 ~~~powershell
-python -B test_desk.py
 python -B joint.py ../base/mod/galaxyinternet ../base/posts.py OUT
 python -B enable.py OUT
-python -B -X utf8 service.py --model fixture --style wire
+python -B -X utf8 service.py --model fixture --style brief --delay 1
 ~~~
 
-enable.py 只对刚生成的联合站副本运行一次。它给本国决议增加一行日志，把后台取稿逻辑并入唯一的联合供稿程序。若用 base/pack.py，插入 enable.py 调用的位置在 joint.py 之后、site 改名之前。重新审核 OUT/site 资源和 OUT/responder.py 的摘要，沿用 [联合站安装条件](JOINT.md) 和 [正文宿主](../../../examples/posttext/README.md)。不要再启动独立版 source.py。沿用原启动器在另一进程执行下行，BOX 是当场私有空目录 GAME/mis/mailbox，GAME 同级的 userdir/logs/game.log 必须由本次启动创建。
+第三条在独立终端运行，提供有稿号的模拟稿，用来验证接口。另开一个终端，在单机启动器为本次测试建好专用目录后运行下行。BOX 代表本局的 ROOT/game/mis/mailbox，政策通报在同一 ROOT 的 userdir/logs/game.log。
 
 ~~~powershell
 python -I -B -u -X utf8 OUT/responder.py BOX --until-eof
 ~~~
 
-启动器保持标准输入打开，结束本局就关输入，等供稿退出。换档、重开、换玩家一律重建进程、用户目录与信箱。同进程读档不在支持范围。服务可独立重启，不保存上一局稿件。只在受信机器用，回环端口无身份验证。日志与回件仅在本地，勿上传或作为脚本、选择、存档输入。
+装配时用 OUT/site 和 OUT/responder.py 替换原示例副本，重新核准文件清单。沿用单机许可和联机保护。由启动器保持标准输入打开并消费输出，退局关闭进程。每个世界都要用新进程、新日志、新信箱。不要复用历史目录。示例仅面向单机单世界。玩家无需制造请求文件或准备测试存档。
 
-## 换风格或模型
+打开原版外交政策，改首次接触协议并确认。即使从未看过新闻，供稿程序也会打印采编请求、快讯和成稿。联合版的新闻、本地首帖和该帖引用共用 news.contact。已有订阅时通过 publish 原子替换同号 .latest，首封 .sent 保留。还没订阅时，首次取件直接返回当时最新版。装了动态关注页的作者可在打包前对界面文本调用 enable.local_agency，将本地首格改作通讯社试验位，会替换原样帖。
 
-停止 service.py 后任选一条重启，游戏与站点均不用改。第一条是确定性短讯，另一个内置样式是 wire。第二条要求已有授权、已预热、仅本机推理的 Ollama 模型，将 LOCAL_NAME 替换为现有模型名。不要填云端模型。示例不下载模型。
+## 接入自己的生成器
+
+在可信的本机环境中，把第三条命令换为下行。MODEL、PORT 用获准的模型名称和本机兼容端口替换。先确认服务实际的数据去向，本机入口不保证本机推理。省略 --chat-port 时使用本地 generate 接口。没有模型可直接停用服务，快讯仍会刊出。
 
 ~~~powershell
-python -B -X utf8 service.py --model fixture --style brief
-python -B -X utf8 service.py --model LOCAL_NAME --style 以中性简讯报道
+python -B -X utf8 service.py --model MODEL --chat-port PORT --style "简洁的通讯社电讯"
 ~~~
 
-service.py 的 render(data, model, style) 是替换点。模型仅收到 facts 和系统提示词，服务负责回填两个关联字段。可以直接运行以下作者调用（保存为同目录脚本）。例子只含构造数据。
-
-~~~python
-from service import render
-request = {"session":"a"*32, "request":"b"*32, "facts":[
-    {"id":9, "date":"2210.1.1", "source":"on_policy_changed",
-     "kind":"first_contact_protocol", "value":"cautious"}]}
-print(render(request, "fixture", "brief"))
-~~~
-
-## 线协议
-
-仅 POST http://127.0.0.1:18748/v1/news，UTF-8 JSON。最小请求和 HTTP 200 回件如下。
+也可以换掉整个服务。仅监听本机回环 18748，接受 POST /v1/news 的 UTF-8 JSON。下面两段为示意。
 
 ~~~json
-{"session":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","request":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","facts":[{"id":9,"date":"2210.1.1","source":"on_policy_changed","kind":"first_contact_protocol","value":"cautious"}]}
+{"session":"11111111111111111111111111111111","request":"22222222222222222222222222222222","facts":[{"id":9,"date":"2210.1.1","source":"on_policy_changed","kind":"first_contact_protocol","value":"cautious"}]}
 ~~~
 
 ~~~json
-{"session":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","request":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","lines":["2210年1月1日 本国改用谨慎首次接触协议。","银河新闻快报 第bbbbbb号"]}
+{"session":"11111111111111111111111111111111","request":"22222222222222222222222222222222","lines":["2210年1月1日，本国首次接触协议改为谨慎。","政策生效后十年内不能再次调整。"]}
 ~~~
 
-session 是供稿进程新建的随机值，request 沿用该次 news.contact 请求号，各为 32 位小写十六进制。稿号只为演示配对。事实以 session 和从 1 开始的原日志行号 id 联合定位，date 是事件的游戏日期，每月 30 天。同日由行号排序。只认本国 on_policy_changed 最新一条谨慎或积极通报。其后第一次从本国星球决议打开网站时会追加可选上下文。
+session 随进程生成，id 为本局日志行号，date 为游戏日期。只采信 gi_news.1 对本国玩家的谨慎或积极通报。打开网站不产生新选题。原始行只留本机。向模型仅传日期和协议中文名。示例提示词为“首句以年月日开头，写明首次接触协议及新选择。次句说明政策生效后十年内不能再次调整。不要虚构已接触的文明、动机或后果。只返回含 lines 数组的 JSON。”完整提示见 service.PROMPT。十年依据原版确认框，改变规则的 Mod 应同步改提示和验证。
 
-~~~json
-{"id":10,"date":"2210.1.1","source":"gi_open_network","kind":"owned_planet_decision","value":"open"}
-~~~
+回件原样带回两个标识。两行纯文本，每行 1 至 32 字，实际宽度请用目标字体检查。拒绝控制码、换行、模板、日期或选择不符的稿件。模型适配另检查次行含“十年”。这些是格式和关键词检查，不能证明任意模型所写都正确。
 
-## 加来源
+## 继续加来源
 
-照第二条的做法，先在只对单机玩家自有对象可用的事件中写固定标记，再在 desk.py 按文件名、完整日志行、枚举值和有效日期筛选。只交与当前主题相关的字段，在 facts 中明确新事件是否取代旧事实、换主题时清掉哪些上下文。补充错文件、残行、过期与反例测试，再同步修改提示词。不要把整行、存档、对象地址或其他国家的信息交给模型。决议只证明打开网站，不能据此断言遇见外星文明。日志没有认证，其他模组修改政策或日志格式后需要重新审核。
+在游戏脚本里先筛单机、本国和玩家可见条件，仅输出稳定枚举。仿照 desk.facts 严格匹配完整来源路径和行尾，给新题独立转换和校验。未批准的题材留在本地。主循环每轮调用 desk.tick()，仅在稿版变化时返回包含 session、fact、stage、channel、lines 的字典。热榜和居民反响只消费 stage 为 flash 的 fact，避免把 story 算作第二件事。浏览只读 desk.poll 的当前版本。
 
-提示词示例为“仅用给定事实，第一行写不补零的年月日和首次接触协议，第二行写本国的新选择。谨慎对应 cautious，积极对应 proactive。不得添加动机、人物、结果。只输出含 lines 数组的 JSON 对象。”完整版本见 service.py 的 PROMPT。
-
-## 回件与退路
-
-保持 gir4_newstext=news.contact。回包不超过 1024 字节，只接受两个非空纯文本行，每行至多 32 个字符，最多 96 个 UTF-8 字节，低于正文层每行 192 字节。允许基本汉字、ASCII 字母数字和少量标点，详见 checked。正文须含不补零的事件日期、“首次接触”和正确选择，拒绝相反选择、额外字段、换行与格式指令。这只校验关键字和结构，作者还须检查模型是否添加了无依据的内容。
-
-供稿进程单独开一个后台线程，其他频道继续工作。连接限时 0.4 秒，读取限时 2.8 秒，轮询总期限 3.5 秒。无服务、错误回件或旧请求号回退到原版政策短讯。回件时重读事实，变化则丢弃旧稿。忙或超出总期限给刷新提示，迟到结果不会改写已发出的回信。停用整套供稿时沿用宿主底文或上次成功内容。撤回时还原未运行 enable.py 的站点和原联合程序，再审核清单。
+试验实现按日志大小变化重读文件，使用最近一条政策。两次检查之间有多条时只取最新，不支持原地换局。换事实即换结果队列，旧稿无法写入新队列。沿用两个后台工作位，满时当前快讯照发，空出后再接当前题。连接建立后等候回件没有生成倒计时，断连、服务报错或无效回件保留快讯，浏览不会重试。卡住的连接可能持续占位。这些运行参数及落位供试验评估。
