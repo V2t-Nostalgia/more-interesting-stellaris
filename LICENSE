@@ -12,6 +12,8 @@ MIT (LICENSES/MIT.txt)
   its Lua notice for the external VM (plugins/lua/LUA-LICENSE.txt).
 * The local news sample in demos/galaxyinternet/news, including its
   scripts, Mod fragments and guide.
+* The plugins/camera example, tests, sample Mod and guide, excluding
+  any external game assets referenced by name.
 * Every .h header, including core/include/mis/mis.h, internal core headers
   and include/mis/*.h. The license does not change which headers are public.
 * Everything under examples/, including Hello and Beacon code, guides

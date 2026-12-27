@@ -1,0 +1,58 @@
+namespace = mislens
+event = {
+    id = mislens.1
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        every_country = {
+            limit = { is_ai = no exists = home_planet }
+            country_event = { id = mislens.2 }
+        }
+    }
+}
+country_event = {
+    id = mislens.2
+    is_triggered_only = yes
+    diplomatic = yes
+    custom_gui = "mislens_panel"
+    picture_event_data = { portrait = root room = default_room }
+    title = mislens_home
+    desc = mislens_home
+    immediate = { log = "MISLENS open" }
+    option = {
+        name = mislens_near
+        custom_gui = "mislens_btn_near"
+        hidden_effect = {
+            log = "MISLENS near"
+            home_planet = { mis_camera_push = { distance = 92 seconds = 6 } }
+            country_event = { id = mislens.2 }
+        }
+    }
+    option = {
+        name = mislens_wide
+        custom_gui = "mislens_btn_wide"
+        hidden_effect = {
+            log = "MISLENS wide"
+            home_planet = { mis_camera_push = { distance = 180 seconds = 10 } }
+            country_event = { id = mislens.2 }
+        }
+    }
+    option = {
+        name = mislens_stop
+        custom_gui = "mislens_btn_stop"
+        hidden_effect = {
+            log = "MISLENS stop"
+            home_planet = { mis_camera_stop = yes }
+            country_event = { id = mislens.2 }
+        }
+    }
+    option = {
+        name = mislens_close
+        custom_gui = "mislens_btn_close"
+        default_hide_option = yes
+        hidden_effect = {
+            log = "MISLENS close"
+            home_planet = { mis_camera_stop = yes }
+        }
+    }
+}

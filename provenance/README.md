@@ -237,3 +237,11 @@ separate predeclared policy option. It did not exercise the vanilla policy
 menu. The base site, test driver and game-specific provider are excluded.
 
 Manifest SHA-256 77ab764e8c61f1aa25f550b2ff322729bdaa2cfe7b18ef752189f8bcc8e73740
+
+M-042 R1 follows 07bb52b61046c382d5d7cb10150cf540f93e7219. The 201-file manifest
+adds the eleven files in plugins/camera and a license index entry.
+The sample was played with a separately assembled local camera provider.
+The provider, game assets, machine-specific bindings and lab are excluded.
+The standalone check uses an in-process test double and installed headers.
+
+Manifest SHA-256 fa923cb04f8d167bdee4b46d656a3fd5e17a2cfc62b1f48ca189f018b58a4ce7
