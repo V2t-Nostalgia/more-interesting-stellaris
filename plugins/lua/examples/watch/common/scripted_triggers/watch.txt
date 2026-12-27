@@ -1,0 +1,1 @@
+watch_changed = { has_planet_flag = unused_watch_$message$ }

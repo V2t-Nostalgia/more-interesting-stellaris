@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT
+cmake_minimum_required(VERSION 3.20)
+project(mis_lua LANGUAGES C)
+if(NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8 OR
+   NOT EXISTS "${MIS_SDK}/include/mis/mis.h" OR NOT EXISTS "${LUA_SRC}/lua.h")
+    message(FATAL_ERROR "Use MSVC x64, MIS_SDK install prefix and LUA_SRC (Lua 5.4.9 src)")
+endif()
+set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
+file(TO_CMAKE_PATH "${LUA_SRC}" LUA_SRC)
+set(vm lapi lauxlib lcode lctype ldebug ldo ldump lfunc lgc llex lmem
+       lobject lopcodes lparser lstate lstring ltable ltm lundump lvm lzio)
+list(TRANSFORM vm PREPEND "${LUA_SRC}/")
+list(TRANSFORM vm APPEND ".c")
+add_library(lua_vm STATIC ${vm})
+target_include_directories(lua_vm PUBLIC "${LUA_SRC}")
+add_library(mis_lua SHARED plugin.c)
+target_link_libraries(mis_lua PRIVATE lua_vm)
+add_executable(probe probe.c)
+foreach(t mis_lua probe)
+    target_include_directories(${t} PRIVATE "${MIS_SDK}/include")
+    target_compile_options(${t} PRIVATE /std:c17 /W4 /WX /utf-8)
+endforeach()

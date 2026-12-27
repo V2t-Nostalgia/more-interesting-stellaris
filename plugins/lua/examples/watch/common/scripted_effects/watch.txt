@@ -1,0 +1,6 @@
+watch_record = {
+    if = {
+        limit = { NOT = { watch_changed = { message = $message$ } } }
+        log = "Lua watch fallback"
+    }
+}

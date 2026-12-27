@@ -1,0 +1,25 @@
+namespace = luawatch
+event = {
+    id = luawatch.1
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        every_country = {
+            limit = { is_ai = no exists = home_planet }
+            home_planet = {
+                watch_record = { message = dawn }
+                if = {
+                    limit = { watch_changed = { message = dawn } }
+                    log = "Lua watch dawn yes"
+                }
+                else = { log = "Lua watch dawn no" }
+                if = {
+                    limit = { watch_changed = { message = dusk } }
+                    log = "Lua watch dusk yes"
+                }
+                else = { log = "Lua watch dusk no" }
+            }
+        }
+        log = "Lua watch done"
+    }
+}

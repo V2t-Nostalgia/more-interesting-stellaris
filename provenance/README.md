@@ -220,3 +220,12 @@ C++ sources. The two-leg exercise needs a separate input and button
 provider. The private test driver and test scenario are not included.
 
 Manifest SHA-256 75d9f9669d9e7551fcfd656fb72353988f96c7c8fa74efdc89e7c159cdfabb8e
+
+M-041 R1 follows 059f6104c02d6cabbb927b9cb4699fdb4ce1aa32. The 183-file manifest
+adds the plugins/lua sample, both Mod examples, build and test tools,
+license notices and license index entry. The VM is built from a separate
+Lua 5.4.9 source tree. Only the relay example was run in the game. The
+local token is process-wide and is not persistent or a simulation input.
+The default host and ABI have not changed.
+
+Manifest SHA-256 ec812e63f9f7cb7b5446723c4365b732a81e7af57e20d7694a250005143814ff

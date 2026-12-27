@@ -1,0 +1,25 @@
+namespace = luarelay
+event = {
+    id = luarelay.1
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        every_country = {
+            limit = { is_ai = no exists = home_planet }
+            home_planet = {
+                relay_send = { message = dawn }
+                if = {
+                    limit = { relay_matches = { message = dawn } }
+                    log = "Lua relay dawn yes"
+                }
+                else = { log = "Lua relay dawn no" }
+                if = {
+                    limit = { relay_matches = { message = dusk } }
+                    log = "Lua relay dusk yes"
+                }
+                else = { log = "Lua relay dusk no" }
+            }
+        }
+        log = "Lua relay done"
+    }
+}

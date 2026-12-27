@@ -1,0 +1,6 @@
+relay_send = {
+    if = {
+        limit = { NOT = { relay_matches = { message = $message$ } } }
+        log = "Lua relay fallback"
+    }
+}
