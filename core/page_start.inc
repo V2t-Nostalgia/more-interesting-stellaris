@@ -50,7 +50,7 @@ bool begin(uint64_t id) noexcept {
 #endif
                        )){text::end();return false;}
 #ifdef MIS_FILM_SOURCE
-    if(media::film::capture_page_resources(source.resources) && up(id))return true;
+    if(media::film::capture_page_resources(source.resources,source.inventory) && up(id))return true;
 #else
     if(up(id))return true;
 #endif

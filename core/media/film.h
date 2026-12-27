@@ -21,6 +21,16 @@ using Match=const char* (*)(const void*,Lookup) noexcept;
 inline Match match{};
 inline Frame deliver{};
 inline files::Reader mounted{};
+// Only the trusted delivery can attest that its complete reviewed inventory
+// has no movie declarations. Never infer this from failed mounted reads.
+enum class Inventory { scan, no_declarations };
+inline Inventory inventory{Inventory::scan};
+inline bool capture_world(files::Reader r,Inventory mode) noexcept {
+    if(mode==Inventory::no_declarations)
+        return r.accept && !r.required.empty() && files::capture(r,{});
+    constexpr std::string_view dirs[]{"mis/event_media","mis/event_videos"};
+    return files::capture(r,dirs);
+}
 inline life::Install register_edges{};
 inline life::Edge ready{};
 inline Check check{};
@@ -85,10 +95,9 @@ inline bool update(uint64_t w,uint64_t occurrence,const void* definition,Lookup 
 }
 inline bool entered(uint64_t id) noexcept {
     if(!here() || !id || life::current() || life::retiring())return false;
-    constexpr std::string_view dirs[]{"mis/event_media","mis/event_videos"};
     // Startup precedes Mod mounting. A missing view leaves the native image alone.
     files::stop();
-    if(!files::capture(mounted,dirs)){
+    if(!capture_world(mounted,inventory)){
         diagnostic("film resource capture failed");
         if(!mounted.required.empty())return false;
     }
@@ -100,9 +109,12 @@ inline bool subscribe(life::Edge enter,life::Edge leave,life::Frame tick) noexce
     return register_edges(entered,leave,nullptr);
 }
 inline bool connect(files::Reader reader,Provider provider,Check checked,
-                    life::Install install,life::Remove remove) noexcept {
+                    life::Install install,life::Remove remove,
+                    Inventory mode=Inventory::scan) noexcept {
+    if(mode==Inventory::no_declarations && (!reader.accept || reader.required.empty()))return false;
     if(owner || !checked || !install || !remove || !files::defer_capture() || !prepare(provider))return false;
     mounted=reader;
+    inventory=mode;
     register_edges=install;
     owner=GetCurrentThreadId();
     check=checked;
@@ -117,11 +129,10 @@ inline bool bind_plugin(HMODULE module) noexcept {
 #ifdef MIS_PAGE_START
 // Combined delivery verifies the module and revalidates the mounted view
 // including the preloaded declaration before entering a world.
-inline bool capture_page_resources(files::Reader r) noexcept {
+inline bool capture_page_resources(files::Reader r,Inventory mode=Inventory::scan) noexcept {
     if(!here() || blocked || !visible.empty() || !r.accept || r.required.empty())return false;
-    constexpr std::string_view dirs[]{"mis/event_media","mis/event_videos"};
     files::stop();
-    return files::capture(r,dirs);
+    return capture_world(r,mode);
 }
 // Use only after the shared page delivery prepared the surface and file view.
 // The same checked owner calls update and leaving, never two subscriptions.

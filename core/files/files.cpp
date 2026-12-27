@@ -130,7 +130,7 @@ bool load(View& v, Reader r, const string& path) {
 }
 
 bool capture(Reader r, span<const string_view> dirs) {
-    if (active || listing || sinking || dirs.empty() || dirs.size() > max_items ||
+    if (active || listing || sinking || (dirs.empty() && (r.required.empty() || !r.accept)) || dirs.size() > max_items ||
         !r.enumerate || !r.release || !r.directory || !r.open ||
         !r.length || !r.read || !r.close) return false;
     try {

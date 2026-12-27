@@ -465,3 +465,8 @@ covers the reviewed candidate from bb6afa1 (8 paths including removals).
 joint.patch SHA-256 0bad9e8964bd0d5c8bfeaeedefb4ea07d4ac145bb071c983f95ba54f656cdad7
 
 Manifest SHA-256 5b15ca89f90fbe63cdbdbe305a8cbe0d5e183ac8df5c8901a82c73d73d6fd607
+
+M-040 R16 follows ce379a0b58c7353022d1dc3c86dfbcf0d2bf49d3. The 365-file manifest updates four internal source files for delivery without film declarations.
+optional.patch SHA-256 b5491726e772940f0cd9e6157283569c1a181086037d96ca6071588e57fa7d89
+
+Manifest SHA-256 f86d71d00cd29c10eee884c6dcf9a0babd5854070196e691edbafe42fa38c6c2

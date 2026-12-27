@@ -30,6 +30,7 @@ struct Sources {
     files::Reader resources{};
     media::film::Check (*verify_film)(HMODULE) noexcept{};
     bool (*subscribe)() noexcept{};
+    media::film::Inventory inventory{media::film::Inventory::scan};
 #endif
 };
 bool stage_native() noexcept; // called after verify and before any service is prepared
