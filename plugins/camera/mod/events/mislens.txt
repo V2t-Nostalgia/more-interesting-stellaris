@@ -20,11 +20,14 @@ country_event = {
     desc = mislens_home
     immediate = { log = "MISLENS open" }
     option = {
-        name = mislens_near
+        name = mislens_pair
         custom_gui = "mislens_btn_near"
         hidden_effect = {
-            log = "MISLENS near"
-            home_planet = { mis_camera_push = { distance = 92 seconds = 6 } }
+            log = "MISLENS pair"
+            home_planet = {
+                mis_camera_push = { distance = 180 seconds = 3 }
+                mis_camera_push = { distance = 92 seconds = 6 queue = yes }
+            }
             country_event = { id = mislens.2 }
         }
     }

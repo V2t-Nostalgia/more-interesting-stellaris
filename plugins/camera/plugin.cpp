@@ -9,9 +9,10 @@ namespace {
 using Clock = std::chrono::steady_clock;
 const mis_host* host;
 bool live;
+struct Push { int distance{}, seconds{}; };
 struct Shot {
     mis_ref planet{};
-    int distance{}, seconds{};
+    Push first{}, second{};
     bool playing{}, cancel{};
     Clock::time_point start{};
 } shot;
@@ -25,20 +26,35 @@ bool number(mis_call* call, const char* field, int low, int high, int& value) {
 }
 
 void push(mis_call* call) {
-    Shot next{};
-    next.planet = host->scope(call);
-    if (!live || shot.planet.kind || next.planet.kind != 2 || next.planet.id == UINT32_MAX) return;
+    const auto p = host->scope(call);
+    if (!live || shot.cancel || p.kind != 2 || p.id == UINT32_MAX) return;
+    const char* flag = host->arg(call, "queue");
+    const bool append = flag && !std::strcmp(flag, "yes");
+    if (flag && !append && std::strcmp(flag, "no")) {
+        host->log(call, "mis_camera_push queue must be yes or no");
+        return;
+    }
+    if (append) {
+        if (!shot.planet.kind || shot.planet.id != p.id || shot.second.seconds) return;
+    } else if (shot.planet.kind) return;
+    Push next{};
     if (!number(call, "distance", 60, 400, next.distance) ||
         !number(call, "seconds", 1, 30, next.seconds)) {
         host->log(call, "mis_camera_push requires distance 60..400 and seconds 1..30 (integers)");
         return;
     }
-    shot = next;
+    if (append) shot.second = next;
+    else {
+        shot.planet = p;
+        shot.first = next;
+    }
 }
 void stop(mis_call* call) {
     auto p = host->scope(call);
-    if (live && p.kind == 2 && shot.planet.kind == 2 && p.id == shot.planet.id)
+    if (live && p.kind == 2 && shot.planet.kind == 2 && p.id == shot.planet.id) {
+        shot.second = {};
         shot.cancel = true;
+    }
 }
 void release() {
     if (shot.playing) camera::finish();
@@ -52,10 +68,14 @@ void frame(void*) {
         shot.playing = true;
         shot.start = Clock::now();
     }
-    const double t = std::chrono::duration<double>(Clock::now() - shot.start).count() / shot.seconds;
-    if (t >= 1) return release();
+    // Both segments share the original view and one continuous clock.
+    const double elapsed = std::chrono::duration<double>(Clock::now() - shot.start).count();
+    if (elapsed >= shot.first.seconds + shot.second.seconds) return release();
+    const bool second = elapsed >= shot.first.seconds;
+    const auto& segment = second ? shot.second : shot.first;
+    const double t = (elapsed - (second ? shot.first.seconds : 0)) / segment.seconds;
     const double u = t * t * (3 - 2 * t);
-    if (!camera::pose(static_cast<float>(shot.distance * (2 - u)))) release();
+    if (!camera::pose(static_cast<float>(segment.distance * (2 - u)))) release();
 }
 void enter() { live = true; }
 void leave() {
@@ -69,7 +89,7 @@ extern "C" void mis_plugin(const mis_host* h) {
         !h->log || !h->on_world || !h->each_frame || host) return;
     host = h;
     static const mis_word move{"mis_camera_push", "planet", "distance:int seconds:int",
-                               "Local camera push and automatic restore."};
+                               "Local camera push, optional queue = yes for one follow-up, then restore."};
     static const mis_word cancel{"mis_camera_stop", "planet", "",
                                  "Local stop and restore for this planet."};
     h->on_world(enter, leave);

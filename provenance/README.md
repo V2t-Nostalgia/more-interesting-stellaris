@@ -261,3 +261,10 @@ with a separate test provider and different Lua decisions.
 Neither that provider nor the external Lua VM source is included.
 
 Manifest SHA-256 f07630c569df2bdc948eadaf300b4eb7959865daa03cb944d74616bb0e460fb4
+
+M-042 R2 follows 09fd54fe4bc11230f3ffc0ea589d4861679edfe4. The 203-file manifest
+updates six files in plugins/camera. A second shot may follow the
+first on the same planet, using one local clock and one restore.
+The game-specific provider and the lab remain outside the repository.
+
+Manifest SHA-256 830331d4e989994e3a5110466bd6a413e9a947fcab891c9a160b97cf3329e12d
