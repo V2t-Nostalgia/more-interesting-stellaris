@@ -1,0 +1,32 @@
+namespace = dawnwatch
+event = {
+    id = dawnwatch.100
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        every_country = {
+            limit = { is_ai = no exists = home_planet }
+            country_event = { id = dawnwatch.1 }
+        }
+    }
+}
+country_event = {
+    id = dawnwatch.1
+    is_triggered_only = yes
+    diplomatic = yes
+    custom_gui = "dw_bulletin"
+    picture_event_data = { portrait = root room = default_room }
+    title = dw_title
+    desc = dw_blank
+    immediate = { log = "DAWN OPEN" }
+    option = {
+        name = dw_update
+        custom_gui = "dw_update_btn"
+        hidden_effect = {
+            log = "DAWN ROUTE"
+            mis_refresh_text = { channel = "harbor.route" }
+            country_event = { id = dawnwatch.1 }
+        }
+    }
+    option = { name = dw_end custom_gui = "dw_end_btn" default_hide_option = yes log = "DAWN CLOSED" }
+}

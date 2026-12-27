@@ -196,3 +196,12 @@ separate provider for multiple visible controls. This change includes
 no game binding, site assets, plugin binary or ABI changes.
 
 Manifest SHA-256 3e937690a43a8c38f51f1422dd46b6a730d3238ea7bcdb49b92f8758e115f84b
+
+M-029 R44 follows a25988c4ebf71d85ffa93e3222902ba0bd3c2f2a. The 142-file manifest
+adds the eleven files of examples/dawnwatch from the tested standalone
+sample. Its two-column GUI uses a procedural panel and the R43 control
+convention. The two Mod runs used one fixed host and text plugin with
+separate content registrations. Private bindings, profiles and runtime
+artifacts are excluded. No changes to the plugin, host or SDK.
+
+Manifest SHA-256 29539187c5ff88c0ed9a2fa415433dc57270d8d8037b146936aaae124fba87d3

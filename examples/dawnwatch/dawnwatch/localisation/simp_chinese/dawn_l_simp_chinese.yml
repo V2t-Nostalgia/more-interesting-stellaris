@@ -1,0 +1,11 @@
+﻿l_simp_chinese:
+ dw_title:0 "晨港值报"
+ dw_blank:0 " "
+ dw_shift:0 "§E港务处    /    早班简报§!"
+ dw_left:0 "§E01     航道通告§!"
+ dw_right:0 "§Y02     海面气象§!"
+ dw_lane:0 "沿用昨夜航图，进港船只请减速。"
+ dw_wind:0 "灯塔观测站暂未送来风报。"
+ dw_update:0 "§E更新航道§!"
+ dw_end:0 "§E结束值班§!"
+ dw_foot:0 "气象由东堤灯塔单独供稿，更新航道时保留。"
