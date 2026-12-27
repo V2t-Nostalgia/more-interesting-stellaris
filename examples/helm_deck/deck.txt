@@ -1,0 +1,19 @@
+deck_drive = {
+ potential = { is_scope_type = fleet helm43_can_take = yes }
+ allow = { helm43_can_take = yes helm43_selection = yes }
+ effect = {
+  if = {
+   limit = { helm43_can_take = yes }
+   log = "Deck Take [This.GetName]"
+   every_owned_ship = { helm43_take = yes }
+  }
+ }
+}
+deck_direct = {
+ potential = { is_scope_type = fleet helm43_eligible = yes }
+ allow = { helm43_eligible = yes }
+ effect = {
+  log = "Deck Director [This.GetName]"
+  owner = { home_planet = { movie_home_open = yes } }
+ }
+}
