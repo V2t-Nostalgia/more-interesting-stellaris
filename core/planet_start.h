@@ -4,6 +4,7 @@
 #include "refs/word_scope.h"
 #include "words.h"
 namespace mis::planet_start {
+struct Publisher { const wchar_t* file; std::span<const Expected> words; };
 struct Sources {
     refs::PlanetWords words;
     life::Install install; // store edges only; no inline world or frame
@@ -11,6 +12,7 @@ struct Sources {
     // Optional, immutable delivery for this verified source. Host lifetime.
     const wchar_t* publisher{};
     std::span<const Expected> expected{};
+    std::span<const Publisher> publishers{};
 };
 Sources verified_sources() noexcept; // called only after successful profile verification
 }

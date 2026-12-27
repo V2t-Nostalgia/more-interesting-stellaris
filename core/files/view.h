@@ -6,7 +6,10 @@ namespace mis::files {
 // Internal only. Immutable, checked winners from a single completed Mod view.
 // Never supply physical names. Data is copied before returning.
 struct Resource { std::string_view path, bytes; };
-bool prepare(std::span<const Resource> winners);
+// Optional trusted read mapping. Empty denies access. Returned names must
+// remain valid through lookup. Mapped snapshots do not expose listings.
+using ReadPath = std::string_view (*)(std::string_view) noexcept;
+bool prepare(std::span<const Resource> winners, ReadPath map_path=nullptr);
 void stop() noexcept;
 
 // Checked read-only operations on the existing game view. Only pass trusted

@@ -2,6 +2,7 @@
 #pragma once
 #include "files/inventory.h"
 #include <set>
+#include <vector>
 #include <string_view>
 
 namespace mis::fleet_delivery {
@@ -16,18 +17,13 @@ inline std::string fold(std::string name) {
     return name;
 }
 
-// Call before publishing the shared view. Only the approved owner can supply
-// the entry, even when two Mods would provide byte-identical files.
+// Each approved root owns its own entry. Never merge by virtual filename.
 template<class Regular, class Pinned, class Read, class Hash>
-Input select(const nlohmann::json& profile, const std::filesystem::path& user,
+std::vector<Input> select_all(const nlohmann::json& profile, const std::filesystem::path& user,
              std::string_view publisher, Regular regular, Pinned pinned,
              Read read, Hash hash) noexcept {
     using Json=nlohmann::json;
     try {
-        const auto& rule=profile.at("script_delivery");
-        const auto& owner=profile.at("mod_resources");
-        if(rule.at("folder")!=owner.at("folder") || rule.at("publisher").get<std::string>()!=publisher ||
-           rule.value("entry",std::string(entry))!=entry) return {};
         std::map<std::string,const Json*> known;
         std::set<std::string> names;
         auto add=[&](const Json& row) {
@@ -35,7 +31,21 @@ Input select(const nlohmann::json& profile, const std::filesystem::path& user,
             return files::folder_name(folder) && names.insert(fold(folder)).second &&
                    known.emplace("mod/"+folder+".mod",&row).second;
         };
-        if(!add(owner)) return {};
+        std::set<const Json*> owners;
+        auto approve=[&](const Json& pack) {
+            const auto& rule=pack.at("script_delivery");
+            const auto& row=pack.at("mod_resources");
+            return rule.at("folder")==row.at("folder") &&
+                   rule.at("publisher").get<std::string>()==publisher &&
+                   rule.value("entry",std::string(entry))==entry &&
+                   add(row) && owners.insert(&row).second;
+        };
+        if(profile.contains("script_packages")) {
+            const auto& packages=profile.at("script_packages");
+            if(!packages.is_array() || packages.empty() || profile.contains("script_delivery")
+               || profile.contains("mod_resources")) return {};
+            for(const auto& pack:packages) if(!approve(pack)) return {};
+        } else if(!approve(profile)) return {};
         if(profile.contains("content_resources")) {
             const auto& rows=profile.at("content_resources");
             if(!rows.is_array()) return {};
@@ -44,7 +54,7 @@ Input select(const nlohmann::json& profile, const std::filesystem::path& user,
         if(!regular(user/"dlc_load.json",false)) return {};
         auto enabled=Json::parse(read(user/"dlc_load.json")).at("enabled_mods");
         if(!enabled.is_array()) return {};
-        Input result;
+        std::vector<Input> result;
         for(auto& item:enabled) {
             auto key=item.get<std::string>();
             auto it=known.find(key);
@@ -59,16 +69,25 @@ Input select(const nlohmann::json& profile, const std::filesystem::path& user,
             if(desc.empty() || desc.back()!='\n' || hash(desc)!=files.at("descriptor.mod") ||
                read(user/key)!=desc+"path=\""+dir.generic_string()+"\"\n") return {};
             for(auto& [path,_]:files)
-                if(fold(path)==entry && (row!=&owner || path!=entry)) return {};
-            if(row==&owner) {
+                if(fold(path)==entry && (!owners.contains(row) || path!=entry)) return {};
+            if(owners.contains(row)) {
                 if(!files.contains(entry) || !regular(dir/"mis",true) ||
                    !regular(dir/entry,false)) return {};
                 auto data=read(dir/entry);
                 if(data.empty() || data.size()>65536 || hash(data)!=files.at(entry)) return {};
-                result={dir,std::move(data),files.at(entry)};
+                result.push_back({dir,std::move(data),files.at(entry)});
             }
         }
         return result;
     } catch(...) { return {}; }
+}
+
+template<class Regular, class Pinned, class Read, class Hash>
+Input select(const nlohmann::json& profile, const std::filesystem::path& user,
+             std::string_view publisher, Regular regular, Pinned pinned,
+             Read read, Hash hash) noexcept {
+    if(profile.contains("script_packages")) return {};
+    auto inputs=select_all(profile,user,publisher,regular,pinned,read,hash);
+    return inputs.size()==1 ? std::move(inputs.front()) : Input{};
 }
 }

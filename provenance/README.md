@@ -480,3 +480,8 @@ M-044 R6 follows 82c588e3383778765ce44a6f915a1c103096b952. The 370-file manifest
 director.patch SHA-256 585495734cc26418412c5d8e336c25e73a657234b83c45d3b18a98ac8584d5c2
 
 Manifest SHA-256 388e8635279575dd60f8cd7e43169bea533c6b12615fb7d28a5a6edc43645218
+
+M-046 R7 follows 3ea18fe9345492ed5e496d7d772048bf8c0b8fa0. The 372-file manifest includes 7 reviewed paths from ce379a0 retaining the 680ff4b static capture condition.
+atlas-combined.patch SHA-256 16e3129344abd7e9c14dd97b27c22cee76088857399c899898affe53f82959a1
+
+Manifest SHA-256 86f4a39df56ce4bac08db8994e0a5fc3b08d9e3a752cedfc7eb61fa985d69442

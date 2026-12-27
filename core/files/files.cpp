@@ -43,6 +43,7 @@ bool valid(string_view path) {
 }
 
 struct View {
+    ReadPath map_path{};
     map<string,string,less<>> data;
     set<string,less<>> dirs;
     set<string,less<>> scanned;
@@ -82,6 +83,10 @@ int read_file(const char* path, void (*sink)(const void*, size_t, void*), void* 
     try {
         string_view name(path, strnlen(path, max_path + 1));
         if (!valid(name)) return 0;
+        if (v->map_path) {
+            name = v->map_path(name);
+            if (!valid(name)) return 0;
+        }
         auto it = v->data.find(name);
         if (it == v->data.end()) return 0;
         Guard guard(sinking);
@@ -92,7 +97,7 @@ int read_file(const char* path, void (*sink)(const void*, size_t, void*), void* 
 
 int list(const char* dir, void (*each)(const char*, void*), void* ctx) noexcept {
     auto v = active;
-    if (!v || !dir || !each || listing || sinking) return 0;
+    if (!v || v->map_path || !dir || !each || listing || sinking) return 0;
     try {
         string_view name(dir, strnlen(dir, max_path + 1));
         if (!valid(name) || !v->dirs.contains(name) || (!v->scanned.empty() && !v->scanned.contains(name))) return 0;
@@ -167,10 +172,11 @@ bool capture(Reader r, span<const string_view> dirs) {
     } catch (...) { return false; }
 }
 
-bool prepare(span<const Resource> rows) {
+bool prepare(span<const Resource> rows, ReadPath map_path) {
     if (active || listing || sinking || rows.empty() || rows.size() > max_items) return false;
     try {
         auto v = make_shared<View>();
+        v->map_path = map_path;
         for (auto row : rows) if (!v->add(row.path, row.bytes)) return false;
         active = std::move(v);
         return true;

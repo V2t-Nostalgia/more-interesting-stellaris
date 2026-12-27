@@ -66,6 +66,8 @@ std::span<const Expected> expected_for(const fs::path& file) {
 #ifdef MIS_PLANET_START
     const auto& source=planet_start::inputs;
     if(source.publisher && file.filename()==source.publisher)return source.expected;
+    for(const auto& p:source.publishers)
+        if(p.file && file.filename()==p.file)return p.words;
 #endif
     return {};
 }
