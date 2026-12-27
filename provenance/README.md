@@ -312,3 +312,10 @@ Its example-specific core edits are excluded, as are its game bindings,
 binaries and saves. The default host is unchanged.
 
 Manifest SHA-256 9ef0044cc7c714292b4555d722ddab9cfc111b9874d2aec3d25b57a27a39018e
+
+M-042 R3 follows d0f8ace8f73f8972541b2c941409f382b881847a. The 227-file manifest
+adds the local ship follow component and updates camera tests and docs.
+The game test used a separate native view provider with the Helm example.
+The provider, controls and game telemetry are not included in this change.
+
+Manifest SHA-256 3fc486a1e9319bce42f44d5244a83dda2fd37e886e4d2befa5b4a8b52ebe1791

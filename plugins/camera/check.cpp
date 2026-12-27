@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Build as a separate executable with the SDK include path.
 #include "plugin.cpp"
+#include "follow.h"
 #include <cassert>
 struct mis_call { mis_ref ref; const char* dist; const char* seconds; const char* queue{}; };
 int begins, writes, restores, lost, errors;
@@ -89,4 +90,48 @@ int main() {
     shot.start -= std::chrono::seconds(4);
     tick(nullptr); cancel(&near); tick(nullptr);
     assert(begins == 8 && restores == 6 && !shot.planet.kind);
+
+    struct View {
+        bool live = true, visible = true, focused = true, occupied = false;
+        int saved = 0, restored = 0, dropped = 0;
+        bool current(uint64_t w) { return live && w == 7; }
+        bool owned_visible(uint32_t id) { return visible && id == 0; }
+        bool begin_ship(uint32_t id, float distance) {
+            assert(id == 0 && distance == 480);
+            if (occupied) return false;
+            ++saved;
+            return true;
+        }
+        bool following(uint32_t id) { return id == 0 && focused; }
+        void finish() { ++restored; }
+        void discard() { ++dropped; }
+    } view;
+    camera::Follow follow;
+    auto pick = [&] { return follow.select({7, 0}, 480); };
+    assert(!follow.select({0, 0}, 480) && !follow.select({7, UINT32_MAX}, 480));
+    assert(!follow.select({7, 0}, -1) && pick() && !pick());
+    follow.stop(); follow.update(view);
+    assert(!view.saved && !view.restored);
+    view.occupied = true;
+    assert(pick()); follow.update(view);
+    assert(!follow.busy() && !view.saved);
+    view.occupied = false;
+    assert(pick());
+    for (int i=0; i<100; ++i) follow.update(view);
+    assert(view.saved == 1 && follow.busy());
+    follow.stop(); follow.stop(); follow.update(view); follow.update(view);
+    assert(view.restored == 1 && !follow.busy());
+    assert(pick()); follow.update(view);
+    view.visible = false; follow.update(view);
+    assert(!follow.busy() && view.restored == 2);
+    assert(pick()); follow.update(view);
+    assert(!follow.busy() && view.saved == 2);
+    view.visible = true;
+    assert(pick()); follow.update(view);
+    view.focused = false; follow.update(view);
+    assert(view.restored == 3 && !follow.busy());
+    view.focused = true;
+    assert(pick()); follow.update(view);
+    view.live = false; follow.update(view);
+    assert(!follow.busy() && view.dropped == 1 && view.restored == 3);
 }
