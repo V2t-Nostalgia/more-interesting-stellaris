@@ -441,3 +441,9 @@ covers the reviewed candidate from bb6afa1 (13 paths including removals).
 directory.patch SHA-256 aa4205321c8c48f6285973355bf1e6ebd05f6b83f668d84284274f946906d3df
 
 Manifest SHA-256 f634ffe92ea990fdf10e9ab4758737c6c2825d0b7a09223a16c947c69681d341
+
+M-046 R6 follows 6f8d10e37c57eccb19100b2afd3e53fe24bfcc21. The 362-file manifest
+covers the reviewed candidate from bb6afa1 (6 paths including removals).
+fleet-content.patch SHA-256 fb99b58aa7346d6860e421ee1384d5144cb39d8e8d80a16c47b52476b5802014
+
+Manifest SHA-256 38b8054af1443757d1d84088380452e4baa15e8e7e80fc3c5cbf97244298a86b

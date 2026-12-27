@@ -1,1 +1,1 @@
-{"folder":"academy","publisher":"mis_lua.dll","scope":"fleet","action":"academy_train","trigger":"academy_can_train","effect":"academy_lesson"}
+{"folder":"academy","publisher":"mis_lua.dll","entry":"mis/main.lua","scope":"fleet","action":"academy_train","trigger":"academy_can_train","effect":"academy_lesson"}

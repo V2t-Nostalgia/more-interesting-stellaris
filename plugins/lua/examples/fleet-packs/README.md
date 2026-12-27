@@ -15,7 +15,7 @@ Copy-Item "$p/examples/convoy/mis" "$out/examples/convoy" -Recurse
 Set-Location $out
 ~~~
 
-这里的两包宿主一次选择一个已核准的 Mod。下文步骤在输出目录执行。不要另套单包示例的 delivery.patch。
+一次选择一个已核准的舰队包，可另启用已登记的普通内容包。下文步骤在输出目录执行。不要另套单包示例的 delivery.patch。
 
 ## 一份宿主，两个舰队 Mod
 
@@ -60,3 +60,19 @@ return {
 三个名称只能整体匹配本包授权。补给用 convoy_resupply、convoy_eligible、convoy_grant。训练用上表函数中的名称。只改 Lua 名称不能注册新词。资格和效果正文在 Mod 的 common/scripted_triggers 和 common/scripted_effects 下。令牌和舰队借用仅限本次同步回调。示例只用读档事件，不允许本地显示、外部消息或文件直接影响模拟，玩家输入只经原生预声明的同步按钮。
 
 [交付者配置与登记步骤](delivery/README.md)
+
+## 和普通内容包同时启用
+
+一个舰队作者包可与其他已登记内容同时启用。以下复用训练包。把仓库 examples/hello/mod 整个目录原样复制到作者包 examples/hello，再将同一宿主构建的 hello.dll 放入作者包 mis/plugins。不要把 Hello 的文件并进 academy，也不要在插件旁放 Lua 文件。
+
+在作者包根执行。目标必须是新目录，生成的描述符使用绝对路径。
+
+    python -B stage.py academy D:/trial --hello first
+
+按 delivery/README.md 登记这两个目录并部署一次。隔离单人宿主只安装 hello.dll 和 mis_lua.dll。固定核心、插件和交付描述。每次从同一份未运行过示例的测试档副本冷启动，分别将 userdir/dlc_load.json 的 enabled_mods 设置为以下数组。不要移动目录，也不要复用已经结业的结果档。
+
+    ["mod/hello.mod", "mod/academy.mod"]
+    ["mod/academy.mod", "mod/hello.mod"]
+    ["mod/hello.mod"]
+
+前两场各有 navigation、formation、graduate 和 observer。查看存档 fleet 段，学员有 academy_graduate 和 academy_lessons=2，旁观者无课次。第三场没有训练事件。三场游戏日志均须有 MIS Hello match yes、previous no、current yes、done，不能出现 MIS Hello shell。仅供单机测试。
