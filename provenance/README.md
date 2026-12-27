@@ -643,3 +643,7 @@ Manifest SHA-256 673229ed6cf303defea750eab6f389faf4c22700d83fe07cea43c95539fde01
 M-040 R21 follows 26cd1bab4e243f83ee61ba71ec038a2b967099b4. Add two optional dialogue examples with authored video keys and independent fallback cases. 7 files from orbits.patch, 558 entries total.
 Patch SHA-256 a212f381cf810b4e3db5a9ccd9f6d5a1673924ce1ac449826090df37e07e22aa
 Manifest SHA-256 2377f821b89a124ed163f125e42523c2752cd22d82c4603ed93f679191d3543a
+
+M-064 R4 follows 1e39396bb85cc568187e9837f88d5e1ef8da8687. Include two optional authors building distinct script plugins against the installed SDK. 13 files from two-authors.patch, 571 entries total.
+Patch SHA-256 6957941f00b1a0a0cf48b5e86a2af6e7a278ef37a5727d8f0c29cdb4ea4a8ec3
+Manifest SHA-256 87ae94aeb0646c8c4c9dd4ec70938453801c0a720a9e78def530fef670b9ffe4

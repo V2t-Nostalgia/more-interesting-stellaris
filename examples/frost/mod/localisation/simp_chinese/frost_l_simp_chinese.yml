@@ -1,0 +1,4 @@
+﻿l_simp_chinese:
+ frost_act:0 "寒带育苗"
+ frost_act_desc:0 "温度落入育苗区间时启动临时温室。"
+ frost_nursery:0 "寒地育苗温室"

@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: MIT
+folio_act = {
+    owned_planets_only = yes
+    important = yes
+    icon = decision_resources
+    resources = { category = decisions }
+    potential = { is_multiplayer = no exists = owner owner = { is_ai = no } }
+    effect = {
+        hidden_effect = {
+            folio_publish = {
+                edition = 2
+                page = { set_planet_flag = folio_proof }
+                page = { set_planet_flag = folio_printed }
+                page = { set_planet_flag = folio_reprint }
+            }
+            if = {
+                limit = { has_planet_flag = folio_printed NOR = { has_planet_flag = folio_proof has_planet_flag = folio_reprint } }
+                log = "FOLIO edition two [This.GetName]"
+            }
+            else = { log = "FOLIO WRONG edition" }
+            owner = {
+                folio_publish = {
+                    edition = 1
+                    page = { set_country_flag = folio_deposit }
+                    page = { set_country_flag = folio_missed }
+                }
+                if = {
+                    limit = { has_country_flag = folio_deposit NOT = { has_country_flag = folio_missed } }
+                    log = "FOLIO library [This.GetName]"
+                }
+                else = { log = "FOLIO WRONG library" }
+                remove_country_flag = folio_deposit
+                random_owned_fleet = {
+                    limit = { is_mobile = yes }
+                    folio_publish = { edition = 1 page = { set_fleet_flag = folio_courier } }
+                    if = { limit = { has_fleet_flag = folio_courier } log = "FOLIO courier [This.GetName]" }
+                    else = { log = "FOLIO WRONG courier" }
+                    remove_fleet_flag = folio_courier
+                }
+            }
+            remove_planet_flag = folio_printed
+            if = { limit = { NOT = { has_planet_flag = folio_printed } } log = "FOLIO cleared" }
+        }
+    }
+    ai_weight = { weight = 0 }
+}

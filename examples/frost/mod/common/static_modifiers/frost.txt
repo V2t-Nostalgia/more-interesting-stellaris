@@ -1,0 +1,1 @@
+frost_nursery = { planet_housing_add = 1 }

@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+cmake_minimum_required(VERSION 3.20)
+project(frost LANGUAGES CXX)
+if(NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8 OR NOT EXISTS "${MIS_INCLUDE}/mis/sync.hpp")
+    message(FATAL_ERROR "Need MSVC x64 and installed SDK include path")
+endif()
+add_library(frost SHARED frost.cpp)
+target_include_directories(frost PRIVATE "${MIS_INCLUDE}")
+target_compile_features(frost PRIVATE cxx_std_20)
+target_compile_options(frost PRIVATE /utf-8 /W4 /WX /EHsc)
+install(TARGETS frost RUNTIME DESTINATION mis/plugins)
+install(FILES frost.dll.words DESTINATION mis/plugins)
+install(DIRECTORY mod/ DESTINATION mod/frost)

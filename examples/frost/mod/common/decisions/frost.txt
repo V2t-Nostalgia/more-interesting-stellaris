@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: MIT
+frost_act = {
+    owned_planets_only = yes
+    important = yes
+    icon = decision_resources
+    resources = { category = decisions }
+    potential = { is_multiplayer = no exists = owner owner = { is_ai = no } }
+    effect = {
+        hidden_effect = {
+            set_variable = { which = frost_reading value = 9 }
+            frost_window = {
+                sample = var:frost_reading low = 1 high = 4
+                effect = { set_planet_flag = frost_early }
+            }
+            if = { limit = { NOT = { has_planet_flag = frost_early } } log = "FROST warm gate closed" }
+            else = { log = "FROST WRONG warm" }
+            set_variable = { which = frost_reading value = 4 }
+            frost_window = {
+                sample = var:frost_reading low = 1 high = 4
+                effect = {
+                    set_planet_flag = frost_sown
+                    add_modifier = { modifier = frost_nursery days = 90 }
+                }
+            }
+            if = {
+                limit = { has_planet_flag = frost_sown has_modifier = frost_nursery }
+                log = "FROST nursery active [This.GetName]"
+            }
+            else = { log = "FROST WRONG cold" }
+            clear_variable = frost_reading
+            remove_planet_flag = frost_sown
+            frost_window = {
+                sample = var:frost_reading low = 0 high = 4
+                effect = { set_planet_flag = frost_absent }
+            }
+            if = {
+                limit = { NOR = { is_variable_set = frost_reading has_planet_flag = frost_absent has_planet_flag = frost_sown } }
+                log = "FROST absent sample skipped"
+            }
+            else = { log = "FROST WRONG missing" }
+        }
+    }
+    ai_weight = { weight = 0 }
+}
