@@ -4,6 +4,10 @@
 
 先试[灯塔值班室](first_letter/README.md)，只换文字和像素图就能生成一封带原版奖励选项的信。
 
+## 独立作品
+
+用本目录的 build_letter.py --export kit/build_letter.py 导出单文件工具，先建立 kit 目录，再复制 wind_archive 到其中。按 [作者说明](AUTHOR.md) 生成独立 Mod。导出后可移走旧示例。具名声明增加第三行 name，原两行及下列旧例仍可使用。
+
 ## 作者改哪里
 
 1. 在 mod/mis/mailbox.txt 写一次声明。第一行 channel=harbor_news，第二行 picture=GFX_harbor40。UTF-8 无 BOM。频道允许 1 到 48 个小写字母、数字、下划线或短横线。改频道只改第一行，例如 deep_orbit。示例后端按请求里的频道选择标题前缀。

@@ -1,0 +1,25 @@
+{
+  "name": "wind_archive",
+  "channel": "cloud_sounding",
+  "picture": "GFX_windmap",
+  "texture": "gfx/event_pictures/alien_nature.dds",
+  "entry": "3",
+  "title": "云海测风局",
+  "body": "探空气球穿过金色云层，带回了一张高空风向图。",
+  "paper": "测风员送来了手绘的风向图，请决定是否归档。",
+  "options": {"file": "将风向图收入年鉴", "later": "留待下一次观测"},
+  "colors": {".":"182447","o":"f2ab43","w":"fff1ca","r":"c24a49","b":"43619a"},
+  "stamp": [
+    "..........ooo.........",
+    ".........oworo........",
+    "........owoorro.......",
+    "........owoorro.......",
+    ".........oworo........",
+    "..bbb.....oro....bbb..",
+    ".bwwwb....o.o...bwwwb.",
+    "wwwbbbbb..rrr..bbwwwww",
+    "bb........ooo.......bb",
+    ".....bbb........bbb...",
+    "....wwwwww....wwwwww.."
+  ]
+}

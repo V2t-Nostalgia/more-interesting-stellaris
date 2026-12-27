@@ -1,0 +1,30 @@
+namespace = @NAME@
+event = {
+    id = @NAME@.3
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        every_country = {
+            limit = { is_multiplayer = no is_ai = no NOT = { has_country_flag = @NAME@_filed } }
+            country_event = { id = @NAME@.41 days = 1 }
+            log = "WIND START"
+        }
+    }
+}
+country_event = {
+    id = @NAME@.41
+    is_triggered_only = yes
+    title = @NAME@.title
+    desc = @NAME@.body
+    picture = @PICTURE@
+    immediate = { log = "WIND OPEN" }
+    option = {
+        name = @NAME@.file
+        set_country_flag = @NAME@_filed
+        log = "WIND FILED"
+    }
+    option = {
+        name = @NAME@.later
+        log = "WIND LATER"
+    }
+}

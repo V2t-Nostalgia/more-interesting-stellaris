@@ -600,3 +600,8 @@ M-058 R1 follows 28fe2145d3d6d263a588d11fb8c3decba6a6b23e. The 425-file manifest
 mailbox.patch SHA-256 1c4fb2414797ba9d9e36116e9a309fccf86267e0fff24314b7bf73b388ed53bb
 
 Manifest SHA-256 197a29c27bc6d8f884232ac1b5454ede18a82b856f13ad8132fb868ce3219450
+
+M-058 R2 follows 6f7b42b1e7876919ab94c6c05a20d5aef9da88a5. The 430-file manifest includes 7 reviewed paths from 6f7b42b.
+mailbox.patch SHA-256 4935042b35bde1fcc88255555e5b43fd823a44703d2ddaed86480079eb962fb3
+
+Manifest SHA-256 4da73fe8b7db1a0b282a00db2051a3c62763c69765d761c32cdf17f355bf2f7b
