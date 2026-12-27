@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+spriteTypes = {
+    spriteType = {
+        name = "GFX_beacon_return"
+        textureFile = "gfx/event_pictures/beacon.dds"
+        masking_texture = "gfx/interface/situation_log/event_mask.dds"
+        alwaystransparent = yes
+    }
+}

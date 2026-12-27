@@ -429,3 +429,9 @@ camera-arc.patch SHA-256 db00409a8519d5e4e8768b24ce3273465f3dc89f1bee547f251fdb6
 movie-departure.patch SHA-256 dbafdfde7855752b8c367c5eddcd25633aabaa5054db30ae80ca9c832d8844f2
 
 Manifest SHA-256 f5bdd6b51fab139a09167807af145db625e243b32a8b6ffd9159f1a9a52f9a35
+
+M-040 R14 follows d42dbb44993b530558ef243cab761221a76cc082. The 351-file manifest
+covers the reviewed candidate from bb6afa1 (12 paths including removals).
+eventfilm-sources.patch SHA-256 53d08862c7e38967d762cd6b313ad5d446dc07c125b6d4bd21edb69fefef97a3
+
+Manifest SHA-256 e34f8cc5bf5326e3d1fd0cc2ab972e68a5dd5f4f0ba334c32a5e6eb7197a0488

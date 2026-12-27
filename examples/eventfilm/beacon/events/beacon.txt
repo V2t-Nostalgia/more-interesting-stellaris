@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT
+namespace = beaconfilm
+event = {
+    id = beaconfilm.10
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { is_multiplayer = no NOT = { has_global_flag = beaconfilm_seen } }
+            set_global_flag = beaconfilm_seen
+            every_country = {
+                limit = { is_ai = no exists = home_planet }
+                country_event = { id = beaconfilm.1 days = 1 }
+            }
+        }
+    }
+}
+country_event = {
+    id = beaconfilm.1
+    title = beaconfilm.title
+    desc = beaconfilm.desc
+    picture = GFX_beacon_return
+    is_triggered_only = yes
+    force_open = yes
+    option = { name = beaconfilm.close }
+}

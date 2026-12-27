@@ -1,0 +1,2 @@
+# SPDX-License-Identifier: MIT
+GFX_beacon_return = "mis/event_videos/beacon.mjf"

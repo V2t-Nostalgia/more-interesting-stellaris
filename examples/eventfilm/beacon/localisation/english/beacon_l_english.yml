@@ -1,0 +1,5 @@
+﻿l_english:
+ # SPDX-License-Identifier: MIT
+ beaconfilm.title:0 "Beacon Return"
+ beaconfilm.desc:0 "The keeper sends another recording."
+ beaconfilm.close:0 "Acknowledge."
