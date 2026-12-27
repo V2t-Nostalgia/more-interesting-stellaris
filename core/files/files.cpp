@@ -2,6 +2,8 @@
 #include "bind.h"
 #include "../services.h"
 #include "view.h"
+#include "range.h"
+#include <vector>
 #include <windows.h>
 #include <map>
 #include <memory>
@@ -42,7 +44,18 @@ bool valid(string_view path) {
     }
 }
 
+struct Close { void operator()(void* p) const noexcept { CloseHandle(p); } };
+using File=unique_ptr<void,Close>;
+struct Film { File file; uint64_t size; };
+bool at(void* file,uint64_t offset,void* dst,uint32_t size) noexcept {
+    OVERLAPPED pos{};
+    pos.Offset=DWORD(offset);
+    pos.OffsetHigh=DWORD(offset>>32);
+    DWORD got{};
+    return ReadFile(file,dst,size,&got,&pos) && got==size;
+}
 struct View {
+    map<string,Film,less<>> films;
     ReadPath map_path{};
     map<string,string,less<>> data;
     set<string,less<>> dirs;
@@ -88,7 +101,7 @@ int read_file(const char* path, void (*sink)(const void*, size_t, void*), void* 
             if (!valid(name)) return 0;
         }
         auto it = v->data.find(name);
-        if (it == v->data.end()) return 0;
+        if (it == v->data.end() || v->films.contains(name)) return 0;
         Guard guard(sinking);
         sink(it->second.data(), it->second.size(), ctx);
         return active == v;
@@ -119,6 +132,22 @@ bool load(View& v, Reader r, const string& path) {
     unique_ptr<void, decltype(r.close)> file(r.open(path.c_str()), r.close);
     if (!file) return false;
     auto size = r.length(file.get());
+    if (r.film && r.accept && size>0 && path.starts_with("mis/event_videos/") && path.ends_with(".mjf")) {
+        File source(r.film(path));
+        LARGE_INTEGER len{};
+        if(!source || !GetFileSizeEx(source.get(),&len) || len.QuadPart!=size)return false;
+        vector<unsigned char> a(65536),b(a.size());
+        for(long long off=0;off<size;){
+            auto want=uint32_t((std::min)(size-off,65536LL));
+            auto n=r.read(file.get(),a.data(),want);
+            if(n<=0 || n>want || !at(source.get(),uint64_t(off),b.data(),uint32_t(n)) ||
+               memcmp(a.data(),b.data(),size_t(n)))return false;
+            off+=n;
+        }
+        char extra{};
+        return !r.read(file.get(),&extra,1) && r.close(file.release())==1 &&
+               v.add(path,{}) && v.films.emplace(path,Film{move(source),uint64_t(size)}).second;
+    }
     if (size < 0 || size > static_cast<long long>(max_file)) return false;
     string bytes(static_cast<size_t>(size), '\0');
     size_t pos = 0;
@@ -132,6 +161,29 @@ bool load(View& v, Reader r, const string& path) {
     return r.read(file.get(), &extra, 1) == 0 && r.close(file.release()) == 1 &&
            (!r.accept || r.accept(path, bytes)) && v.add(path, bytes);
 }
+}
+
+bool open_range(const char* path,Range* out) noexcept {
+    auto v=active;
+    if(!v || !path || !out || sinking || listing || v->map_path)return false;
+    try {
+        string_view name(path,strnlen(path,max_path+1));
+        if(!valid(name))return false;
+        auto it=v->films.find(name);
+        if(it==v->films.end())return false;
+        auto h=ReOpenFile(it->second.file.get(),GENERIC_READ,FILE_SHARE_READ,0);
+        if(h==INVALID_HANDLE_VALUE)return false;
+        File handle(h);
+        auto lease=make_unique<Film>(Film{move(handle),it->second.size});
+        *out={lease.release(),it->second.size,
+            [](void* context,uint64_t offset,void* dst,uint32_t count) noexcept {
+                auto f=static_cast<const Film*>(context);
+                if(!f || offset>f->size || count>f->size-offset || (!dst && count))return false;
+                return !count || at(f->file.get(),offset,dst,count);
+            },
+            [](void* context) noexcept {delete static_cast<Film*>(context);}};
+        return true;
+    }catch(...){return false;}
 }
 
 bool capture(Reader r, span<const string_view> dirs) {

@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 #include <vector>
+#include <mis/range.h>
 namespace media39 {
 struct Player;
 enum class State { waiting, frame, ended, failed };
@@ -12,7 +13,8 @@ struct Frame {
     float gain;
 };
 using Bytes=std::vector<unsigned char>;
-Player* open(Bytes&&, bool loop, float gain) noexcept;
+using mis::files::Range;
+Player* open(Range, bool loop, float gain, std::uint32_t& width, std::uint32_t& height) noexcept;
 State latest(Player*, Frame&, float gain) noexcept;
 void visible(Player*) noexcept;
 void stop(Player*&) noexcept;

@@ -11,7 +11,7 @@ endif()
 
 add_library(mis_sdk INTERFACE)
 target_include_directories(mis_sdk INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/core/include")
-install(FILES core/include/mis/mis.h DESTINATION include/mis COMPONENT SDK)
+install(FILES core/include/mis/mis.h core/include/mis/range.h DESTINATION include/mis COMPONENT SDK)
 
 add_library(mis_surface STATIC src/dynamic_surface.cpp src/engine_adapter.cpp)
 add_library(mis_event_media STATIC src/event_media.cpp src/event_media_runtime.cpp)
@@ -60,6 +60,12 @@ if(MIS_MAILBOX)
     install(TARGETS notice RUNTIME DESTINATION mis/plugins COMPONENT Mailbox)
 endif()
 
+# Package the catalog implementation with the optional consumer, not the host.
+install(FILES eventfilm/CMakeLists.txt eventfilm/plugin.cpp eventfilm/player.cpp
+    eventfilm/player.h eventfilm/timeline.h eventfilm/import.py eventfilm/inspect_movie.py
+    src/event_media.cpp DESTINATION eventfilm COMPONENT EventFilmSource)
+install(FILES include/mis/event_media.h include/mis/dynamic_surface.h
+    DESTINATION eventfilm/catalog/mis COMPONENT EventFilmSource)
 option(MIS_EVENT_FILM "Build the event film plugin" OFF)
 if(MIS_EVENT_FILM)
     foreach(g IN ITEMS life files media)

@@ -27,6 +27,9 @@ struct Reader {
     // Additional exact paths to include without enumerating their parent.
     // The delivery owns these names for the lifetime of the reader.
     std::span<const std::string_view> required{};
+    // Return an owned synchronous read handle to a digest-checked immutable file.
+    // Capture also compares every byte with the authorized mounted winner.
+    void* (*film)(std::string_view){};
 };
 #ifdef MIS_FILM_SOURCE
 // Reserve read-only slots before the mounted view exists. Reads still

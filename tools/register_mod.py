@@ -37,10 +37,15 @@ def inventory(root):
                 pending.append(item)
                 continue
             size = checked(item, False).st_size
-            require(0 < size <= 16 << 20 and len(files) < 4096, item)
-            data = item.read_bytes()
-            require(len(data) == size, item)
-            files[item.relative_to(root).as_posix()] = hashlib.sha256(data).hexdigest()
+            key = item.relative_to(root).as_posix()
+            film = key.startswith('mis/event_videos/') and key.endswith('.mjf')
+            require(size > 0 and (film or size <= 16 << 20) and len(files) < 4096, item)
+            digest = hashlib.sha256()
+            with item.open('rb') as src:
+                for chunk in iter(lambda: src.read(65536), b''):
+                    digest.update(chunk)
+                require(src.tell() == size, item)
+            files[key] = digest.hexdigest()
     require('descriptor.mod' in files, 'missing descriptor.mod')
     return dict(format=1, folder=name, files=dict(sorted(files.items())))
 

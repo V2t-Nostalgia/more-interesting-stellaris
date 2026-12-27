@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #define NOMINMAX
 #include "player.h"
+#include "timeline.h"
 #include <windows.h>
 #include <wincodec.h>
 #include <cstring>
@@ -32,43 +33,63 @@ struct Timer {
     }
 };
 struct Player {
-    Bytes bytes;
-    std::vector<std::pair<DWORD,DWORD>> index;
-    DWORD width{},height{},stride{},samples{},offset{};
+    Range file{};
+    ~Player(){if(file.release)file.release(file.context);}
+    Timeline timeline;
+    std::vector<std::pair<U,DWORD>> index;
+    DWORD width{},height{},stride{};
+    U samples{},offset{};
     std::atomic<bool> shown{false};
-    DWORD word(size_t at) const {
-        DWORD x;
-        memcpy(&x,bytes.data()+at,4);
-        return x;
+    Bytes jpeg;
+    bool read(U at,void* dst,DWORD n) const noexcept {
+        return at<=file.size && n<=file.size-at && file.read(file.context,at,dst,n);
     }
     bool parse(){
-        if(bytes.size()<16 || bytes.size()>(16u<<20) || memcmp(bytes.data(),"MJF1",4))return false;
-        width=word(4);height=word(8);
-        DWORD n=word(12);
-        if(!n || n>900 || width<2 || height<2 || width>2048 || height>2048 ||
-           width*height>2097152)return false;
+        DWORD header[4]{};
+        if(!read(0,header,16))return false;
+        bool v2=!memcmp(header,"MJF2",4);
+        if(!v2 && memcmp(header,"MJF1",4))return false;
+        width=header[1];height=header[2];
+        U n=header[3];
+        if(!n || width<2 || height<2 || width>2048 || height>2048 ||
+           width*height>2097152 || n>file.size/(v2?16:6408))return false;
         stride=width*height*4;
-        samples=n*1600;
         offset=16;
-        for(DWORD i=0;i<n;i++){
-            if(offset+4>bytes.size())return false;
-            DWORD size=word(offset);
-            offset+=4;
-            if(size<4 || size>bytes.size()-offset)return false;
+        for(U i=0;i<=n;i++){
+            U tick=i*1600;
+            if(v2){
+                if(!read(offset,&tick,8))return false;
+                offset+=8;
+                if(i ? tick<=timeline.ticks.back() : tick!=0)return false;
+            }
+            timeline.ticks.push_back(tick);
+        }
+        samples=timeline.duration();
+        U table=offset;
+        if(v2)offset+=4*n;
+        if(offset>file.size || samples>(file.size-offset)/4)return false;
+        U end=file.size-samples*4;
+        for(U i=0;i<n;i++){
+            DWORD size{};
+            if(!read(v2?table+4*i:offset,&size,4))return false;
+            if(!v2)offset+=4;
+            if(size<4 || size>(16u<<20) || offset>end || size>end-offset)return false;
             index.emplace_back(offset,size);
             offset+=size;
         }
-        return bytes.size()-offset==samples*4;
+        return end==offset;
     }
-    bool decode(IWICImagingFactory* factory,U frame,Bytes& dst){
+    bool decode(IWICImagingFactory* factory,U frame,Bytes& dst) try {
         auto [at,size]=index[frame%index.size()];
+        jpeg.resize(size);
+        if(!read(at,jpeg.data(),size))return false;
         ComPtr<IWICStream> stream;
         ComPtr<IWICBitmapDecoder> decoder;
         ComPtr<IWICBitmapFrameDecode> image;
         ComPtr<IWICFormatConverter> convert;
         UINT w=0,h=0;
         return SUCCEEDED(factory->CreateStream(&stream)) &&
-            SUCCEEDED(stream->InitializeFromMemory(bytes.data()+at,size)) &&
+            SUCCEEDED(stream->InitializeFromMemory(jpeg.data(),size)) &&
             SUCCEEDED(CoCreateInstance(CLSID_WICJpegDecoder,nullptr,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&decoder))) &&
             SUCCEEDED(decoder->Initialize(stream.Get(),WICDecodeMetadataCacheOnDemand)) &&
             SUCCEEDED(decoder->GetFrame(0,&image)) && SUCCEEDED(image->GetSize(&w,&h)) &&
@@ -76,7 +97,7 @@ struct Player {
             SUCCEEDED(convert->Initialize(image.Get(),GUID_WICPixelFormat32bppRGBA,
                 WICBitmapDitherTypeNone,nullptr,0,WICBitmapPaletteTypeCustom)) &&
             SUCCEEDED(convert->CopyPixels(nullptr,width*4,stride,dst.data()));
-    }
+    }catch(...){return false;}
     bool loop=false;
     std::atomic<float> gain{0};
     std::atomic<bool> quit{false};
@@ -88,7 +109,8 @@ struct Player {
     U pending=~0ull;
     std::thread worker;
 
-    bool play(const short* pcm){
+    bool play(){
+        std::vector<short> pcm;
         ComPtr<IMMDeviceEnumerator> e;
         ComPtr<IMMDevice> dev;
         ComPtr<IAudioClient> c;
@@ -129,11 +151,18 @@ struct Player {
             if(!loop)n=UINT32(std::min<U>(n,samples-sent));
             float volume=gain.load();
             if(n){
+                pcm.resize(size_t(n)*2);
+                for(U done=0;done<n;){
+                    U start=(sent+done)%samples;
+                    DWORD count=DWORD(std::min<U>(n-done,samples-start));
+                    if(count>MAXDWORD/4 || !read(offset+4*start,pcm.data()+2*done,count*4))return false;
+                    done+=count;
+                }
                 BYTE* dst=nullptr;
                 TRY(r->GetBuffer(n,&dst));
                 auto out=reinterpret_cast<short*>(dst);
                 for(UINT32 j=0;j<n;j++){
-                    U k=((sent+j)%samples)*2;
+                    U k=U(j)*2;
                     *out++=short(pcm[k]*volume);*out++=short(pcm[k+1]*volume);
                 }
                 TRY(r->ReleaseBuffer(n,volume?0:AUDCLNT_BUFFERFLAGS_SILENT));
@@ -147,7 +176,7 @@ struct Player {
             {
                 std::lock_guard<std::mutex> guard(lock);
                 timing={nullptr,0,played*1000/48,sent*1000/48,qpc/10,U(double(pos)*1e6/hz),volume};
-                desired=played/1600;
+                desired=timeline.frame(played);
                 state=State::frame;
             }
             timer.pause();
@@ -158,8 +187,6 @@ struct Player {
     bool run(){
         ComPtr<IWICImagingFactory> factory;
         if(FAILED(CoCreateInstance(CLSID_WICImagingFactory,nullptr,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&factory))))return false;
-        std::vector<short> pcm(samples*2);
-        memcpy(pcm.data(),bytes.data()+offset,samples*4);
         ready.resize(stride);front.resize(stride);Bytes scratch(stride);
         if(!decode(factory.Get(),0,ready))return false;
         pending=0;
@@ -180,18 +207,29 @@ struct Player {
             }
         });
         bool ok=false;
-        try {ok=play(pcm.data());}catch(...){}
+        try {ok=play();}catch(...){}
         quit=true;video.join();
+        // Even a slow presentation tick must see the final image before EOS.
+        if(ok && !loop){
+            U last=timeline.count()-1;
+            if(!decode(factory.Get(),last,scratch))return false;
+            std::lock_guard<std::mutex> guard(lock);
+            ready.swap(scratch);
+            pending=last;
+        }
         return ok;
     }
 };
 void visible(Player* p) noexcept {p->shown=true;}
-Player* open(Bytes&& bytes,bool loop,float gain) noexcept{
+Player* open(Range bytes,bool loop,float gain,std::uint32_t& width,std::uint32_t& height) noexcept{
     try {
+        if(!bytes.release)return nullptr;
+        if(!bytes.read){bytes.release(bytes.context);return nullptr;}
         auto ptr=std::make_unique<Player>();
         Player* p=ptr.get();
-        p->bytes=std::move(bytes);p->loop=loop;p->gain=level(gain);
+        p->file=bytes;bytes={};p->loop=loop;p->gain=level(gain);
         if(!p->parse())return nullptr;
+        width=p->width;height=p->height;
         p->worker=std::thread([p]{
             bool ok=false;
             if(SUCCEEDED(CoInitializeEx(nullptr,COINIT_MULTITHREADED))){
@@ -201,19 +239,20 @@ Player* open(Bytes&& bytes,bool loop,float gain) noexcept{
             p->state=ok?State::ended:State::failed;
         });
         return ptr.release();
-    }catch(...){return nullptr;}
+    }catch(...){if(bytes.release)bytes.release(bytes.context);return nullptr;}
 }
 State latest(Player* p,Frame& f,float gain) noexcept{
     f={};if(!p)return State::failed;
     p->gain=level(gain);
     State s=p->state.load();
-    if(s!=State::frame)return s;
+    if(s!=State::frame && s!=State::ended)return s;
     std::unique_lock<std::mutex> guard(p->lock,std::try_to_lock);
     if(guard){
+        if(s==State::ended && p->pending==~0ull)return State::ended;
         if(p->pending!=~0ull){
             p->front.swap(p->ready);
             p->held.rgba=p->front.data();
-            p->held.pts_us=p->pending*1000000/30;
+            p->held.pts_us=p->timeline.pts_us(p->pending);
             p->pending=~0ull;
         }
         auto t=p->timing;t.rgba=p->held.rgba;t.pts_us=p->held.pts_us;p->held=t;

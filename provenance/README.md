@@ -615,3 +615,7 @@ M-024 R11 follows 28e64ab9de9567cf562ea4cbfd37ffa487428e6c. The 440-file manifes
 M-024-R11.patch SHA-256 2dae49d6e630845960425d2f3f4edfaa8d603a30a489cec178e64019906e2ee7
 
 Manifest SHA-256 0d24192bf6600d7f7f7b502c05869a9a57b98f02407d31a0127629d4ecda3172
+
+M-056 R3 follows d98b1d7125a3fe5269dbf1bc7d3396eeeae6d92a. Install the SDK range reader and standalone multi-stream player. 15 files from media-v3.patch, 445 entries total.
+Patch SHA-256 442b56750a9d7e04ca810237476d85ef2f712913f5b6bef38ba5811cff55dfa6
+Manifest SHA-256 6c892eb711f6aebde54491006e82095776ba61248ef59f9c0e239d4d3656cfd5

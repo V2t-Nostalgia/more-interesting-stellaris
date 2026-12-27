@@ -7,20 +7,17 @@
 #include <cstring>
 #include <string_view>
 #include <memory>
+#include <map>
 #include <utility>
 
 namespace {
 using namespace media39;
 mis_host api{};
+mis::files::OpenRange reader{};
 DWORD owner{};
 mis_event_media_catalog* catalog{};
-Player* player{};
-void* surface{};
-uint64_t occurrence{}, last{};
-uint32_t width{},height{};
 bool active{},busy{};
-const char* selected{};
-
+uint64_t highest{};
 bool fetch(const char* path,Bytes& bytes){
     return api.read_file(path,[](const void* p,size_t n,void* dst){
         auto src=static_cast<const unsigned char*>(p);
@@ -37,19 +34,61 @@ mis_status read(void*,const char* path,const uint8_t** data,size_t* n,void** all
     return MIS_STATUS_OK;
 }
 void release(void*,void* b){delete static_cast<Bytes*>(b);}
-void close_image(){
-    if(surface)api.close_surface(std::exchange(surface,nullptr));
-}
-void clear(){
-    stop(player);
-    close_image();
-    selected=nullptr;
-}
+struct Stream {
+    Stream()=default;
+    Stream(const Stream&)=delete;
+    Stream& operator=(const Stream&)=delete;
+    ~Stream(){clear();}
+    Player* player{};
+    void* surface{};
+    uint64_t last{};
+    uint32_t width{},height{};
+    const char* selected{};
+    void close_image(){
+        if(surface)api.close_surface(std::exchange(surface,nullptr));
+    }
+    void clear(){
+        stop(player);
+        close_image();
+        selected=nullptr;
+    }
+    void start(const char* key,float gain){
+        for(size_t i=0;i<mis_event_media_count(catalog);++i){
+            mis_event_media_entry item{};
+            if(mis_event_media_get(catalog,i,&item)!=MIS_STATUS_OK || strcmp(key,item.picture_key))continue;
+            std::string_view path(item.resource_path);
+            if(!path.starts_with("mis/event_videos/") || !path.ends_with(".mjf"))return;
+            Range data{};
+            if(!reader || !reader(item.resource_path,&data))return;
+
+            last=UINT64_MAX;
+            player=open(data,item.loop!=0,gain,width,height);
+            if(player)selected=item.picture_key;
+            return;
+        }
+    }
+    void draw(float gain){
+        if(!player)return;
+        Frame f{};
+        switch(latest(player,f,gain)){
+        case State::waiting:return;
+        case State::failed:clear();return;
+        case State::ended:stop(player);return; // retain last image until withdrawal
+        case State::frame:break;
+        }
+        if(last==f.pts_us)return;
+        close_image();
+        if(!api.present(selected,width,height,f.rgba,&surface) || !surface){clear();return;}
+        last=f.pts_us;
+        visible(player);
+    }
+};
+std::map<uint64_t,Stream> streams;
 void end(){
     active=false;
-    clear();
+    streams.clear();
     if(catalog)mis_event_media_release(std::exchange(catalog,nullptr));
-    occurrence=0;
+    highest=0;
 }
 void begin(){
     end();
@@ -59,37 +98,7 @@ void begin(){
         active=mis_event_media_scan(&provider,"mis/event_media",&catalog,&error)==MIS_STATUS_OK;
     }catch(...){end();}
 }
-void start(const char* key,float gain){
-    for(size_t i=0;i<mis_event_media_count(catalog);++i){
-        mis_event_media_entry item{};
-        if(mis_event_media_get(catalog,i,&item)!=MIS_STATUS_OK || strcmp(key,item.picture_key))continue;
-        std::string_view path(item.resource_path);
-        if(!path.starts_with("mis/event_videos/") || !path.ends_with(".mjf"))return;
-        Bytes data;
-        if(!fetch(item.resource_path,data) || data.size()<16)return;
-        memcpy(&width,data.data()+4,4);
-        memcpy(&height,data.data()+8,4);
-        selected=item.picture_key;
-        last=UINT64_MAX;
-        player=open(std::move(data),item.loop!=0,gain);
-        return;
-    }
-}
-void draw(float gain){
-    if(!player)return;
-    Frame f{};
-    switch(latest(player,f,gain)){
-    case State::waiting:return;
-    case State::failed:clear();return;
-    case State::ended:stop(player);return; // retain last image until withdrawal
-    case State::frame:break;
-    }
-    if(last==f.pts_us)return;
-    close_image();
-    if(!api.present(selected,width,height,f.rgba,&surface) || !surface){clear();return;}
-    last=f.pts_us;
-    visible(player);
-}
+
 }
 extern "C" void mis_plugin(const mis_host* h){
     if(owner || !h || h->abi!=MIS_ABI || !h->on_world || !h->list || !h->read_file ||
@@ -97,6 +106,9 @@ extern "C" void mis_plugin(const mis_host* h){
     owner=GetCurrentThreadId();
     api=*h;
     api.on_world(begin,end);
+}
+extern "C" __declspec(dllexport) void mis_film_reader(mis::files::OpenRange fn) noexcept {
+    if(!reader)reader=fn;
 }
 // Match only the definition of this native event_picture. Reject ambiguous aliases.
 // The returned catalog string is borrowed until the world ends.
@@ -123,17 +135,25 @@ extern "C" __declspec(dllexport) bool mis_film_frame(const char* key,uint64_t se
     busy=true;
     struct Reset {~Reset(){busy=false;}} reset;
     try {
-        if(!active || !key || !*key || !serial || !(gain>=0 && gain<=1)){
-            clear();
+        if(!key){
+            if(serial)streams.erase(serial);
+            else streams.clear();
             return true;
         }
-        if(serial>occurrence){
-            clear();
-            occurrence=serial;
-            start(key,gain);
+        if(!active || !*key || !serial || !(gain>=0 && gain<=1)){
+            streams.erase(serial);
+            return true;
         }
-        if(serial!=occurrence || !selected || strcmp(key,selected))clear();
-        else draw(gain);
+        auto it=streams.find(serial);
+        if(it==streams.end()){
+            if(serial<=highest)return true;
+            highest=serial;
+            it=streams.try_emplace(serial).first;
+            it->second.start(key,gain);
+        }
+        auto& stream=it->second;
+        if(!stream.selected || strcmp(key,stream.selected))streams.erase(it);
+        else stream.draw(gain);
         return true;
-    }catch(...){clear();return false;}
+    }catch(...){streams.erase(serial);return false;}
 }
