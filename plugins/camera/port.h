@@ -12,3 +12,9 @@ bool pose(float distance) noexcept;
 bool finish() noexcept;
 void discard() noexcept;
 }
+
+namespace camera {
+// Snapshot the active native focus before moving the observer.
+bool cast() noexcept;
+bool track(float distance) noexcept;
+}

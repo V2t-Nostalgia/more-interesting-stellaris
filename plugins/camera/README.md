@@ -23,17 +23,35 @@ hidden_effect = {
 
 只接受一条跟随镜头。空闲时排队、跨行星排队、第三镜均忽略。`queue = no` 和省略等效。queue 是可选字段，通过 arg 读取，不加入必填参数表。按键排布与预设由 Mod 定义。没有自动回调到脚本的完成信号。
 
+## 从母星切到舰尾
+
+在母星系内用舰队面板的摄像机锁定一支己方可见的单船舰队。若要拍航行，先用原版右键点航。可以左键点空处收起航线，保留相机锁定。只选中舰队或在银河图居中都不够。在同一原生事件选项里写
+
+```pdx
+hidden_effect = {
+    home_planet = {
+        mis_camera_push = { distance = 180 seconds = 3 }
+        mis_camera_stern = { distance = 125 seconds = 6 }
+    }
+}
+```
+
+`mis_camera_stern` 自带追加语义，不用写 `queue`。在第一次本地更新前，紧接同一行星的普通推进提交，占用唯一的第二镜。单独调用、跨行星、已开拍或已有第二镜时忽略。舰尾距离取整数 60–12600，时长取整数 1–30 秒。有效追加位置上参数无效会取消整段。
+
+例中第 3 秒切到舰尾，第 9 秒还镜。提前结束仍在同一行星调用 `mis_camera_stop = yes`。拍摄不会下单。若事件暂停游戏，恢复游戏时间后船才会移动。完整的原生按钮例见[离港分镜](../../demos/movie/mod/common/inline_scripts/movie/pair.txt)。
+
 ## 试用
 
 把 mod 目录装为本地 Mod，外部描述文件沿用 descriptor.mod 内容并补上对应 path。启用 Mod 和配套插件，在单人局读取有母星的存档。左侧事件选项分别提供远近连拍、单独远景、还镜和关闭。点连拍，3 秒内点还镜，等待 9 秒后再点连拍并看完整组。关闭也请求还镜。预设、事件重开和选项都在 [事件脚本](mod/events/mislens.txt) 里。卸载时同时禁用示例 Mod，避免未知效果。
 
 ## 接入
 
-使用 ABI 1，提供 effect、scope、arg、log、on_world、each_frame。缺少任一项不注册。仅在完整世界与帧源可用时将两个词纳入可信交付声明。应在生成 delivery 清单前加入
+使用 ABI 1，提供 effect、scope、arg、log、on_world、each_frame。缺少任一项不注册。仅在完整世界与帧源可用时将三个词纳入可信交付声明。应在生成 delivery 清单前加入
 
 ```cmake
 expect_words(camera.dll [=[
     {"mis_camera_push",false,2,"distance:int seconds:int",false,true},
+    {"mis_camera_stern",false,2,"distance:int seconds:int",false,true},
     {"mis_camera_stop",false,2,"",false,true}
 ]=])
 ```
@@ -42,7 +60,14 @@ expect_words(camera.dll [=[
 
 begin 失败应无残留，pose 失败会请求 finish，finish 即使无法还原也要释放，discard 仅作世界失效清理。提供方应记录失败，不能在失去授权或世界变更后回写。镜头与驾驶共享时需要提供方仲裁。船体跟拍的本地接口见下。
 
-在 x64 MSVC 开发环境，从工程根运行 `cl /std:c++20 /EHsc /Icore/include plugins/camera/check.cpp && check.exe` 检查注册、参数、取消、时间和世界切换。该测试用本地替身，不能证明游戏还镜。
+舰尾分镜还需要提供方在 `namespace camera` 内实现 [port.h](port.h) 的两个方法。它们只在本地呈现更新中工作。
+
+* `bool cast() noexcept` 在首帧、`begin` 改变焦点之前调用一次。读取原生锁定，核验己方、可见和单船条件，记住当前世界代次和完整船引用。不要移动镜头或另存视角。失败返回 false，整段取消，不调用 `begin` 或 `finish`。若随后 `begin` 失败，提供方也须清理选角状态。
+* `bool track(float distance) noexcept` 在第二镜每次更新代替 `pose`。首次用已记住的船调用下文的 `follow.stern({world, ship}, distance, .45f)`，随后每帧（含首次）调用 `follow.update(view)`，核验同一船体并跟随。不要重读此时的行星焦点选船。跟拍失败或失去主体时返回 false，插件立即结束拍摄并调用 `finish`。
+
+切镜时沿用行星 `begin` 保存的原视角。提供方应让内层跟拍共用外层占用，避免重复保存或还镜。到时、停止或跟拍失败都由外层 `finish` 统一解除跟拍、归还一次并清理选角。世界失效时由 `discard` 清理，不写回旧视角。
+
+在 x64 MSVC 开发环境，从工程根运行 `cl /std:c++20 /EHsc /Icore/include plugins/camera/check.cpp && check.exe` 检查注册、参数、取消、时间、世界切换，以及母星切舰尾与单次还镜。该测试用本地替身，不能证明游戏还镜。
 
 ## 跟住一艘船
 
@@ -100,4 +125,4 @@ follow.stop();
 * `bool bow(uint32_t ship, float& x, float& z)` 在已核验的同一可见船模上读取当前呈现前向，Y 向上。暂停或静止也取模型姿态。没有有效的水平分量就返回 false。不能从舰队位置、航路目标或模拟舵角猜测。
 * `bool orient(float yaw, float pitch, float distance)` 保留原生船体焦点和中心，设置本地视角并刷新相机。yaw 是从 +Z 向 +X 量到相机所在方向的角度，按整圈归一化。提供方转换到引擎的符号约定，避免在 ±π 边界绕远路。
 
-两者紧接 begin_ship 成功后及后续每个有效更新调用。失败走同世界归还路径。只支持旧 View 的集成请继续使用 select，调用 stern 会在首次更新结束。跟拍没有模拟写入、转向输入或脚本注册。转向控制器仍独立读取模拟。实测的工程船示例为距离 125、俯角 0.45、偏移 0，其他参数需按船模尺寸和遮挡试拍。
+两者紧接 begin_ship 成功后及后续每个有效更新调用。失败走同世界归还路径。只支持旧 View 的集成请继续使用 select，调用 stern 会在首次更新结束。Follow 类本身不注册脚本词。上文的 mis_camera_stern 由相机插件注册，只控制本地视角。转向控制器仍独立读取模拟。实测的工程船示例为距离 125、俯角 0.45、偏移 0，其他参数需按船模尺寸和遮挡试拍。

@@ -103,8 +103,8 @@ country_event = {
     desc = movie_prompt
     immediate = { log = "MOVIE OPEN $READY$ [movie_subject.GetName]" }
     option = {
-        name = movie_roll
-        custom_gui = "movie_replay_btn"
+        name = movie_keep
+        custom_gui = "movie_wide_btn"
         hidden_effect = {
             log = "MOVIE roll"
             event_target:movie_subject = {
@@ -112,6 +112,14 @@ country_event = {
                 mis_camera_push = { distance = $BD$ seconds = $BS$ queue = yes }
             }
             country_event = { id = movie_home.$ROLL$ }
+        }
+    }
+    option = {
+        name = movie_depart
+        custom_gui = "movie_near_btn"
+        trigger = { exists = home_planet }
+        hidden_effect = {
+            country_event = { id = movie_home.$LAUNCH$ }
         }
     }
     option = {
@@ -142,6 +150,60 @@ country_event = {
         hidden_effect = {
             log = "MOVIE return"
             event_target:movie_subject = { mis_camera_stop = yes }
+            country_event = { id = movie_home.$EDIT$ }
+        }
+    }
+}
+
+country_event = {
+    id = movie_home.$LAUNCH$
+    is_triggered_only = yes
+    diplomatic = yes
+    custom_gui = "movie_desk"
+    picture_event_data = { portrait = root room = default_room }
+    title = movie_title
+    desc = $CARD$
+    immediate = { log = "MOVIE OPEN $LAUNCH$ [movie_subject.GetName]" }
+    option = {
+        name = movie_roll
+        custom_gui = "movie_replay_btn"
+        hidden_effect = {
+            log = "MOVIE launch"
+            home_planet = {
+                mis_camera_push = { distance = $AD$ seconds = $AS$ }
+                mis_camera_stern = { distance = 125 seconds = $BS$ }
+            }
+            country_event = { id = movie_home.$SAIL$ }
+        }
+    }
+    option = {
+        name = movie_return
+        custom_gui = "movie_return_btn"
+        default_hide_option = yes
+        hidden_effect = {
+            log = "MOVIE return"
+            home_planet = { mis_camera_stop = yes }
+            country_event = { id = movie_home.$EDIT$ }
+        }
+    }
+}
+
+country_event = {
+    id = movie_home.$SAIL$
+    is_triggered_only = yes
+    diplomatic = yes
+    custom_gui = "movie_desk"
+    picture_event_data = { portrait = root room = default_room }
+    title = movie_title
+    desc = movie_sailing
+    immediate = { log = "MOVIE OPEN $SAIL$ [movie_subject.GetName]" }
+    option = {
+        name = movie_return
+        custom_gui = "movie_return_btn"
+        default_hide_option = yes
+        hidden_effect = {
+            log = "MOVIE return"
+            home_planet = { mis_camera_stop = yes }
             country_event = { id = movie_home.$EDIT$ }
         }
     }

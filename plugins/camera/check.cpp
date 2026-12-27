@@ -3,25 +3,35 @@
 #include "plugin.cpp"
 #include "follow.h"
 #include <cassert>
+#include <string>
 struct mis_call { mis_ref ref; const char* dist; const char* seconds; const char* queue{}; };
 int begins, writes, restores, lost, errors;
 bool reject;
 float zoom;
+std::string calls;
+bool can_cast = true, can_track = true;
 namespace camera {
-bool begin(mis_ref p) noexcept { ++begins; return !reject && p.kind == 2; }
-bool pose(float d) noexcept { ++writes; zoom = d; return d >= 60 && d <= 800; }
-bool finish() noexcept { ++restores; return true; }
-void discard() noexcept { ++lost; }
+bool begin(mis_ref p) noexcept { calls += 'B'; ++begins; return !reject && p.kind == 2; }
+bool pose(float d) noexcept { calls += 'P'; ++writes; zoom = d; return d >= 60 && d <= 800; }
+bool finish() noexcept { calls += 'F'; ++restores; return true; }
+void discard() noexcept { calls += 'D'; ++lost; }
+bool cast() noexcept { calls += 'C'; return can_cast; }
+bool track(float distance) noexcept {
+    assert(distance == 125.f);
+    calls += 'T';
+    return can_track;
+}
 }
 int main() {
     mis_host h{};
     h.abi = MIS_ABI;
-    static void (*start)(mis_call*), (*cancel)(mis_call*);
+    static void (*start)(mis_call*), (*append_stern)(mis_call*), (*cancel)(mis_call*);
     static void (*tick)(void*);
     static void (*open)(), (*close_world)();
     h.effect = [](const mis_word* w, void (*fn)(mis_call*)) {
         assert(!std::strcmp(w->scopes, "planet"));
         if (!std::strcmp(w->name, "mis_camera_push")) start = fn;
+        if (!std::strcmp(w->name, "mis_camera_stern")) append_stern = fn;
         if (!std::strcmp(w->name, "mis_camera_stop")) cancel = fn;
     };
     h.scope = [](mis_call* c) { return c->ref; };
@@ -35,7 +45,7 @@ int main() {
     assert(!start);
     h.each_frame = [](void (*fn)(void*), void*) { tick = fn; };
     mis_plugin(&h);
-    assert(start && cancel && tick && open && close_world);
+    assert(start && append_stern && cancel && tick && open && close_world);
     mis_call a{{2, 0}, "92", "6"}, b{{2, 3}, "180", "10"};
     start(&a);
     open();
@@ -90,6 +100,39 @@ int main() {
     shot.start -= std::chrono::seconds(4);
     tick(nullptr); cancel(&near); tick(nullptr);
     assert(begins == 8 && restores == 6 && !shot.planet.kind);
+
+    // Keep the native focus until cast, then share one begin/finish across both shots.
+    mis_call ship{{2, 0}, "125", "6"};
+    calls.clear();
+    start(&wide); append_stern(&ship);
+    assert(calls.empty());
+    tick(nullptr);
+    assert(calls == "CBP" && zoom > 359);
+    shot.start -= std::chrono::seconds(2);
+    tick(nullptr);
+    assert(calls == "CBPP" && zoom < 360);
+    shot.start -= std::chrono::seconds(1);
+    tick(nullptr);
+    assert(calls == "CBPPT");
+    shot.start -= std::chrono::seconds(5);
+    tick(nullptr);
+    assert(calls == "CBPPTT");
+    shot.start -= std::chrono::seconds(1);
+    tick(nullptr); tick(nullptr);
+    assert(calls == "CBPPTTF" && !shot.planet.kind);
+
+    calls.clear();
+    can_cast = false;
+    start(&wide); append_stern(&ship); tick(nullptr); tick(nullptr);
+    assert(calls == "C" && !shot.planet.kind);
+    can_cast = true;
+    calls.clear();
+    can_track = false;
+    start(&wide); append_stern(&ship); tick(nullptr);
+    shot.start -= std::chrono::seconds(3);
+    tick(nullptr); tick(nullptr);
+    assert(calls == "CBPTF" && !shot.planet.kind);
+    can_track = true;
 
     struct View {
         bool live = true, visible = true, focused = true, occupied = false;

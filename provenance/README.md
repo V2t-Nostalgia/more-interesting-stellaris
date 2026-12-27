@@ -399,3 +399,8 @@ M-043 R5 follows 6cfc0aaa9c057e03d6eb07576fca2f9be512f52d. The 336-file manifest
 covers the helm sample, button definitions, tests and author guide from the R5 patch on b2278d3. The local training save and launcher are excluded.
 
 Manifest SHA-256 d16d3c1df1a810bdc348a80248cd17557a19cc0ac01562ad337e9368864ce8f8
+
+M-044 R3/R4 follows 9efb2881c9f6296b3791b265d4b501377705901c. The 336-file manifest
+covers the Movie example and camera port from the R3 patches based on 7c140fa, with the matching R4 camera check and provider guide. Local game binaries, private adapters and footage are excluded.
+
+Manifest SHA-256 e3bb44f04816c654b23ba434cf26d4a14754dc30b6f5feaadbb4d4370093bca1

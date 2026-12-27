@@ -13,7 +13,7 @@ struct Push { int distance{}, seconds{}; };
 struct Shot {
     mis_ref planet{};
     Push first{}, second{};
-    bool playing{}, cancel{};
+    bool playing{}, cancel{}, stern{};
     Clock::time_point start{};
 } shot;
 
@@ -49,6 +49,19 @@ void push(mis_call* call) {
         shot.first = next;
     }
 }
+void stern(mis_call* call) {
+    auto p = host->scope(call);
+    if (!live || shot.playing || shot.cancel || shot.second.seconds ||
+        p.kind != 2 || !shot.planet.kind || shot.planet.id != p.id) return;
+    Push next{};
+    if (!number(call, "distance", 60, 12600, next.distance) ||
+        !number(call, "seconds", 1, 30, next.seconds)) {
+        shot = {};
+        return;
+    }
+    shot.second = next;
+    shot.stern = true;
+}
 void stop(mis_call* call) {
     auto p = host->scope(call);
     if (live && p.kind == 2 && shot.planet.kind == 2 && p.id == shot.planet.id) {
@@ -64,6 +77,7 @@ void frame(void*) {
     if (!live || !shot.planet.kind) return;
     if (shot.cancel) return release();
     if (!shot.playing) {
+        if (shot.stern && !camera::cast()) return release();
         if (!camera::begin(shot.planet)) return release();
         shot.playing = true;
         shot.start = Clock::now();
@@ -73,6 +87,10 @@ void frame(void*) {
     if (elapsed >= shot.first.seconds + shot.second.seconds) return release();
     const bool second = elapsed >= shot.first.seconds;
     const auto& segment = second ? shot.second : shot.first;
+    if (second && shot.stern) {
+        if (!camera::track(static_cast<float>(segment.distance))) release();
+        return;
+    }
     const double t = (elapsed - (second ? shot.first.seconds : 0)) / segment.seconds;
     const double u = t * t * (3 - 2 * t);
     if (!camera::pose(static_cast<float>(segment.distance * (2 - u)))) release();
@@ -95,5 +113,8 @@ extern "C" void mis_plugin(const mis_host* h) {
     h->on_world(enter, leave);
     h->each_frame(frame, nullptr);
     h->effect(&move, push);
+    static const mis_word tail{"mis_camera_stern", "planet", "distance:int seconds:int",
+                               "Append the locally focused single ship to this planet push."};
+    h->effect(&tail, stern);
     h->effect(&cancel, stop);
 }
