@@ -70,5 +70,13 @@ int main() {
     c.keys.edge(forward,false,false,true);
     c.keys.edge(brake,true,false,true);
     assert(c.sample(false,true,true,2,18)==Button::slow);
+    c.keys.edge(left,false,false,true);
+    c.keys.edge(brake,false,false,true);
+    assert(c.sample(false,true,true,2,19)==Button::none);
+    c.keys.edge(forward,true,false,true);
+    assert(c.sample(false,true,true,2,20)==Button::launch && !c.slowed);
+    assert(c.sample(false,true,true,2,21)==Button::none);
+    assert(c.sample(false,true,true,3,55)==Button::none);
+    assert(c.sample(false,true,true,3,56)==Button::launch);
     assert(c.exit()==Button::leave && !c.keys.engaged);
 }

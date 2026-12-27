@@ -52,14 +52,17 @@ struct Course {
         const auto turn=held & (left|right);
         if (turn==(left|right) || !(held & (forward|left|right))) return Button::none;
         if (!launched && !(held & forward)) return Button::none;
-        if (!idle && !(point && turn && (turn!=last_turn || tick-issued>=36)))
-            return Button::none;
+        const bool resume=slowed && (held & forward);
+        const bool renew=(held & forward) && tick-issued>=36;
+        const bool steer=turn && (turn!=last_turn || tick-issued>=36);
+        if (!idle && !(point && (resume || renew || steer))) return Button::none;
+        if (resume) slowed=false;
         previous=serial;
         issued=tick;
-        last_turn=turn;
+        last_turn=resume ? 0 : turn;
         const bool start=!launched;
         launched=pending=true;
-        return start || !turn ? Button::launch :
+        return start || resume || !turn ? Button::launch :
                turn==left ? Button::port : Button::starboard;
     }
     Button exit() {

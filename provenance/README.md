@@ -394,3 +394,8 @@ updates only the example checker. Reading an unavailable response now
 shares the original deadline. A malformed reply still fails immediately.
 
 Manifest SHA-256 340a611d300a5246f67a78055f7da36ddd994e5516f3756fa3e78ec5d012ea55
+
+M-043 R5 follows 6cfc0aaa9c057e03d6eb07576fca2f9be512f52d. The 336-file manifest
+covers the helm sample, button definitions, tests and author guide from the R5 patch on b2278d3. The local training save and launcher are excluded.
+
+Manifest SHA-256 d16d3c1df1a810bdc348a80248cd17557a19cc0ac01562ad337e9368864ce8f8
