@@ -4,6 +4,7 @@
 #include "course.h"
 #include "control.h"
 #include <cassert>
+#include <initializer_list>
 using namespace helm;
 
 int main() {
@@ -23,6 +24,41 @@ int main() {
     assert(input.quit && input.course.exit()==Button::leave);
     input.cancel();
     assert(!input.driving() && !input.waiting() && !input.course.keys.down);
+    input.toggle();
+    input.action(forward,true,false);
+    input.action(forward,false,false);
+    input.ask=false;
+    input.request.begin(2);
+    assert(input.grant(3,first,first,true));
+    assert(input.course.sample(true,false,false,65535,0)==Button::launch);
+    for (auto dir : {right,left,left}) {
+        input.action(dir,true,false);
+        input.action(dir,true,true);
+        input.action(dir,false,false);
+    }
+    assert(input.course.sample(true,false,false,65535,1)==Button::none);
+    assert(input.course.sample(false,true,true,0,2)==Button::starboard);
+    assert(input.course.sample(false,true,true,1,4)==Button::port);
+    assert(input.course.sample(false,true,true,2,6)==Button::port);
+    input.action(brake,true,false);
+    input.suspend(true);
+    assert(!input.action(right,true,false));
+    input.suspend(false);
+    input.action(brake,true,true);
+    assert(input.course.sample(false,true,true,3,8)==Button::none);
+    input.action(brake,true,false);
+    assert(input.course.sample(false,true,true,3,9)==Button::slow);
+    Control tail;
+    tail.course.keys.enter(true);
+    tail.action(forward,true,false);
+    assert(tail.course.sample(true,false,false,65535,0)==Button::launch);
+    tail.action(right,true,false);
+    tail.action(right,false,false);
+    assert(tail.course.sample(false,true,true,7,54)==Button::starboard);
+    assert(tail.course.retired(true,false,true,66)==Button::none);
+    assert(tail.course.retired(false,true,true,66)==Button::none);
+    assert(tail.course.retired(true,true,true,66)==Button::starboard);
+    assert(tail.course.retired(true,true,true,67)==Button::none);
     Request request;
     request.begin(5);
     assert(!request.accept(5,first,first,true));
@@ -61,7 +97,7 @@ int main() {
     for (int a=0;a<360;++a) {
         double rad=a*3.141592653589793/180;
         assert(sector(std::llround(100000*std::cos(rad)),
-                      std::llround(100000*std::sin(rad)))==((a+7)/15)%24);
+                      std::llround(100000*std::sin(rad)))==((a+2)/5)%72);
     }
     Leg leg{1,5,2,2,3,100,-50};
     assert(leg.owns(leg,1,0,true,100,-50));

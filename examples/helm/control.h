@@ -9,25 +9,59 @@ namespace helm {
 struct Control {
     Course course{};
     Request request{};
-    bool ask=false, quit=false;
+    bool ask=false, quit=false, suspended=false;
+    void suspend(bool stop) {
+        if (stop) course.clear_input();
+        suspended=stop;
+    }
     bool driving() const { return course.keys.engaged; }
+    bool active() const { return driving() && !suspended && !quit; }
+    // The same local observer receives mouse or a unified control surface.
+    template<class Look> bool drag(Look& view,float dx,float dy) const {
+        if (!active()) return false;
+        view.drag(dx,dy);
+        return true;
+    }
+    template<class Look> bool wheel(Look& view,float steps) const {
+        if (!active()) return false;
+        view.wheel(steps);
+        return true;
+    }
+    template<class Look> bool home(Look& view,std::uint64_t ms) const {
+        if (!active()) return false;
+        view.home(ms);
+        return true;
+    }
     bool waiting() const { return ask || request.pending; }
     void toggle() {
-        if (driving()) quit=true;
-        else if (!waiting()) ask=true;
+        if (driving()) { quit=true; course.clear_input(); }
+        else if (!waiting()) { course={}; ask=true; }
     }
     bool action(unsigned bit, bool down, bool repeat) {
-        return course.keys.edge(bit,down,repeat,true);
+        if (suspended || quit || (!waiting() && !driving()) ||
+            !bit || bit>right || (bit & (bit-1))) return false;
+        auto& held=course.keys.down;
+        if (!down) {
+            held &= ~bit;
+            if (bit==left || bit==right) course.ramp.observe(0);
+        }
+        else if (!repeat && !(held & bit)) {
+            if (bit==brake) held &= ~forward;
+            if (bit==forward) held &= ~brake;
+            held |= bit;
+            course.press(bit);
+        }
+        return true;
     }
     void cancel() {
-        ask=quit=false;
+        ask=quit=suspended=false;
+        course.clear_input();
         request.cancel();
         course.keys.cancel();
     }
     bool grant(std::uint64_t revision, Seat seat, Seat current, bool idle) {
         if (!request.accept(revision,seat,current,idle)) return false;
-        course={};
-        course.keys.enter(true);
+        course.keys.engaged=true;
         return true;
     }
 };
