@@ -57,20 +57,25 @@ struct Job {
     std::atomic<unsigned> state{0};
     bool ok=false;
 };
-const char* exchange(Job& j){
-    const auto& id=j.request;
-    auto msg=R"({"type":"mis.text.request","request_id":")"+id+
-        R"(","channel":")"+j.channel+"\"}\n";
+inline std::filesystem::path directory(){
     wchar_t file[MAX_PATH]{};
     auto count=GetModuleFileNameW(nullptr,file,MAX_PATH);
-    if(!count || count>=MAX_PATH)return "missing-directory";
+    if(!count || count>=MAX_PATH)return {};
     auto root=std::filesystem::path(file).parent_path();
     for(auto part:{L"mis",L"mailbox"}){
         root/=part;
         auto attr=GetFileAttributesW(root.c_str());
         if(attr==INVALID_FILE_ATTRIBUTES || (attr&FILE_ATTRIBUTE_REPARSE_POINT) ||
-           !(attr&FILE_ATTRIBUTE_DIRECTORY))return "bad-directory";
+           !(attr&FILE_ATTRIBUTE_DIRECTORY))return {};
     }
+    return root;
+}
+const char* exchange(Job& j){
+    const auto& id=j.request;
+    auto msg=R"({"type":"mis.text.request","request_id":")"+id+
+        R"(","channel":")"+j.channel+"\"}\n";
+    auto root=directory();
+    if(root.empty())return "bad-directory";
     auto temp=root/(id+".writing"),request=root/(id+".request"),reply=root/(id+".sent");
     if(j.cancel.load())return "cancelled";
     HANDLE f=CreateFileW(temp.c_str(),GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);

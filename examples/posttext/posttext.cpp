@@ -11,7 +11,13 @@ using namespace mail;
 using Task=std::shared_ptr<Job>;
 std::vector<std::pair<std::string,std::string>> controls;
 const mis_host* api{};
-struct Item { Task pending; std::string last; };
+struct Item {
+    Task pending;
+    std::string last, subscription;
+    HANDLE changes=INVALID_HANDLE_VALUE;
+    bool updated=false;
+    ~Item(){if(changes!=INVALID_HANDLE_VALUE)FindCloseChangeNotification(changes);}
+};
 std::map<std::string,Item,std::less<>> posts;
 DWORD owner{};
 bool live{};
@@ -60,8 +66,42 @@ void receive(Item& item){
     if(!job)return;
     auto state=job->state.load(std::memory_order_acquire);
     if(!state)return;
-    if(state==1)item.last=job->result.body;
+    if(state==1&&!item.updated)item.last=job->result.body;
     job.reset();
+}
+// Arm before publishing the request. A closed page needs no polling.
+void start(Item& item,const std::string& key){
+    auto root=directory();
+    if(root.empty())return;
+    if(item.changes==INVALID_HANDLE_VALUE)
+        item.changes=FindFirstChangeNotificationW(root.c_str(),FALSE,FILE_NOTIFY_CHANGE_FILE_NAME);
+    auto task=request(key);
+    if(!task)return;
+    item.subscription=task->request;
+    item.updated=false;
+    item.pending=std::move(task);
+}
+void latest(Item& item,const std::string& key){
+    if(item.subscription.empty()||item.changes==INVALID_HANDLE_VALUE||
+       WaitForSingleObject(item.changes,0)!=WAIT_OBJECT_0)return;
+    if(!FindNextChangeNotification(item.changes))return;
+    auto root=directory();
+    if(root.empty())return;
+    auto path=root/(item.subscription+".latest");
+    HANDLE f=CreateFileW(path.c_str(),GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_DELETE,
+        nullptr,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
+    if(f==INVALID_HANDLE_VALUE)return;
+    char buf[4097];BY_HANDLE_FILE_INFORMATION info{};DWORD n{};
+    bool valid=GetFileInformationByHandle(f,&info)&&
+        !(info.dwFileAttributes&(FILE_ATTRIBUTE_REPARSE_POINT|FILE_ATTRIBUTE_DIRECTORY))&&
+        !info.nFileSizeHigh&&info.nFileSizeLow<=4096&&
+        ReadFile(f,buf,sizeof buf,&n,nullptr)&&n==info.nFileSizeLow;
+    CloseHandle(f);
+    Reply next;
+    if(valid&&decode(std::string_view(buf,n),item.subscription,key,next)){
+        item.last=std::move(next.body);
+        item.updated=true; // A delayed first response must not roll back a newer edition.
+    }
 }
 void refresh(mis_call* call) noexcept {
     if(!live||GetCurrentThreadId()!=owner||!call||api->scope(call).kind!=4)return;
@@ -72,7 +112,7 @@ void refresh(mis_call* call) noexcept {
         if(found==posts.end())return; // no requests for unseen or undeclared content
         auto& item=found->second;
         receive(item);
-        if(!item.pending)item.pending=request(found->first);
+        if(!item.pending)start(item,found->first);
     }catch(...){}
 }
 }
@@ -86,8 +126,9 @@ extern "C" __declspec(dllexport) const char* control_value(unsigned i) noexcept 
         const auto& key=controls[i].second;
         auto [where,fresh]=posts.try_emplace(key);
         auto& item=where->second;
-        if(fresh)item.pending=request(key);
+        if(fresh)start(item,key);
         receive(item);
+        latest(item,key);
         return item.last.empty()?nullptr:item.last.c_str();
     }catch(...){}
     return nullptr;
