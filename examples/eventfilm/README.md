@@ -10,15 +10,28 @@
 ~~~bat
 python -B -c "import shutil; shutil.copytree('examples/eventfilm/mod','out/cove')"
 ffmpeg -hide_banner -i clip.webm -map 0:v:0 -map 0:a:0 -t 1 -f null -
-python -B eventfilm/import.py clip.webm out/cove/mis/event_videos/buoy.mjf out/cove/gfx/event_pictures/buoy.dds 720 240
+python -B eventfilm/import.py clip.webm out/cove/mis/event_videos/buoy.mjf out/cove/gfx/event_pictures/buoy.dds --window 450 150
 ~~~
 
 第二行检查第一条视频流和第一条音频流能否读出。第三行调用[仓内导入器](../../eventfilm/import.py)，打印 MJF 路径、宽、高、帧数、总字节。它会建目录并覆盖同名输出。换片时两件一起重做。失败时旧文件可能仍在，先在新副本确认成功再替换。
 
 打开生成的 `buoy.dds` 看一眼。缺插件时，玩家会看到这张静图。如果片头从黑场淡入，首帧可能几乎全黑。需要更清晰的静图时，可以把片头裁到合适的画面，再一起生成两件文件。
 
-- **构图**　建议方形像素、横向 3∶1，主体靠中，边缘留给原窗遮罩。源片不必是 3∶1。导入器在指定画布内按比例缩放，缩放尺寸取偶数，居中补黑，不自动裁满。16∶9 在 720×240 上左右留黑，特别宽的片上下留黑。想填满请先自己裁片。
-- **画布与原窗**　宽高各 2–2048，总像素最多 2,097,152，建议用偶数。画布是视频分辨率。导入器把补边后的第一帧在 JPEG 压缩前直接缩成 450×150 RGBA DDS。它不再次等比补边。选 3∶1 可以避免这次缩放改变比例。别用视频原尺寸的静图顶替，可能盖住标题和说明。
+### 按图位导出
+
+`--window 宽 高` 取窗口中原静图的像素尺寸。MJF 和 RGBA DDS 都用这一尺寸。静图来自第一帧压成 JPEG 之前的同一画面，解码后的颜色可能略有差别。宽高各 2–2048，总像素最多 2,097,152。普通事件用 450×150，别用源片尺寸撑大原图。主体靠中，边缘留给遮罩。
+
+- 默认 `--fit contain` 保留完整画面，等比缩放、居中补黑。16∶9 横片放进 450×150 时左右留黑，字幕还能保留。
+- 要填满图框，在命令末尾加 `--fit cover`。它从中间取景，16∶9 放进这两个宽框都会裁掉上下部分。先检查首帧和字幕位置。尺寸落到整数像素时两侧可差一个像素。
+
+自建框也能用同一条源片。以银河网的 540×177 图位为例，下面只生成独立资源。把清单指向 `mis/event_videos/post.mjf`，视频专用 sprite 的 textureFile 指向 `gfx/gir4/post.dds`，保留其他图键共用的原静图。奇数高度照填，不要量旧片去黑边后的区域。自建窗口仍需宿主支持。
+
+~~~bat
+python -B eventfilm/import.py clip.webm out/galaxyinternet/mis/event_videos/post.mjf out/galaxyinternet/gfx/gir4/post.dds --window 540 177
+~~~
+
+旧命令末尾的 `720 240` 仍生成 720×240 影片，首帧固定缩成 450×150。旧画布比例偏离 3∶1 时静图会变形。改用新方式时把这两个数字整体替换为 `--window 宽 高`，不要混写。两种方式均输出 MJF1。
+
 - **时间与声音**　按 30 fps 输出 1–900 帧，至多 30 秒，超出会拒绝。必须有音频流，静音轨可以，完全无轨会失败。第一条音轨转为 48 kHz 双声道有符号 16 位小端 PCM，每帧 1600 对采样即 6400 字节，短则补静音、长则裁到画面长度。需要另一条音轨时先在片源中调整。
 - **容量**　MJF1 含逐帧 JPEG 和 PCM，单文件至多 16 MiB，受检资源快照合计至多 64 MiB。源片体积不能预测输出。不到 30 秒也可能超限，先缩画布或截短片段。循环无需复制帧。
 
@@ -54,7 +67,7 @@ GFX_cove_buoy = { file = "mis/event_videos/buoy.mjf" loop = yes }
 |mis/event_media/cove.txt 的整条映射|`GFX_cove_light = "mis/event_videos/light.mjf"`|
 
 ~~~bat
-python -B eventfilm/import.py clip.webm out/cove/mis/event_videos/light.mjf out/cove/gfx/event_pictures/light.dds 720 240
+python -B eventfilm/import.py clip.webm out/cove/mis/event_videos/light.mjf out/cove/gfx/event_pictures/light.dds --window 450 150
 ~~~
 
 核对新的一对输出，打包时省去旧的 buoy.mjf 和 buoy.dds。不要并启改名前后两份 Mod。接到现有剧情时可去掉示例读档入口和隐藏事件，改由自己的国家事件引用新图键，保留 sprite、清单和生成的两件。
