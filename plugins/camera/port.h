@@ -18,3 +18,12 @@ namespace camera {
 bool cast() noexcept;
 bool track(float distance) noexcept;
 }
+
+namespace camera {
+struct Point { float x, y, z; };
+struct Scene { Point planet, ship; float bow_x, bow_z; };
+struct Pose { Point centre; float distance, pitch, yaw; };
+// Local presentation only. Revalidate the same subjects before every write.
+bool sample(Scene&) noexcept;
+bool compose(const Pose&) noexcept;
+}

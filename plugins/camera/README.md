@@ -40,6 +40,19 @@ hidden_effect = {
 
 例中第 3 秒切到舰尾，第 9 秒还镜。提前结束仍在同一行星调用 `mis_camera_stop = yes`。拍摄不会下单。若事件暂停游戏，恢复游戏时间后船才会移动。完整的原生按钮例见[离港分镜](../../demos/movie/mod/common/inline_scripts/movie/pair.txt)。
 
+## 连续接舰尾
+
+在同一行星和同一选项内提交下面两条效果。先用原版摄像机锁定与行星同系的可见己方单船。船应位于受光半球前方，沿切线附近的开阔航路驶出。动作设计见[离港](../../demos/movie/README.md)。
+
+```pdx
+mis_camera_push = { distance = 158 seconds = 9 }
+mis_camera_stern = { distance = 103 seconds = 4 transition = arc }
+```
+
+可选参数 `transition` 从 arg 读取。省略或写 `cut` 保留行星推进和硬切。`arc` 把第一段解释为从起距到终距的绕行，第二段是陪飞时间。各自距离和秒数范围不变。其他值拒绝整组。开始、停止、单次还镜和世界失效沿用原组合。没有新增脚本作用域或宿主 ABI。
+
+[arc.h](arc.h) 从初始星船连线取方位和仰角。锁定绕行侧后，每次把舰艏反方向展开到距离上次最近的一圈。镜头中心跟随实时船位，并逐渐消除横向偏移。距离在对数空间缓入缓出。角度和距离在陪飞边界收敛到同一个舰尾姿态，只留下真实航行和转向的运动。这里不做航路推演、穿模检测或转场剪接，急转、跃迁、遮挡和异常船位仍需作者处理。
+
 ## 试用
 
 把 mod 目录装为本地 Mod，外部描述文件沿用 descriptor.mod 内容并补上对应 path。启用 Mod 和配套插件，在单人局读取有母星的存档。左侧事件选项分别提供远近连拍、单独远景、还镜和关闭。点连拍，3 秒内点还镜，等待 9 秒后再点连拍并看完整组。关闭也请求还镜。预设、事件重开和选项都在 [事件脚本](mod/events/mislens.txt) 里。卸载时同时禁用示例 Mod，避免未知效果。
@@ -60,10 +73,15 @@ expect_words(camera.dll [=[
 
 begin 失败应无残留，pose 失败会请求 finish，finish 即使无法还原也要释放，discard 仅作世界失效清理。提供方应记录失败，不能在失去授权或世界变更后回写。镜头与驾驶共享时需要提供方仲裁。船体跟拍的本地接口见下。
 
-舰尾分镜还需要提供方在 `namespace camera` 内实现 [port.h](port.h) 的两个方法。它们只在本地呈现更新中工作。
+舰尾分镜还需要提供方在 `namespace camera` 内实现 [port.h](port.h) 的方法。它们只在本地呈现更新中工作。
 
 * `bool cast() noexcept` 在首帧、`begin` 改变焦点之前调用一次。读取原生锁定，核验己方、可见和单船条件，记住当前世界代次和完整船引用。不要移动镜头或另存视角。失败返回 false，整段取消，不调用 `begin` 或 `finish`。若随后 `begin` 失败，提供方也须清理选角状态。
-* `bool track(float distance) noexcept` 在第二镜每次更新代替 `pose`。首次用已记住的船调用下文的 `follow.stern({world, ship}, distance, .45f)`，随后每帧（含首次）调用 `follow.update(view)`，核验同一船体并跟随。不要重读此时的行星焦点选船。跟拍失败或失去主体时返回 false，插件立即结束拍摄并调用 `finish`。
+* `bool track(float distance) noexcept` 用于硬切。在第二镜每次更新代替 `pose`。首次用已记住的船调用下文的 `follow.stern({world, ship}, distance, .45f)`，随后每帧（含首次）调用 `follow.update(view)`，核验同一船体并跟随。不要重读此时的行星焦点选船。跟拍失败或失去主体时返回 false，插件立即结束拍摄并调用 `finish`。
+
+连续模式仍先 cast 和 begin，但从首帧到最后一次陪飞更新都调用下面两个方法，不再调用 pose 或 track。
+
+* `bool sample(Scene&) noexcept` 同一呈现线程读取同一星系内的行星与完整船引用，逐次核验授权、所有权、可见性和代次。提供同一坐标系的两者中心及船模前向水平分量，按下文 bow 的约定。无法取到有效数据即返回 false。
+* `bool compose(const Pose&) noexcept` 在首帧显示前解除原生焦点对中心的覆盖，同一次更新设置当前及目标状态。centre 为世界坐标，distance 为缩放距离，pitch 为向下俯角，yaw 从 +Z 向 +X 指向相机所在方向，均为弧度。允许跨越 ±π，按等价方向写入，避免在边界按数值长弧插值。拍摄中不再切换焦点。失败返回 false，由插件统一还镜。
 
 切镜时沿用行星 `begin` 保存的原视角。提供方应让内层跟拍共用外层占用，避免重复保存或还镜。到时、停止或跟拍失败都由外层 `finish` 统一解除跟拍、归还一次并清理选角。世界失效时由 `discard` 清理，不写回旧视角。
 

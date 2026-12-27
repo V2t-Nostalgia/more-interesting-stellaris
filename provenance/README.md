@@ -422,3 +422,10 @@ covers the reviewed candidate from bb6afa1 (2 paths including removals).
 M-042.patch SHA-256 3bbc07111580ff5a27829335e12bbace14970c543a79f0aedfbc78a6b4cdb7a4
 
 Manifest SHA-256 9abd7b30a224b85de6b8401558d31afc858e4564a12359dd698f74382be276a1
+
+M-044 R5 follows acd800b2d8b6fa087537acb138d09261684d27cf. The 339-file manifest
+covers the reviewed candidate from bb6afa1 (9 paths including removals).
+camera-arc.patch SHA-256 db00409a8519d5e4e8768b24ce3273465f3dc89f1bee547f251fdb61a538ed5f
+movie-departure.patch SHA-256 dbafdfde7855752b8c367c5eddcd25633aabaa5054db30ae80ca9c832d8844f2
+
+Manifest SHA-256 f5bdd6b51fab139a09167807af145db625e243b32a8b6ffd9159f1a9a52f9a35

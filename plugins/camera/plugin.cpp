@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #define MIS_BUILD_PLUGIN
 #include "port.h"
+#include "arc.h"
 #include <charconv>
 #include <chrono>
 #include <cstring>
@@ -14,6 +15,8 @@ struct Shot {
     mis_ref planet{};
     Push first{}, second{};
     bool playing{}, cancel{}, stern{};
+    bool continuous{};
+    camera::Arc arc{};
     Clock::time_point start{};
 } shot;
 
@@ -61,6 +64,15 @@ void stern(mis_call* call) {
     }
     shot.second = next;
     shot.stern = true;
+    const char* mode = host->arg(call, "transition");
+    if (mode && std::strcmp(mode, "cut")) {
+        if (std::strcmp(mode, "arc")) {
+            host->log(call, "mis_camera_stern transition must be cut or arc");
+            shot = {};
+            return;
+        }
+        shot.continuous = true;
+    }
 }
 void stop(mis_call* call) {
     auto p = host->scope(call);
@@ -85,6 +97,16 @@ void frame(void*) {
     // Both segments share the original view and one continuous clock.
     const double elapsed = std::chrono::duration<double>(Clock::now() - shot.start).count();
     if (elapsed >= shot.first.seconds + shot.second.seconds) return release();
+    if (shot.continuous) {
+        camera::Scene scene{};
+        camera::Pose pose{};
+        if (!camera::sample(scene) ||
+            !shot.arc.evaluate(scene, static_cast<float>(elapsed / shot.first.seconds),
+                               static_cast<float>(shot.first.distance),
+                               static_cast<float>(shot.second.distance), pose) ||
+            !camera::compose(pose)) release();
+        return;
+    }
     const bool second = elapsed >= shot.first.seconds;
     const auto& segment = second ? shot.second : shot.first;
     if (second && shot.stern) {

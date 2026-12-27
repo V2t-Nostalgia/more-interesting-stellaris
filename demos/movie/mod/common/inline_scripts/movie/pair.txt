@@ -165,6 +165,44 @@ country_event = {
     desc = $CARD$
     immediate = { log = "MOVIE OPEN $LAUNCH$ [movie_subject.GetName]" }
     option = {
+        name = movie_arc
+        custom_gui = "movie_wide_btn"
+        hidden_effect = {
+            log = "MOVIE arc"
+            home_planet = {
+                mis_camera_push = { distance = 158 seconds = 9 }
+                mis_camera_stern = { distance = 103 seconds = 4 transition = arc }
+            }
+            country_event = { id = movie_home.$SAIL$ }
+        }
+    }
+    option = {
+        name = movie_choose_cut
+        custom_gui = "movie_near_btn"
+        hidden_effect = { country_event = { id = movie_home.$CUT$ } }
+    }
+    option = {
+        name = movie_return
+        custom_gui = "movie_return_btn"
+        default_hide_option = yes
+        hidden_effect = {
+            log = "MOVIE return"
+            home_planet = { mis_camera_stop = yes }
+            country_event = { id = movie_home.$EDIT$ }
+        }
+    }
+}
+
+country_event = {
+    id = movie_home.$CUT$
+    is_triggered_only = yes
+    diplomatic = yes
+    custom_gui = "movie_desk"
+    picture_event_data = { portrait = root room = default_room }
+    title = movie_title
+    desc = movie_cut_prompt
+    immediate = { log = "MOVIE OPEN $CUT$ [movie_subject.GetName]" }
+    option = {
         name = movie_roll
         custom_gui = "movie_replay_btn"
         hidden_effect = {

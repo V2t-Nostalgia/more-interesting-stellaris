@@ -4,7 +4,7 @@
 #include "follow.h"
 #include <cassert>
 #include <string>
-struct mis_call { mis_ref ref; const char* dist; const char* seconds; const char* queue{}; };
+struct mis_call { mis_ref ref; const char* dist; const char* seconds; const char* queue{}; const char* transition{}; };
 int begins, writes, restores, lost, errors;
 bool reject;
 float zoom;
@@ -15,6 +15,13 @@ bool begin(mis_ref p) noexcept { calls += 'B'; ++begins; return !reject && p.kin
 bool pose(float d) noexcept { calls += 'P'; ++writes; zoom = d; return d >= 60 && d <= 800; }
 bool finish() noexcept { calls += 'F'; ++restores; return true; }
 void discard() noexcept { calls += 'D'; ++lost; }
+Pose output;
+bool sample(Scene& s) noexcept {
+    calls += 'S';
+    s = {{0,-150,200}, {0,6,0}, -.8f,.6f};
+    return true;
+}
+bool compose(const Pose& p) noexcept { calls += 'A'; output=p; return true; }
 bool cast() noexcept { calls += 'C'; return can_cast; }
 bool track(float distance) noexcept {
     assert(distance == 125.f);
@@ -36,6 +43,7 @@ int main() {
     };
     h.scope = [](mis_call* c) { return c->ref; };
     h.arg = [](mis_call* c, const char* key) {
+        if (!std::strcmp(key, "transition")) return c->transition;
         if (!std::strcmp(key, "queue")) return c->queue;
         return !std::strcmp(key, "distance") ? c->dist : c->seconds;
     };
@@ -133,6 +141,43 @@ int main() {
     tick(nullptr); tick(nullptr);
     assert(calls == "CBPTF" && !shot.planet.kind);
     can_track = true;
+
+    // A continuous move never re-enters begin or snaps to native ship focus.
+    calls.clear();
+    ship.transition = "arc";
+    start(&wide); append_stern(&ship); tick(nullptr);
+    assert(calls == "CBSA" && std::abs(camera::output.distance - 180) < .01f);
+    shot.start -= std::chrono::seconds(3);
+    tick(nullptr);
+    auto tailPose = camera::output;
+    assert(std::abs(tailPose.distance - 125) < .001f);
+    assert(std::abs(tailPose.yaw - std::atan2(.8f,-.6f)) < .001f);
+    shot.start -= std::chrono::seconds(5);
+    tick(nullptr);
+    assert(camera::output.yaw == tailPose.yaw);
+    shot.start -= std::chrono::seconds(1);
+    tick(nullptr); tick(nullptr);
+    assert(calls == "CBSASASAF" && !shot.planet.kind);
+    assert(std::abs(camera::Arc::near_angle(3.14f,-3.14f) - 3.14f) < .004f);
+    calls.clear();
+    start(&wide); append_stern(&ship); tick(nullptr); cancel(&wide);
+    tick(nullptr); tick(nullptr);
+    assert(calls == "CBSAF");
+    calls.clear();
+    camera::Arc crossing;
+    camera::Scene moving{{0,0,0}, {1,10,-100}, -.001f,1};
+    camera::Pose left{}, right{};
+    assert(crossing.evaluate(moving, 1, 158, 103, left));
+    moving.ship.x += 1;
+    moving.bow_x = .001f;
+    assert(crossing.evaluate(moving, 1.1f, 158, 103, right));
+    assert(std::abs(left.yaw - right.yaw) < .003f);
+    assert(right.centre.x == left.centre.x + 1);
+    moving.bow_x = moving.bow_z = 0;
+    assert(!crossing.evaluate(moving, 1.2f, 158, 103, right));
+    ship.transition = "bad";
+    start(&wide); append_stern(&ship); tick(nullptr);
+    assert(calls.empty() && !shot.planet.kind);
 
     struct View {
         bool live = true, visible = true, focused = true, occupied = false;
