@@ -550,3 +550,8 @@ M-029 R50 follows cc08fa169db91232e8d9575cb5cb7b9728c71cda. The 407-file manifes
 product.patch SHA-256 1086fa72cab49abc085cec4f1416e15b2963339ebd8c719ee61e6c23f47614ce
 
 Manifest SHA-256 d8627d9372883d29e68a8bba1a9bc1cc270c48947f15b8e987ae0749f70d1c5c
+
+M-032 R6 follows 40741455b94490ec7fec60bc731c2abc084f89f8. The 409-file manifest includes 2 reviewed paths from 401190c with follow R5.
+bindings.patch SHA-256 e3b69dfa8f262751728db4a82a128eda2cc7dc6a4b62c0f4c8e027dae14edd94
+
+Manifest SHA-256 37e1819c2f462d2c95f6334467d9bf75ca8e3db53208d86c153a1ad00c07c2dd
