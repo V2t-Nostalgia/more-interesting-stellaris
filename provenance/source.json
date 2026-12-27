@@ -143,6 +143,8 @@
   "demos/galaxyinternet/directory/example/orchard/localisation/simp_chinese/orchard_l_simp_chinese.yml": "36a2f806e338928237ffd3102422f24c688e04d7a0df055eeb4c550741c9a739",
   "demos/galaxyinternet/directory/example/orchard/site.json": "c99e8b1255399eef6d14f7f3b35d1320a6c8360fe6a346caebd3f11d51b102b4",
   "demos/galaxyinternet/directory/test_directory.py": "4f81a4970d05436f2cc4746617cc60c57dd04beac0c4e5e312cd4d3d5ad6b0c7",
+  "demos/galaxyinternet/film-directory/README.md": "4445d4385c92e1f449d4bd1d2f9251914767e989cbffc6450c1c3a599d275c6b",
+  "demos/galaxyinternet/film-directory/compose.py": "05348be08738138b8177f077402566dfa1528ff540db5fb254d7e939cf1a693f",
   "demos/galaxyinternet/news/JOINT.md": "9e16e57ef7009f97df536a5d7f14de5543fc8095073e46929a3493a2b111f6d2",
   "demos/galaxyinternet/news/README.md": "e01af9c853691de33f56009833adbcf5b51763144cf93cb8d5959f3d5feb502d",
   "demos/galaxyinternet/news/contact.txt": "3ebb04a63c12873b5697de997d0cfde651fe538f4f7c60625fa6fbe7a6faaefe",
