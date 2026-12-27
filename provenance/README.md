@@ -510,3 +510,8 @@ M-041 R6 follows cadfd0cc5b2e29d3c5b313e00cbdaf3c75d5ea4b. The 388-file manifest
 submit.patch SHA-256 52dd50b5324923f071b0e23135c48a7d04181554f94b7261b5a3f2340517f5f9
 
 Manifest SHA-256 26176d865614e5a31b22e0fd105ec2b058d87a5676793209ffc8b69b2bc0b2e8
+
+M-046 R8 follows ca0e58130d1f457ccc900bef5d60d8e2ee5e2d25. The 390-file manifest includes 2 reviewed paths from 7586244 with M-041 R5 and R6.
+story-results.patch SHA-256 572a96fbe516ee3efcc3fd213f3cfca12237d5ca911b448f907906485e771eb7
+
+Manifest SHA-256 f514f922129bd83eda7d87642b0b5e9902540380bef56e2bb0852942c8beea5c
