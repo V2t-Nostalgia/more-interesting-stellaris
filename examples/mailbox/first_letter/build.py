@@ -26,7 +26,7 @@ def build(out):
     # Keep the original request validation, atomic publication and stop protocol.
     original = (HERE.parent / 'responder.py').read_text('utf-8-sig')
     head, start, tail = original.partition('def generate(nonce,ch):')
-    _, end, rest = tail.partition('def run(box,stop):')
+    _, end, rest = tail.partition('def run(')
     if not start or not end:
         raise ValueError('use the matching mailbox responder')
     response = f'''def generate(nonce,ch):

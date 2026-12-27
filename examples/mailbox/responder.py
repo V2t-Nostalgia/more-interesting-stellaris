@@ -32,7 +32,7 @@ def generate(nonce,ch):
     return dict(type="mis.mailbox.response",request_id=nonce,channel=ch,
                 body=heading+" "+mark,image=dict(width=16,height=12,rgba=data.hex()))
 
-def run(box,stop):
+def run(box,stop,channels=None):
     box=box.absolute()
     if not box.is_dir() or box.resolve()!=box:
         raise ValueError("expected a private local inbox")
@@ -40,7 +40,11 @@ def run(box,stop):
         for p in box.glob("*.request"):
             out=p.with_suffix('.sent')
             if out.exists():continue
-            nonce,ch=parse(p)
+            try:
+                nonce,ch=parse(p)
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
+            if channels is not None and ch not in channels:continue
             received=time.monotonic_ns()
             msg=generate(nonce,ch)
             tmp=p.with_suffix(".pending")
@@ -54,13 +58,16 @@ if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument('inbox',type=Path)
     ap.add_argument('--until-eof',action='store_true')
+    ap.add_argument('--channel',action='append',help='approved channel, repeat for each shared-inbox assignment')
     args=ap.parse_args()
+    if args.channel and any(not re.fullmatch("[a-z0-9_-]{1,48}",ch) for ch in args.channel):
+        ap.error("invalid or unsupported channel")
     stop=threading.Event()
     if args.until_eof:
         def watch():
             sys.stdin.buffer.read()
             stop.set()
         threading.Thread(target=watch,daemon=True).start()
-    try:run(args.inbox,stop)
+    try:run(args.inbox,stop,args.channel)
     except KeyboardInterrupt:pass
 

@@ -33,7 +33,7 @@ cmake --build out --parallel 1
 python -B -X utf8 sample/responder.py D:/PrivateSession/game/mis/mailbox
 ```
 
-最后一行需要本场游戏私有的空目录，位于程序旁 mis/mailbox。只启动一个本地应答进程，退出时 Ctrl+C。sample 的 generate 是样站逻辑，换成自己的键和内容即可。每次新会话使用新目录，避免共享给其他用户。请求号只作关联，不提供身份认证。
+最后一行需要本场游戏私有的空目录，位于程序旁 mis/mailbox。单独运行只启动一个本地应答进程，多作者同局请用[按频道分配](../../demos/galaxyinternet/playset/README.md#同一目录里的信件和帖子)，退出时 Ctrl+C。sample 的 generate 是样站逻辑，换成自己的键和内容即可。每次新会话使用新目录，避免共享给其他用户。请求号只作关联，不提供身份认证。
 
 ## 运行条件
 

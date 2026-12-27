@@ -61,3 +61,22 @@
 4. 纯离线自测可运行下行。测试用临时夹具，不运行作者程序。
 
        python -I -B demos/galaxyinternet/playset/test_build.py out/gi -v
+
+## 同一目录里的信件和帖子
+
+信件和帖子可以各用一个进程。以下命令演示两个已获准的仓库示例，分别在两个终端运行，路径指向同一局新建的私有空目录。单独使用原示例可省略频道参数。共用目录时每个进程都要明确分配频道。
+
+~~~text
+python -I -B -u -X utf8 examples/mailbox/responder.py D:/PrivateSession/game/mis/mailbox --channel=harbor_news
+python -I -B -u -X utf8 examples/posttext/sample/responder.py D:/PrivateSession/game/mis/mailbox --channel=lin.departure --channel=shen.watch
+~~~
+
+信箱只收 mis.mailbox.request，帖子只收 mis.text.request。两位帖子作者分别运行自己的脚本，各传自己的一组频道。相同作者的多个控件可以共用频道。同类频道只交给一个作者。给灯塔生成的程序传它自己的 lantern_watch。单独运行用 Ctrl+C 退出，装配方代启时沿用独立标准输入和 --until-eof。不要同时手动再开一份。
+
+装配方可从可信工具目录导入 [peer_args](peer_args.py)。它复用本目录 build.merge，返回每个程序追加的参数列表，不执行程序。对这两个示例，在启动任何进程前完成以下检查。
+
+1. 从已核准且实际启用的资源清单按顺序取 mod_resources 行作为 active。staged 是投放前已核对的相对路径到字节映射，例如 mod/inbox/mis/mailbox.txt。peers 是作者包目录名到待运行脚本字节的映射。既有 assemble_review 可提供已核的帖子资源和程序。另行核对信箱包。不要从合并后的控件表推断作者。
+2. 独立保存 approved，键为作者包目录名，值为三元组（声明相对路径，声明 SHA-256，程序 SHA-256）。路径为 mis/mailbox.txt 或 mis/controls.txt。按实际内容与权限逐项批准，不从待审包自动生成批准。每个启用的声明包对应一个程序，当前信箱只支持一份声明。
+3. 调用 peer_args(active, staged, peers, approved)，整表成功后只启动返回的作者项。使用已核对的脚本字节、固定解释器、独立参数列表和独立日志。原有不接受 --channel 的站点脚本保持原启动方式，混用前须确认其能跳过异类请求且无归属重叠。
+
+请求号和频道不提供安全隔离。只允许可信的协作进程访问此目录。留存 .request 与 .sent 到会话结束，不回收编号。收到别人的请求不改、不删、不代答。停掉一家后其他进程仍只收各自的频道。
