@@ -16,13 +16,17 @@ function(expect_words dll rows)
 endfunction()
 set(declared "")
 set(cases "")
-expect_words(hello.dll [=[
-    {"mis_hello",false,2,"message:string"},
-    {"mis_is_hello",true,2,"message:string"}
-]=])
-expect_words(convoy.dll [=[
-    {"convoy_resupply",false,64,""}
-]=])
+if(TARGET hello)
+    expect_words(hello.dll [=[
+        {"mis_hello",false,2,"message:string"},
+        {"mis_is_hello",true,2,"message:string"}
+    ]=])
+endif()
+if(TARGET convoy)
+    expect_words(convoy.dll [=[
+        {"convoy_resupply",false,64,""}
+    ]=])
+endif()
 if(MIS_MAILBOX)
     expect_words(notice.dll [=[
         {"mis28_local_notice",false,4,"point:string",false,true,true},

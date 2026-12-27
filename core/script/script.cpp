@@ -4,6 +4,7 @@
 #include <atomic>
 #include <cstring>
 #include <string>
+#include <map>
 #include <vector>
 
 struct mis_script_handle { unsigned char reserved; };
@@ -30,6 +31,7 @@ struct State {
     bool busy{};
     std::vector<Entry> entries;
     std::vector<Target> actions;
+    std::map<std::pair<uintptr_t,uint64_t>,const void*> scenes;
 };
 // Foreign threads have no provider or current database.
 thread_local State s;
@@ -50,6 +52,7 @@ uint32_t kind(const char* p) noexcept {
     return 0;
 }
 void clear() noexcept {
+    s.scenes.clear();
     s.phase=Phase::empty;
     for(auto& e:s.entries)if(e.code)s.svc.drop(e.code);
     s.entries.clear();
@@ -164,8 +167,41 @@ bool begin_world(uint64_t id) noexcept {
     s.phase=Phase::world;
     return true;
 }
+namespace {
+const void* scene(bool arm) noexcept {
+    if(localDepth || s.busy || s.phase!=Phase::world || !s.svc.identity)return nullptr;
+    Guard guard;
+    const auto f=s.svc.current();
+    if(!allowed(f,f.subject,true) || !s.svc.alive(f.subject,s.last))return nullptr;
+    const auto raw=s.svc.identity(f.subject);
+    if(raw==UINT32_MAX)return nullptr;
+    const auto key=std::pair{f.publisher,(uint64_t(f.subject.kind)<<32)|raw};
+    if(arm){
+        for(const auto& e:s.entries)
+            if(e.route==f.route && e.type==MIS_EFFECT && e.kind==f.subject.kind){
+                try{return s.scenes.emplace(key,f.route).second?f.route:nullptr;}
+                catch(...){return nullptr;}
+            }
+        return nullptr;
+    }
+    // A trusted synchronized completion or cancellation consumes once.
+    auto it=s.scenes.find(key);
+    if(it==s.scenes.end())return nullptr;
+    auto route=it->second;
+    s.scenes.erase(it);
+    return route;
+}
+}
+bool arm_scene() noexcept {return scene(true)!=nullptr;}
+const void* take_scene() noexcept {return scene(false);}
+void forget_scene(const void* route) noexcept {
+    for(auto i=s.scenes.begin();i!=s.scenes.end();)
+        if(i->second==route)i=s.scenes.erase(i);
+        else ++i;
+}
 bool end_world() noexcept {
     if(s.busy || localDepth || s.phase!=Phase::world)return false;
+    s.scenes.clear();
     s.phase=Phase::sealed;
     return true;
 }
@@ -176,5 +212,3 @@ bool reset() noexcept {
     return true;
 }
 }
-
-

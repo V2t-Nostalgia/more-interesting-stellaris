@@ -619,3 +619,7 @@ Manifest SHA-256 0d24192bf6600d7f7f7b502c05869a9a57b98f02407d31a0127629d4ecda317
 M-056 R3 follows d98b1d7125a3fe5269dbf1bc7d3396eeeae6d92a. Install the SDK range reader and standalone multi-stream player. 15 files from media-v3.patch, 445 entries total.
 Patch SHA-256 442b56750a9d7e04ca810237476d85ef2f712913f5b6bef38ba5811cff55dfa6
 Manifest SHA-256 6c892eb711f6aebde54491006e82095776ba61248ef59f9c0e239d4d3656cfd5
+
+M-064 R4 follows 61550eaa576f8badfc0fdfe32ed6287f66699559. Install combined script and media SDK without camera or demo dependencies. 44 files from standalone-language.patch, 481 entries total.
+Patch SHA-256 adab96881063e1c1b057d69447b9b5d289d51ecf762efbfea10b8fc6afbeb023
+Manifest SHA-256 89f91dd216b21bdc3065a92880c29e9edea63ed5b28053d96b4c3290b5440ebe

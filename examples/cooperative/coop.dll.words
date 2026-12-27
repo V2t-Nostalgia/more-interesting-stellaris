@@ -1,0 +1,6 @@
+trigger coop_funded planet|budget:int request:block
+effect coop_grant planet|target:string amount:string minimum:int effect:block
+effect mis_each_landmark planet|effect:block
+effect coop_ballot planet|on_finished:block
+effect coop_count planet|
+effect coop_cancel planet|

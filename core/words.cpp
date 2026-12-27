@@ -15,7 +15,19 @@
 #include <sstream>
 #include <string>
 
-#include "call.h"
+#include "item_at.h"
+#include "param_check.h"
+#ifdef MIS_LANGUAGE_SOURCE
+#include "language_source.h"
+#include "script/domains.h"
+#include <fstream>
+#include <filesystem>
+#endif
+#include <mis/language.hpp>
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 #if defined(MIS_WITH_life) && defined(MIS_WITH_refs) && defined(MIS_WITH_script)
 #define MIS_WORD_BORROW
 #include "refs/word_scope.h"
@@ -93,6 +105,11 @@ struct Word {
     text_source::Publisher publisher{};
     uint64_t registration{};
     bool world_effect{}, page{};
+#ifdef MIS_LANGUAGE_SOURCE
+    std::string declared{};
+    bool sync{};
+    mis_plan_fn plan{};
+#endif
     Slot factory[2]{};
     Slot methods[30]{};
 };
@@ -146,6 +163,9 @@ void add(const mis_word* spec, Run run, Test test, Getter get=nullptr) {
     if (!mask) { rejected=true; return diagnostic("missing scope"); }
     pending->push_back({spec->name, spec->doc ? spec->doc : "", mask,
                      spec->params ? spec->params : "", run, test, get});
+#ifdef MIS_LANGUAGE_SOURCE
+    pending->back().declared=spec->scopes;
+#endif
 }
 
 void log_message(mis_call* call, const char* text) {
@@ -213,11 +233,27 @@ void execute(Object* self, const Scope* scope) {
     if(!item.word->run || self->methods!=item.word->methods)return;
     refs::Site site(script::Origin::sync_effect,self,scope,item.word->publisher,item.word->name);
 #endif
-    if (item.positive && scope && (item.word->scopes & scope->kind)) {
+    if (item.args.valid && item.positive && scope && (item.word->scopes & scope->kind)) {
 #ifdef MIS_WITH_life
         if (item.word->world_effect && !life::current()) return;
         if (item.word->page && (!item.word->run || self->methods!=item.word->methods ||
             !page_fill::allows(item.word->publisher,item.word->name,self,scope,scope->kind,scope->id,item.args))) return;
+#endif
+#ifdef MIS_LANGUAGE_SOURCE
+        if(item.word->sync){
+            if(!script::domain(scope->kind) || scope->id==UINT32_MAX || life::word_depth)return;
+            if(refs::source.accepts(scope->kind)){
+                dispatch(item,scope,[&](mis_call& c){
+                    language::invoke(self,scope,item.word->publisher,&c,item.word->run);
+                    return true;
+                });
+                return;
+            }
+            Dispatch guard;
+            mis_call call{{uint32_t(scope->kind),scope->id},item.args};
+            language::invoke(self,scope,item.word->publisher,&call,item.word->run);
+            return;
+        }
 #endif
         dispatch(item,scope,[&](mis_call& c){item.word->run(&c);return true;});
     }
@@ -229,40 +265,24 @@ bool evaluate(Object* self, const Scope* scope) {
     if(!item.word->test || self->methods!=item.word->methods)return false;
     refs::Site site(script::Origin::sync_trigger,self,scope,item.word->publisher,item.word->name);
 #endif
-    if (!scope || !(item.word->scopes & scope->kind)) return false;
+    if (!item.args.valid || !scope || !(item.word->scopes & scope->kind)) return false;
     return dispatch(item,scope,[&](mis_call& c){return (item.word->test(&c)!=0)==item.positive;});
 }
 
-// Reader exposes the current pair to the block visitor. Copy both strings
-// before the next token. The game owns all token storage.
-bool pair(Object* self, const unsigned char* reader, uint32_t, uint64_t) {
-    const char *key, *value;
-    std::memcpy(&key, reader + engine.reader_key, sizeof key);
-    std::memcpy(&value, reader + engine.reader_value, sizeof value);
-    if (key && value) instances.at(self).args.values[key] = value;
-    return true;
-}
+#include "ordered.inc"
 
 bool validate_block(Object* self) {
-    const auto& item = instances.at(self);
-    std::istringstream params(item.word->params);
-    for (std::string field; params >> field;) {
-        if (auto colon = field.find(':'); colon != std::string::npos) field.resize(colon);
-        if (!item.args.values.count(field)) {
-            mis_call call{{}, item.args};
-            log_message(&call, ("missing parameter " + field).c_str());
-            return false;
-        }
-    }
-    return true;
+    return instances.at(self).args.valid;
 }
-
 using Destroy = void* (*)(Object*, unsigned);
 void* destroy(Object* self, unsigned flags) {
     auto& item = instances.at(self);
     auto original = item.word->run ? engine.effect_table : engine.trigger_table;
 #if defined(MIS_WORD_BORROW) && defined(MIS_PLANET_START)
     if(refs::source.sites)refs::source.sites.destroyed(self);
+#endif
+#ifdef MIS_LANGUAGE_SOURCE
+    language::forget(self);
 #endif
     instances.erase(self);
     self->methods = original;
@@ -271,6 +291,7 @@ void* destroy(Object* self, unsigned flags) {
 
 bool read(Object* self, void* reader, uint64_t scopes) {
     auto& item = instances.at(self);
+    item.args={};
     String where{};
     engine.location(reader, &where);
     item.args.location.assign(where.data(), where.length);
@@ -298,11 +319,36 @@ bool read(Object* self, void* reader, uint64_t scopes) {
         temp->methods = methods;
         auto& parsed = instances[temp];
         engine.read_block(temp, reader, scopes);
-        item.args.values = std::move(parsed.args.values);
+        parsed.args.location=std::move(item.args.location);
+        item.args=std::move(parsed.args);
         instances.erase(temp);
         temp->methods = engine.effect_table;
         reinterpret_cast<Destroy>(temp->methods[0])(temp, 1);
     }
+    if (!item.args.valid) {
+        mis_call call{{},item.args};
+        log_message(&call,"invalid parameter block");
+        return false;
+    }
+    {
+        item.args.valid=param::ordered(item.word->name,item.word->params,item.args.items,item.args.location,
+          [&](const std::string& location,const std::string& reason) {
+            Arguments where{}; where.location=location;
+            mis_call c{{},where};
+            log_message(&c,reason.c_str());
+          });
+    }
+#ifdef MIS_LANGUAGE_SOURCE
+    mis_call loading{{},item.args};
+    if (item.args.valid && item.word->plan &&
+        !language::record(self,&loading,item.word->plan,item.word->scopes,scopes)) {
+        item.args.valid=false;
+        mis_call call{{},item.args};
+        log_message(&call,(item.word->name + ": invalid synchronous block").c_str());
+    }
+#endif
+    // A complete block has been consumed. An invalid trigger must remain false,
+    // not vanish from the surrounding condition as an unread token.
     return true;
 }
 
@@ -319,6 +365,14 @@ Object* create(Factory* factory) {
 }
 } // namespace
 
+#ifdef MIS_LANGUAGE_SOURCE
+bool language::registered(const void* node,life::Entry pub,uint64_t kind) noexcept {
+    auto i=instances.find(static_cast<Object*>(const_cast<void*>(node)));
+    if(i==instances.end())return false;
+    const auto* w=i->second.word;
+    return w && w->sync && w->publisher==pub && script::domain(kind) && (w->scopes & kind);
+}
+#endif
 text_source::Publisher text::publisher(std::string_view key,uint64_t registration) noexcept {
     if(!collecting && registration && !services::closed())
         for(const auto& w:words)

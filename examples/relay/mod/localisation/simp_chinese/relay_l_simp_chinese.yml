@@ -1,0 +1,3 @@
+﻿l_simp_chinese:
+ relay_dispatch:0 "接力发报"
+ relay_dispatch_desc:0 "从地面站发报，经政府转发给一支机动舰队，检查各站签收。"

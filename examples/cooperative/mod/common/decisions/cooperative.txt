@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: MIT
+cooperative = {
+    owned_planets_only = yes
+    important = yes
+    icon = decision_resources
+    resources = { category = decisions }
+    potential = { is_multiplayer = no exists = owner owner = { is_ai = no } }
+    effect = {
+        hidden_effect = {
+            log = "COOP council [This.GetName]"
+            if = {
+                limit = {
+                    coop_funded = {
+                        budget = 7
+                        request = { cost = 3 approved = yes }
+                        request = { cost = 9 approved = no }
+                        request = { cost = 4 approved = yes }
+                    }
+                }
+                log = "COOP funded"
+                coop_ballot = { on_finished = { set_planet_flag = coop_aborted } }
+                coop_cancel = yes
+                coop_count = yes
+                if = { limit = { has_planet_flag = coop_aborted } log = "COOP WRONG cancel" }
+                else = { log = "COOP cancellation clean" }
+                save_event_target_as = coop_port
+                coop_ballot = { on_finished = { set_variable = { which = coop_votes value = 7 } } }
+                coop_count = yes
+                if = { limit = { check_variable = { which = coop_votes value = 7 } } log = "COOP ballot counted" }
+                coop_grant = {
+                    target = event_target:coop_port
+                    amount = var:coop_votes
+                    minimum = 7
+                    limit = { is_capital = yes }
+                    effect = {
+                        set_planet_flag = coop_delivery
+                        owner = { add_resource = { food = 25 } }
+                    }
+                }
+                if = {
+                    limit = { has_planet_flag = coop_delivery }
+                    log = "COOP delivery confirmed [This.GetName]"
+                    remove_planet_flag = coop_delivery
+                }
+                set_variable = { which = coop_votes value = 2 }
+                coop_grant = {
+                    target = this amount = var:coop_votes minimum = 7
+                    effect = { set_planet_flag = coop_denied }
+                }
+                if = { limit = { has_planet_flag = coop_denied } log = "COOP WRONG" }
+                else = { log = "COOP below minimum" }
+                coop_count = yes
+                if = { limit = { check_variable = { which = coop_votes value = 2 } } log = "COOP consumed once" }
+                clear_variable = coop_votes
+                mis_each_landmark = {
+                    limit = { is_star = yes }
+                    effect = { set_planet_flag = coop_surveyed }
+                }
+                solar_system = { star = {
+                    if = {
+                        limit = { has_planet_flag = coop_surveyed }
+                        log = "COOP survey [This.GetName]"
+                        remove_planet_flag = coop_surveyed
+                    }
+                } }
+            }
+            else = { log = "COOP insufficient" }
+        }
+    }
+    ai_weight = { weight = 0 }
+}

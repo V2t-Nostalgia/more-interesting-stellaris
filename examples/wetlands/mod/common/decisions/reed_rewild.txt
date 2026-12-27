@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: MIT
+reed_rewild = {
+    owned_planets_only = yes
+    important = yes
+    icon = decision_resources
+    resources = { category = decisions }
+    potential = { is_multiplayer = no exists = owner owner = { is_ai = no } NOT = { has_modifier = reed_delta } }
+    effect = {
+        hidden_effect = {
+            marsh_season = {
+                when = { is_star = yes }
+                change = { set_planet_flag = reed_wrong }
+                when = { exists = owner }
+                change = { set_planet_flag = reed_flooded }
+                when = { always = yes }
+                change = { set_planet_flag = reed_wrong }
+            }
+            if = {
+                limit = { has_planet_flag = reed_flooded NOT = { has_planet_flag = reed_wrong } }
+                log = "REEDS first match flooded [This.GetName]"
+            }
+            else = { log = "REEDS WRONG priority" }
+            marsh_season = {
+                when = { has_planet_flag = reed_flooded }
+                change = {
+                    remove_planet_flag = reed_flooded
+                    add_modifier = { modifier = reed_delta days = -1 }
+                }
+                when = { always = yes }
+                change = { set_planet_flag = reed_wrong }
+            }
+            if = {
+                limit = { has_modifier = reed_delta NOR = { has_planet_flag = reed_flooded has_planet_flag = reed_wrong } }
+                log = "REEDS delta established [This.GetName]"
+            }
+            else = { log = "REEDS WRONG delta" }
+        }
+    }
+    ai_weight = { weight = 0 }
+}

@@ -10,6 +10,7 @@ struct Frame {
     const void* route{};
     uint64_t world{};
     mis_ref subject{};
+    uintptr_t publisher{};
 };
 struct Declaration { const void* route; mis_script script; };
 // symbol must be a pinned, verified immutable native string, not a block argument.
@@ -26,6 +27,8 @@ struct Services {
     void (*fire)(const void*,mis_ref) noexcept;
     // Core diagnostic sink, never caller-supplied text.
     void (*reject)(const char*) noexcept;
+    // Required for deferred scenes. Resolve to a full generation-tagged id.
+    uint32_t (*identity)(mis_ref) noexcept{};
 };
 // Wrap every local/frame/reply boundary, even when entered from a sync callback.
 class LocalOnly final {
@@ -39,8 +42,12 @@ public:
 // Before replacing a database, reset while its provider is still valid.
 bool prepare(Services,std::span<const Declaration>,std::span<const Action>) noexcept;
 bool seal() noexcept;
+// Host-only scene commands. Use the full generation-tagged game id after
+// resolving the current borrow. Never persist a call pointer or borrow id.
+bool arm_scene() noexcept;
+const void* take_scene() noexcept;
+void forget_scene(const void* route) noexcept;
 bool begin_world(uint64_t serial) noexcept;
 bool end_world() noexcept;
 bool reset() noexcept;
 }
-

@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: MIT
+relay_dispatch = {
+    owned_planets_only = yes
+    important = yes
+    icon = decision_resources
+    resources = { category = decisions }
+    potential = { is_multiplayer = no exists = owner owner = { is_ai = no } }
+    effect = {
+        hidden_effect = {
+            relay_stamp = { effect = { set_planet_flag = relay_ground } }
+            if = { limit = { has_planet_flag = relay_ground } log = "RELAY planet [This.GetName]" }
+            else = { log = "RELAY WRONG planet" }
+            owner = {
+                relay_stamp = { effect = { set_country_flag = relay_central } }
+                if = { limit = { has_country_flag = relay_central } log = "RELAY country [This.GetName]" }
+                else = { log = "RELAY WRONG country" }
+                random_owned_fleet = {
+                    limit = { is_mobile = yes }
+                    set_fleet_flag = relay_destination
+                    relay_stamp = { effect = { set_fleet_flag = relay_received } }
+                    if = {
+                        limit = { has_fleet_flag = relay_received has_fleet_flag = relay_destination }
+                        log = "RELAY fleet [This.GetName]"
+                    }
+                    else = { log = "RELAY WRONG fleet" }
+                    # end of delivery
+                }
+                random_owned_fleet = {
+                    limit = { is_mobile = yes NOT = { has_fleet_flag = relay_destination } }
+                    if = { limit = { has_fleet_flag = relay_received } log = "RELAY WRONG leak" }
+                    else = { log = "RELAY untouched [This.GetName]" }
+                }
+                every_owned_fleet = {
+                    limit = { has_fleet_flag = relay_destination }
+                    remove_fleet_flag = relay_destination
+                    remove_fleet_flag = relay_received
+                    if = {
+                        limit = { NOR = { has_fleet_flag = relay_received has_fleet_flag = relay_destination } }
+                        log = "RELAY fleet cleared [This.GetName]"
+                    }
+                }
+                remove_country_flag = relay_central
+                if = { limit = { NOT = { has_country_flag = relay_central } } log = "RELAY country cleared" }
+            }
+            remove_planet_flag = relay_ground
+            if = { limit = { NOT = { has_planet_flag = relay_ground } } log = "RELAY planet cleared" }
+        }
+    }
+    ai_weight = { weight = 0 }
+}
