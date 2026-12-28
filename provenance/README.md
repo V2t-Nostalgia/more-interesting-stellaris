@@ -679,3 +679,7 @@ Manifest SHA-256 a1ed751b935b518b9756bd9ecfa16db3110d05cfae81721c7efbebf4925a1d0
 M-032 R10 follows fc1dd5106edae4015255dca7737c4814fcab2fae. Keep a community site independent of the GalaxyInternet reader and backend. 9 files from ordinary.patch, 586 entries total.
 Patch SHA-256 7580b394122ff0122ae5f13f8f73581c9a9b5951eb18f044c66bc5d14f9b0b56
 Manifest SHA-256 bbebd1cfd3360166f90eb85e714d8096605952bfcbdeb17b849d2f3e846cea27
+
+M-072 R2: Install extracted files and remove only receipted files. Base 9c127b230a7ff80015eb5d7452a7611346146fe7. Three Windows installer sources from installer.patch, preserving the compiled originals including their terminal line endings. No payload or test harness. 589 manifest entries.
+Input SHA-256 8415414a0ee7c7c4f49c9a6235bef8d15db0797ab8191cf559e8e05285c1a117
+Manifest SHA-256 a6b736d524b19bf41c4294d83857a7c848b56276b828f8d9fcf4bd56a05f8e1b
