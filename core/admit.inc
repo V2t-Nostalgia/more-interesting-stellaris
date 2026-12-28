@@ -31,7 +31,7 @@ bool register_sync(HMODULE m,Entry fn){
        fs::path(dll).parent_path()!=fs::path(exe).parent_path()/L"mis"/L"plugins")return false;
     std::ifstream manifest(fs::path(dll).concat(L".words"));
     if(!manifest)return false;
-    static const auto api=language::api(item_at,sync_effect);
+    static const auto api=sources.api(item_at,sync_effect);
     struct End { ~End(){registering=nullptr;} } end;
     registering=m;
     ext(host(),&api);

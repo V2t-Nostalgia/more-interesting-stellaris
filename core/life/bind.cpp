@@ -3,6 +3,7 @@
 #include "../services.h"
 #include <list>
 namespace mis::life {
+unsigned dispatch_depth() noexcept {return word_depth;}
 namespace {
 using Fn = void (*)();
 using Tick = void (*)(void*);

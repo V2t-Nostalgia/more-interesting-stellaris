@@ -30,6 +30,7 @@ struct Reader {
     // Return an owned synchronous read handle to a digest-checked immutable file.
     // Capture also compares every byte with the authorized mounted winner.
     void* (*film)(std::string_view){};
+    bool (*ranged)(std::string_view){};
 };
 #ifdef MIS_FILM_SOURCE
 // Reserve read-only slots before the mounted view exists. Reads still

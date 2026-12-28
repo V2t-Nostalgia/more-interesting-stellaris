@@ -20,7 +20,7 @@
 
 目标为群星 4.6.2、简中、1280×720、界面比例 1.0。使用保留单机保护的 MIS 宿主，须支持多包资源审核、posttext、按页绑定文字和 mis_refresh_text。静图无需视频插件。仓库示例不提供整套游戏启动环境。
 
-1. 逐包登记启用顺序、外置描述符、实际目录和包含 descriptor.mod 的整包文件摘要。修改后重新审核，冷启动。单份 tools/register_mod.py 输出只有一项 mod_resources，连续覆盖同一配置不会得到四包清单。
+1. 通过官方播放集启用作品。主站在 mis/requires.txt 声明已安装的页面和站点能力。普通附站无需登记。
 2. 宿主按已核验来源读取 galaxyinternet 和 tideport 各自的 mis/controls.txt，拒绝重名控件。主站林帖 gir4_p0body、gir4_r0post 对应 lin.departure，沈帖 gir4_p1body、gir4_r1post 对应 shen.watch，gir4_newstext 对应 news.contact。附站 tide_board 对应 tideport.arrivals。只读主包映射的宿主不能更新附站。
 3. 将两个 Python 文件登记为站外本地进程，各频道只有一个应答者。启动器每局新建私有空目录 GAME/mis/mailbox，同级布局为 GAME/ 和 userdir/，仅用本场新建的 userdir/logs/game.log。传入信箱的规范绝对路径，以下 BOX 代表该目录。启动器分别保持两条标准输入管道打开，到游戏退出再关闭。手工试跑可在两个终端各去掉 --until-eof，用 Ctrl+C 结束。
 

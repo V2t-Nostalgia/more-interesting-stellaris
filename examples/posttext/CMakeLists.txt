@@ -8,6 +8,7 @@ target_compile_features(posttext PRIVATE cxx_std_20)
 target_compile_options(posttext PRIVATE /W4 /WX /utf-8 /EHsc)
 target_link_libraries(posttext PRIVATE bcrypt)
 install(TARGETS posttext RUNTIME DESTINATION mis/plugins)
+install(FILES posttext.dll.words DESTINATION mis/plugins)
 
 
 option(MIS_PAGE_TEST "Build the standalone page update checks" OFF)

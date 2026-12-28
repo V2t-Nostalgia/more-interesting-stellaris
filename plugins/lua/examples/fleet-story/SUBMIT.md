@@ -52,22 +52,4 @@ python -B "$demo/review.py" bob/send --approve (Read-Host "批准雾岸，输入
 
 ## 组合或撤下一份
 
-沿用 [多包发布器](../fleet-packs/delivery/PUBLISHERS.md)。先让 $trusted 指向装配者的干净 base.json 和已核准 mis_lua.dll 所在目录。用三个不同的新输出展示双包与任一单包。每条命令仅需所列的已核准文件。
-
-~~~powershell
-$pub = "$packs/delivery/publish.py"
-$inputs = @("$repo/tools/register_mod.py", "$trusted/base.json", "$trusted/mis_lua.dll")
-$one = @("--pack", "reviewed/sunreef.json", "reviewed/sunreef")
-$two = @("--pack", "reviewed/fogbank.json", "reviewed/fogbank")
-python -B $pub @inputs both @one @two
-python -B $pub @inputs clear @one
-python -B $pub @inputs mist @two
-~~~
-
-用原 stage.install 生成隔离用户目录，目标均须全新。装配与启动之间保持核准副本只读。
-
-~~~powershell
-python -B -c "from pathlib import Path as P; import sys; sys.path.insert(0,sys.argv[1]); from stage import install; install(P('reviewed'),P('user-both').absolute(),['sunreef','fogbank']); install(P('reviewed'),P('user-clear').absolute(),['sunreef']); install(P('reviewed'),P('user-mist').absolute(),['fogbank'])" $packs
-~~~
-
-使用配套的多包宿主，保持单机保护。每次只装对应输出的配置和 DLL 副本，冷启动并读同一份未触发单人档的新副本。晴礁应有 assigned、charted、confirmed 和 sunreef_charts=1。雾岸只应有 assigned，条件通过但不请求效果，不应有 fogbank_charts。两个事件可能选中同一舰队，按各自标志核对。
+按[装配说明](../fleet-packs/delivery/README.md)安装可信插件和声明。在官方播放集中勾选或撤下相应作品。作品不得指定原生插件文件。

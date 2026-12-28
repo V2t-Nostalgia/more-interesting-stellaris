@@ -3,11 +3,9 @@
 
 使用同一份 [Lua 插件](../../README.md) 和[舰队 Mod](../../../../examples/convoy/mod)，只改 mis/main.lua。单机，宿主需已接入文末列出的游戏服务。
 
-切换两个包用[双包说明](../fleet-packs/README.md)。下述补丁只配置单包的固定补给词，宿主还需按 [Lua 指南](../../README.md) 提供已登记脚本。
+按[运行时声明](../../../../docs/MOD_RESOURCES.md)配置提供方。插件随附的 .dll.words 中需有一行 `effect convoy_resupply fleet|`。不要同时启用同名词的另一插件。
 
-1. 宿主维护者在独立源码副本根目录执行 `git apply plugins/lua/examples/convoy/delivery.patch`，再构建舰队宿主。把脚本提供方的发布者同步设为 mis_lua.dll。原生 convoy.dll 和 Lua 插件二选一。
-2. 将[正常版](mis/main.lua)作为舰队 Mod 的 mis/main.lua，按作者说明登记并启用整个 Mod。插件目录只放 mis_lua.dll。载入至少有两支可移动舰队、尚未运行示例的单人存档，触发读档事件后另存。
-3. 退出游戏。用[放弃版](decline/mis/main.lua)替换该 Mod 的 mis/main.lua，重新登记，保持 DLL 不变。从原始存档再跑一遍。示例用国家旗标防重，不能续用上一场输出。
+将[正常版](mis/main.lua)作为舰队 Mod 的 mis/main.lua，再退出并替换为[放弃版](decline/mis/main.lua)。只改作品内容。
 
 | 观察位置 | 正常 | 放弃 |
 |---|---|---|

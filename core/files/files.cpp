@@ -132,7 +132,7 @@ bool load(View& v, Reader r, const string& path) {
     unique_ptr<void, decltype(r.close)> file(r.open(path.c_str()), r.close);
     if (!file) return false;
     auto size = r.length(file.get());
-    if (r.film && r.accept && size>0 && path.starts_with("mis/event_videos/") && path.ends_with(".mjf")) {
+    if (r.film && r.accept && size>0 && r.ranged && r.ranged(path)) {
         File source(r.film(path));
         LARGE_INTEGER len{};
         if(!source || !GetFileSizeEx(source.get(),&len) || len.QuadPart!=size)return false;

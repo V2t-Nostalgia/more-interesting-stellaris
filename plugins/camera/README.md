@@ -59,15 +59,7 @@ mis_camera_stern = { distance = 103 seconds = 4 transition = arc }
 
 ## 接入
 
-使用 ABI 1，提供 effect、scope、arg、log、on_world、each_frame。缺少任一项不注册。仅在完整世界与帧源可用时将三个词纳入可信交付声明。应在生成 delivery 清单前加入
-
-```cmake
-expect_words(camera.dll [=[
-    {"mis_camera_push",false,2,"distance:int seconds:int",false,true},
-    {"mis_camera_stern",false,2,"distance:int seconds:int",false,true},
-    {"mis_camera_stop",false,2,"",false,true}
-]=])
-```
+使用 ABI 1，提供 effect、scope、arg、log、on_world、each_frame。只有完整世界与帧源可用时才启用。本例的运行时声明见 [camera.dll.words](camera.dll.words)，随插件安装并在安装数据中核验。
 
 宿主提供实现 [port.h](port.h) 的链接目标 mis_camera_provider，再调用 add_subdirectory(plugins/camera)。目标缺失时不构建插件。提供方负责单机授权、世界与观察者核验、可见性、对象代次、相机互斥、快照及原生恢复。此版本要求 scope 返回可由提供方核验的世界内行星标识，不支持仅在同步回调内有效的借用票据。禁止缓存 mis_call、参数指针或裸对象。只在游戏线程操作。
 

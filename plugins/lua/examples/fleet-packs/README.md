@@ -15,7 +15,7 @@ Copy-Item "$p/examples/convoy/mis" "$out/examples/convoy" -Recurse
 Set-Location $out
 ~~~
 
-一次选择一个已核准的舰队包，可另启用已登记的普通内容包。下文步骤在输出目录执行。不要另套单包示例的 delivery.patch。
+用播放集选择舰队包。下文步骤在输出目录执行。
 
 ## 一份宿主，两个舰队 Mod
 
@@ -24,9 +24,9 @@ Set-Location $out
 ## 各跑一次
 
 1. 退出游戏。用 Python 3 在解压目录下运行下面两条命令。输出目录必须尚不存在，建议放在纯英文短路径。脚本只写新目录，不启动游戏。
-2. 先取 supply 中的 mis/plugins/mis_lua.dll，放入独立游戏副本的同名目录。在已批准的交付配置中登记 supply/userdir/mod/convoy 全包，启动时由同一登记根提供 mis/main.lua。只装这一份 DLL，移除同名词的原生插件。使用脚本打印的绝对路径作为 -userdir 参数。不要移动生成的 userdir，描述符记录了绝对路径。
+2. 在受信任的隔离环境中安装 Lua 插件与声明。避免同时启用同名词，使用示例生成的用户目录。
 3. 在该隔离目录里读一份有至少两支可移动舰队、未运行样例的单人存档副本。事件自动执行。暂停、另存、退出。
-4. 保留游戏副本、核心和 DLL。重新登记 school/userdir/mod/academy 并选用对应的授权声明，改用 school 对应的 -userdir 和同一份原始存档的新副本，重复步骤 3。首次运行的另存结果不能当作第二次的输入。
+4. 保留核心和插件，启用 academy 再重复步骤 3。
 
 ~~~text
 python stage.py convoy supply
@@ -42,7 +42,7 @@ python stage.py academy school
 
 ## 修改 Lua
 
-编辑 examples 下相应包的 mis/main.lua，重新装配到新目录、登记并冷启动。插件加载时通过 read_file 读取一次。下例保留训练判断，作者可在判断后加 and false 放弃发放。
+修改示例 Lua 文件后，重新放置该作品并冷启动。
 
 ~~~lua
 return {
@@ -59,17 +59,17 @@ return {
 
 三个名称只能整体匹配本包授权。补给用 convoy_resupply、convoy_eligible、convoy_grant。训练用上表函数中的名称。只改 Lua 名称不能注册新词。资格和效果正文在 Mod 的 common/scripted_triggers 和 common/scripted_effects 下。令牌和舰队借用仅限本次同步回调。示例只用读档事件，不允许本地显示、外部消息或文件直接影响模拟，玩家输入只经原生预声明的同步按钮。
 
-[交付者配置与登记步骤](delivery/README.md)
+[交付者装配步骤](delivery/README.md)
 
 ## 和普通内容包同时启用
 
-一个舰队作者包可与其他已登记内容同时启用。以下复用训练包。把仓库 examples/hello/mod 整个目录原样复制到作者包 examples/hello，再将同一宿主构建的 hello.dll 放入作者包 mis/plugins。不要把 Hello 的文件并进 academy，也不要在插件旁放 Lua 文件。
+可以同时启用普通内容包。
 
 在作者包根执行。目标必须是新目录，生成的描述符使用绝对路径。
 
     python -B stage.py academy D:/trial --hello first
 
-按 delivery/README.md 登记这两个目录并部署一次。隔离单人宿主只安装 hello.dll 和 mis_lua.dll。固定核心、插件和交付描述。每次从同一份未运行过示例的测试档副本冷启动，分别将 userdir/dlc_load.json 的 enabled_mods 设置为以下数组。不要移动目录，也不要复用已经结业的结果档。
+在官方播放集中启用两包。
 
     ["mod/hello.mod", "mod/academy.mod"]
     ["mod/academy.mod", "mod/hello.mod"]

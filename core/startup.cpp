@@ -15,6 +15,7 @@
 #include "script/provider.h"
 // SPDX-License-Identifier: MPL-2.0
 #include "profile.h"
+#include "word_file.h"
 #include "words.h"
 #include "services.h"
 #include <windows.h>
@@ -33,6 +34,9 @@
 #error Planet startup requires life, refs and script
 #endif
 #include "planet_start.h"
+#ifdef MIS_INSTALLED
+#include "sources.h"
+#endif
 #include "planet_start.inc"
 #endif
 namespace mis {
@@ -65,17 +69,6 @@ uintptr_t after_templates(void* database, uintptr_t flags, uintptr_t a, uintptr_
         }
     }
     return result;
-}
-
-std::span<const Expected> expected_for(const fs::path& file) {
-#include "expected.inc"
-#ifdef MIS_PLANET_START
-    const auto& source=planet_start::inputs;
-    if(source.publisher && file.filename()==source.publisher)return source.expected;
-    for(const auto& p:source.publishers)
-        if(p.file && file.filename()==p.file)return p.words;
-#endif
-    return {};
 }
 
 // Startup failure only. Owner thread, outside prepare(), before world activation.
@@ -125,10 +118,20 @@ void abort_startup(const char* reason) {
 
 #ifdef MIS_FILM_SOURCE
 thread_local bool film_ready{};
+bool subscribe_film() noexcept {
+#ifdef MIS_INSTALLED
+    return sources.attach();
+#else
+    return media::film::attach();
+#endif
+}
 bool load_plugins(std::span<const media::film::Publisher> rows) {
     const auto dir=root/"mis"/"plugins";
     if(rows.empty())return false;
     std::vector<fs::path> paths;
+#ifndef MIS_INSTALLED
+    std::vector<std::vector<Expected>> declarations(rows.size());
+#endif
     bool companion=false;
     [[maybe_unused]] bool scripts=false;
     for(const auto& row:rows){
@@ -143,10 +146,14 @@ bool load_plugins(std::span<const media::film::Publisher> rows) {
         auto path=dir/name;
         if(!row.approve(path.c_str()))return false;
         if(row.companion){
-            if(companion || !expected_for(path).empty())return false;
+            if(companion || !row.declarations.empty())return false;
             companion=true;
         }else{
-            if(expected_for(path).empty())return false;
+#ifdef MIS_INSTALLED
+            if(row.declarations.empty())return false;
+#else
+            if(!read_words(path,declarations[paths.size()]))return false;
+#endif
             scripts=true;
         }
         paths.push_back(std::move(path));
@@ -169,11 +176,16 @@ bool load_plugins(std::span<const media::film::Publisher> rows) {
         HMODULE owner{};
         wchar_t loaded[MAX_PATH];
         auto size=GetModuleFileNameW(module,loaded,MAX_PATH);
+#ifdef MIS_INSTALLED
+        auto batch=row.declarations;
+#else
+        auto& batch=declarations[i];
+#endif
         bool committed=false;
         if(!init || !size || size>=MAX_PATH || path!=loaded ||
            !GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
               GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,reinterpret_cast<LPCWSTR>(init),&owner) ||
-           owner!=module || !admit(init,expected_for(path),module,&committed)){
+           owner!=module || !admit(init,batch,module,&committed)){
             FreeLibrary(module);
             return false;
         }
@@ -182,7 +194,11 @@ bool load_plugins(std::span<const media::film::Publisher> rows) {
 #ifdef MIS_PAGE_START
             film_ready=media::film::join_page(module,init,page_start::source.verify_film(module));
 #else
+#ifdef MIS_INSTALLED
+            film_ready=sources.bind(module);
+#else
             film_ready=media::film::bind_plugin(module);
+#endif
 #endif
             if(!film_ready)return false;
         }
@@ -200,11 +216,13 @@ void load_plugins() {
             paths.push_back(file.path());
     std::sort(paths.begin(), paths.end());
     for (const auto& path : paths) {
+        std::vector<Expected> batch;
+        if(!read_words(path,batch)){diagnostic("missing or invalid plugin declarations");continue;}
         auto module = LoadLibraryExW(path.c_str(), nullptr,
             LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
         auto init = module ? GetProcAddress(module, "mis_plugin") : nullptr;
         if (init) {
-            if (!admit(reinterpret_cast<void (*)(const mis_host*)>(init),expected_for(path),module)) FreeLibrary(module);
+            if (!admit(reinterpret_cast<void (*)(const mis_host*)>(init),batch,module)) FreeLibrary(module);
         }
         else {
             diagnostic("plugin entry unavailable");
@@ -273,7 +291,13 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
 #ifdef MIS_PLANET_START
         if(movie)
 #endif
-        if(!media::film::verified_connect()){abort_startup("film source unavailable");return;}
+        if(!
+#ifdef MIS_INSTALLED
+            sources.connect()
+#else
+            media::film::verified_connect()
+#endif
+        ){abort_startup("film source unavailable");return;}
 #endif
 #ifdef MIS_FRAME_SOURCE
         const auto frames=life::verified_frames();
@@ -316,7 +340,7 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
             abort_startup("frame source without script publisher");
 #endif
 #if defined(MIS_FILM_SOURCE) && !defined(MIS_PAGE_START)
-            if(!media::film::attach())abort_startup("film subscription failed");
+            if(!subscribe_film())abort_startup("film subscription failed");
 #endif
 #ifdef MIS_PAGE_START
             abort_startup("page consumer unavailable");
@@ -332,7 +356,7 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
 #ifdef MIS_PLANET_START
         else {
 #ifdef MIS_FILM_SOURCE
-            if(movie && !media::film::attach()){
+            if(movie && !subscribe_film()){
                 abort_startup("combined film subscription failed");return;
             }
 #endif
@@ -347,7 +371,7 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
             }
         }
 #elif defined(MIS_FILM_SOURCE)
-        else if(!media::film::attach())abort_startup("film subscription failed");
+        else if(!subscribe_film())abort_startup("film subscription failed");
 #elif defined(MIS_PAGE_START)
         else page_start::admitted=true;
 #endif

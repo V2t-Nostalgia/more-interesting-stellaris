@@ -1,0 +1,3 @@
+world_effect mis_camera_push planet|distance:int seconds:int
+world_effect mis_camera_stern planet|distance:int seconds:int
+world_effect mis_camera_stop planet|

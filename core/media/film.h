@@ -27,11 +27,11 @@ inline files::Reader mounted{};
 // has no movie declarations. Never infer this from failed mounted reads.
 enum class Inventory { scan, no_declarations };
 inline Inventory inventory{Inventory::scan};
+inline std::vector<std::string_view> directories;
 inline bool capture_world(files::Reader r,Inventory mode) noexcept {
     if(mode==Inventory::no_declarations)
         return r.accept && !r.required.empty() && files::capture(r,{});
-    constexpr std::string_view dirs[]{"mis/event_media","mis/event_videos"};
-    return files::capture(r,dirs);
+    return !directories.empty() && files::capture(r,directories);
 }
 inline life::Install register_edges{};
 inline life::Edge ready{};
@@ -190,6 +190,7 @@ struct Publisher {
     bool (*approve)(const wchar_t* path) noexcept;
     bool companion{};
     bool (*bind)(HMODULE,life::Entry) noexcept{};
+    std::span<const Expected> declarations{};
 };
 std::span<const Publisher> verified_publishers() noexcept;
 // Defined by trusted build-specific delivery. No permissive fallback.

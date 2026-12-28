@@ -22,6 +22,7 @@ bool fenced() noexcept;
 Entry staged_entry() noexcept; // owner only, cleared at commit
 bool staged_world() noexcept;
 inline thread_local unsigned word_depth{};
+unsigned dispatch_depth() noexcept;
 bool connect(Install worlds, Install with_frames, Remove, Withdraw) noexcept;
 bool stage(Entry) noexcept;
 bool valid() noexcept;

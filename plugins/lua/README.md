@@ -24,14 +24,7 @@ academy/
 
 ### 装配方
 
-按仓库 docs/MOD_RESOURCES.md，在仓库根目录从已核准的基础配置生成新配置。以下示例假设已将整个训练 Mod 放到 staging/academy，并已建好 output 目录。
-
-~~~bat
-python -B tools/register_mod.py base.json staging/academy output/profile.json
-~~~
-
-将输出作为该可执行文件的受信任配置部署，放在 Mod 之外。完整清单含 descriptor.mod 和 mis/main.lua。资源登记不能代替插件及脚本授权。宿主须检查唯一启用的描述符、实际来源和目录名一致，用 files::verify_mod 核对整包。在首次组装 ABI 表之前将该目录的 mis/main.lua 按清单再次核对实际字节，通过 files::prepare 发布只读快照。启用 files 并提供 read_file，不需要 list。不要等到世界就绪才发布。清单不符应在准入前拒绝。若已登记的包不含入口，不能回退到相邻文件。仅使用可信且运行期间只读的包和配置。
-
+由安装者提供 Lua 插件、插件声明和相应的作用域与文件服务。脚本属于 Mod 内容，不能指定原生执行文件。见[运行时声明](../../docs/MOD_RESOURCES.md)。
 
 ## 写一个舰队训练事件
 

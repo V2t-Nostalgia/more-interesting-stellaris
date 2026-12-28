@@ -18,7 +18,7 @@
 #include "item_at.h"
 #include "param_check.h"
 #ifdef MIS_LANGUAGE_SOURCE
-#include "language_source.h"
+#include "sources.h"
 #include "script/domains.h"
 #include <fstream>
 #include <filesystem>
@@ -244,14 +244,14 @@ void execute(Object* self, const Scope* scope) {
             if(!script::domain(scope->kind) || scope->id==UINT32_MAX || life::word_depth)return;
             if(refs::source.accepts(scope->kind)){
                 dispatch(item,scope,[&](mis_call& c){
-                    language::invoke(self,scope,item.word->publisher,&c,item.word->run);
+                    sources.invoke(self,scope,item.word->publisher,&c,item.word->run);
                     return true;
                 });
                 return;
             }
             Dispatch guard;
             mis_call call{{uint32_t(scope->kind),scope->id},item.args};
-            language::invoke(self,scope,item.word->publisher,&call,item.word->run);
+            sources.invoke(self,scope,item.word->publisher,&call,item.word->run);
             return;
         }
 #endif
@@ -282,7 +282,7 @@ void* destroy(Object* self, unsigned flags) {
     if(refs::source.sites)refs::source.sites.destroyed(self);
 #endif
 #ifdef MIS_LANGUAGE_SOURCE
-    language::forget(self);
+    sources.forget(self);
 #endif
     instances.erase(self);
     self->methods = original;
@@ -354,7 +354,7 @@ bool read(Object* self, void* reader, uint64_t scopes) {
 #ifdef MIS_LANGUAGE_SOURCE
     mis_call loading{{},item.args};
     if (item.args.valid && item.word->plan &&
-        !language::record(self,&loading,item.word->plan,item.word->scopes,scopes)) {
+        !sources.record(self,&loading,item.word->plan,item.word->scopes,scopes)) {
         item.args.valid=false;
         mis_call call{{},item.args};
         log_message(&call,(item.word->name + ": invalid synchronous block").c_str());

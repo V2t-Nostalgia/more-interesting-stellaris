@@ -22,13 +22,7 @@ country_event = { id = dawnwatch.1 }
 
 ## 提供方做什么
 
-先审查 Mod 内容。由装配方用仓库的 Python 工具从已批准的对应版本资料生成新登记。输出目录事先创建，放在 Mod 外。示意命令从仓库根执行。
-
-```powershell
-python -B tools/register_mod.py approved/base.json staging/mod/dawnwatch reviewed/profile.json
-```
-
-装配方按原受检路径部署生成的资料，单独确认插件批准和运行环境。只启用对应描述文件，不混装其他包。任何 Mod 文件改动后都重新登记、冷启动。文件摘要不能证明作者身份。不要把已批准资料、游戏文件或本地路径放入 Mod。
+在受信安装中提供插件与配套声明。作品的 mis/requires.txt 逐行填写需要的能力名，使用官方播放集启用。修改内容后重启，不改游戏版本配置。
 
 给本次游戏建立私有空信箱目录。在外部启动一个 Python 3 进程，参数是该实例程序目录下的 mis/mailbox。演示命令使用环境变量代入本场目录。
 

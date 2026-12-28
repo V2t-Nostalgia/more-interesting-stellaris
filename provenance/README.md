@@ -683,3 +683,7 @@ Manifest SHA-256 bbebd1cfd3360166f90eb85e714d8096605952bfcbdeb17b849d2f3e846cea2
 M-072 R2: Install extracted files and remove only receipted files. Base 9c127b230a7ff80015eb5d7452a7611346146fe7. Three Windows installer sources from installer.patch, preserving the compiled originals including their terminal line endings. No payload or test harness. 589 manifest entries.
 Input SHA-256 8415414a0ee7c7c4f49c9a6235bef8d15db0797ab8191cf559e8e05285c1a117
 Manifest SHA-256 a6b736d524b19bf41c4294d83857a7c848b56276b828f8d9fcf4bd56a05f8e1b
+
+M-038 R17: Resolve declared capabilities and plugin words at runtime, separate the native provider. Base f08674cb929868ea1fa6eea87ad8a883789fa444. Public core and declaration changes from core.patch. Build with core/core.cmd and nlohmann/json. Native provider, binary payloads and Demo data excluded. 596 manifest entries.
+Input SHA-256 12de077f049aac8a493522200eda3955866c29742f692e0bf4d77a91555e50e3
+Manifest SHA-256 2ad8162a1bb81cd1c1126ef7eb4738bdfa06b9db85699c2f37ea4bd999654a20

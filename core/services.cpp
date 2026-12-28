@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "services.h"
 #include "words.h"
+#ifdef MIS_INSTALLED
+#include "installed.inc"
+#else
 #include "groups.inc"
+#endif
 #include <atomic>
 #include <type_traits>
 

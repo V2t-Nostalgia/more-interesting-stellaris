@@ -20,7 +20,7 @@ script = await session.call_tool("sequence_export", dict(
 
 ## 最短接入
 
-1. 在有受信任相机提供方的 Windows x64 单机实例中安装同版的 camera.dll 与 camera.words 到 mis/plugins。每次开局用 `python -c "import secrets;print(secrets.token_hex(16))"` 生成新的 MIS_LENS，仅给这次游戏进程和本机 MCP 服务设置同一值。不要放进作品、日志或公共配置。进入可查看的星系。
+1. 在有受信任相机提供方的 Windows x64 单机实例中安装同版的 camera.dll 与 camera.dll.words 到 mis/plugins。每次开局用 `python -c "import secrets;print(secrets.token_hex(16))"` 生成新的 MIS_LENS，仅给这次游戏进程和本机 MCP 服务设置同一值。不要放进作品、日志或公共配置。进入可查看的星系。
 2. 在独立 Python 环境运行 `python -m pip install -r requirements.txt`。在支持 stdio 的 MCP 客户端添加命令为该环境的 python，参数为 server.py 的绝对路径，给这个服务传入上一步的环境变量。单个服务连接一个实例。客户端可先列工具，首次场景调用才连游戏。
 3. 调用 scene_list 和 camera_read。选取返回的 ref，把下面 A、B 换成实际引用。调用 sequence_preview。再读 camera_read，核对 active、take、segment、eye 和 target。最后调用 sequence_control，传入返回的 take 和 action 为 stop。
 
@@ -58,7 +58,7 @@ cmake --build out --config Debug
 ctest --test-dir out -C Debug --output-on-failure
 ```
 
-整树装配使用 MIS_CINEMATOGRAPHY 与上述两开关，并注入 mis_camera_provider 目标。脚本借用要求 life、refs、script 三组。camera.words 是插件侧声明，首行为作用域位掩码，后续每行是动作名和可选参数签名。受信任装配应验证交付来源、路径和声明与注册批的一致性。没有提供方时禁止启用。撤回时关闭实例并移除成对交付物，原有构建路径保持可选。
+整树装配使用 MIS_CINEMATOGRAPHY 与上述两开关，并注入 mis_camera_provider 目标。脚本借用要求 life、refs、script 三组。camera.dll.words 是插件侧声明，首行为作用域位掩码，后续每行是动作名和可选参数签名。受信任装配应验证交付来源、路径和声明与注册批的一致性。没有提供方时禁止启用。撤回时关闭实例并移除成对交付物，原有构建路径保持可选。
 
 studio.h 仅在呈现线程处理本地非阻塞命名管道，整段传输，按行返回 JSON。环境值前半区分端点，后半核对连接请求。仅用于受信本机账户。spatial_words.h 的 Player 同时服务普通脚本和外部预览，分离各自队列。spatial_provider.cpp 通过 shared_view.h 的 Viewer 取得唯一摄影票。独立版拥有本地 Control，联合驾驶构建定义 MIS_JOINT_HELM 并实现 viewer()，返回借用驾驶模块稳定 Control 的同一个 Viewer。驾驶已接管或等待授权时拒绝摄影，摄影中拒绝驾驶切换。禁止在摄影端自行签发驾驶许可。
 

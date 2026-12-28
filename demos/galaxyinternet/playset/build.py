@@ -12,9 +12,27 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 GI = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(GI / "directory"), str(GI.parents[1] / "tools")]
+sys.path.insert(0, str(GI / "directory"))
 import assemble
-from register_mod import checked, inventory, require
+import stat
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+def checked(path, directory):
+    info = path.lstat()
+    require(not (getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT), path)
+    require((stat.S_ISDIR if directory else stat.S_ISREG)(info.st_mode), path)
+
+def files_in(folder):
+    checked(folder, True)
+    for path in folder.iterdir():
+        if path.is_dir():
+            yield from files_in(path)
+        else:
+            checked(path, False)
+            yield path
 
 LEGACY = ("northpost", "starletter", "tideport")
 BASE = "galaxyinternet"
@@ -74,11 +92,17 @@ def archive(path, key):
     return dict(format=1, folder=key, files=dict(sorted(files.items()))), desc, outer, controls
 
 
-def source(root, key):
+def source(root, key, archive_path):
+    # Check loose inputs against the existing author archive before packaging.
     folder = root / key
-    spec = inventory(folder)
-    raw = read(folder / CONTROLS) if CONTROLS in spec["files"] else None
-    return spec, read(folder / "descriptor.mod"), read(root / (key + ".mod")), raw
+    info = archive(archive_path, key)
+    spec, _, outer, _ = info
+    paths = {p.relative_to(folder).as_posix(): p for p in files_in(folder)}
+    require(paths.keys() == spec["files"].keys(), key)
+    for name, path in paths.items():
+        require(path.stat().st_size <= 16 << 20 and digest(read(path)) == spec["files"][name], name)
+    require(outer == read(root / (key + ".mod")), key)
+    return info
 
 
 def build(base, out, selected, media=False):
@@ -108,7 +132,8 @@ def build(base, out, selected, media=False):
             require(len(descriptors) == 1, f"{work}: expected one site")
             checked(descriptors[0], False)
             folder = descriptors[0].with_suffix("")
-            inventory(folder)  # Reject non-regular files before packaging.
+            for _ in files_in(folder):  # Reject non-regular files before packaging.
+                pass
             if (work / "responder.py").exists():
                 peers[folder.name] = work / "responder.py"
         key, listing = assemble.read_site(folder)
@@ -131,11 +156,8 @@ def build(base, out, selected, media=False):
         for key in order:
             if media and key in fixed + ["orchard"]:
                 root = base / "mod"
-                info = source(root, key)
-                if key == BASE:
-                    require(info == archive(template, BASE), "media template differs from installed base")
+                info = source(root, key, template if key == BASE else packs / "orchard.zip")
                 if key == "orchard":
-                    require(info == archive(packs / "orchard.zip", key), "orchard differs from template")
                     (packs / "orchard.zip").unlink()
                 origin = {"mod_root": relative(root)}
             else:

@@ -1,0 +1,2 @@
+effect mis_hello planet|message:string
+trigger mis_is_hello planet|message:string

@@ -42,7 +42,11 @@ bool withdraw(uint64_t) noexcept {
 }
 #endif
 bool prepare() noexcept {
+    #ifdef MIS_INSTALLED
+    inputs=sources.script();
+#else
     inputs=verified_sources();
+#endif
     auto& w=inputs.words;
     if(!w.sites || !w.authorize || !w.resolve || (w.kind==2 && !w.number) || !inputs.install || !inputs.remove ||
        !life::connect(inputs.frames ? nullptr : attach, inputs.frames ? attach : nullptr, detach, withdraw)){

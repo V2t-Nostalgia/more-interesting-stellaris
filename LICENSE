@@ -38,11 +38,10 @@ MIT (LICENSES/MIT.txt)
 
 MPL-2.0 (LICENSES/MPL-2.0.txt)
 -------------------------------
-* tools/register_mod.py and tools/test_register_mod.py.
 * Implementation files under core/ and src/ (.cpp and .inc).
 * The eventfilm/ plugin and player implementations (.cpp) and the
   eventfilm/import.py authoring tool. Their .h headers are MIT.
-* CMakeLists.txt, delivery.cmake and the .cmake files under core/.
+* CMakeLists.txt and the .cmake files under core/.
 
 This index identifies the terms for this revision. The two license texts
 are reproduced in full in LICENSES/. Preserve the MIT copyright and notice

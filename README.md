@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 # MIS foundation
 
-Private Windows x64 integration branch. These sources build the host, SDK, media libraries and the Hello example. No game installation or private build tooling is required to build. The default host exposes the five baseline functions. Compiling optional groups does not supply a running game, a compatible profile, a trusted provider or permission to use it.
+Private Windows x64 integration branch. These sources build the host, SDK, media libraries and the Hello example. No game installation or private build tooling is required to build. The default target builds the installed host. It reads plugin declarations at startup. Compiling optional groups does not supply a running game, a compatible profile, a trusted provider or permission to use it.
 
 [插件作者手册 · 三个示例与 19 项 SDK 契约](docs/L3.md)
 
@@ -16,7 +16,7 @@ cmake --build out/default --parallel 1
 cmake --install out/default --prefix out/install
 ~~~
 
-Expect ten installed files including bin/mis_core.dll, mis/plugins/hello.dll, include/mis/mis.h and the Hello mod. The host DLL must export only mis_start. Inspect it with dumpbin /exports out\install\bin\mis_core.dll.
+The host exports mis_start and the shared service functions used by the external engine provider. Hello installs with its own .dll.words file. Neither building an example nor installing its DLL activates it. See [runtime declarations](docs/MOD_RESOURCES.md).
 
 To check linkage of the six existing groups, use a separate build directory.
 
@@ -87,10 +87,7 @@ The sample requires a host that supplies the control callbacks in the guide.
 
 ## Refresh content before launch
 
-[Register one unpacked Mod](docs/MOD_RESOURCES.md) describes how a host
-with resource registration enabled can accept a reviewed change of content
-without rebuilding the host or its plugins. Refresh the resource list and
-restart the game after editing the Mod.
+[Enable an unpacked Mod](docs/MOD_RESOURCES.md) with the official playset and its capability declaration. Changing story content does not change the engine profile or require a build.
 
 ## Source record
 
@@ -107,7 +104,7 @@ The ten-file build check does not package license documents.
 From the same developer prompt, use a separate build directory.
 
 ~~~bat
-cmake -S . -B out/film -G Ninja -DCMAKE_BUILD_TYPE=Release "-DJSON_INCLUDE=%JSON_ROOT%" "-DMIS_GROUPS=life;files;media" -DMIS_EVENT_FILM=ON
+cmake -S . -B out/film -G Ninja -DCMAKE_BUILD_TYPE=Release "-DJSON_INCLUDE=%JSON_ROOT%" -DMIS_EVENT_FILM=ON
 cmake --build out/film --parallel 1
 cmake --install out/film --prefix out/film-install
 ~~~
