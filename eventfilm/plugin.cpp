@@ -10,6 +10,10 @@
 #include <map>
 #include <utility>
 
+extern "C" __declspec(dllexport) const char* mis_film_catalog_path() noexcept { return "mis/event_media"; }
+extern "C" __declspec(dllexport) const char* mis_film_stream_path() noexcept { return "mis/event_videos"; }
+extern "C" __declspec(dllexport) const char* mis_film_extension() noexcept { return ".mjf"; }
+
 namespace {
 using namespace media39;
 mis_host api{};
@@ -57,7 +61,9 @@ struct Stream {
             mis_event_media_entry item{};
             if(mis_event_media_get(catalog,i,&item)!=MIS_STATUS_OK || strcmp(key,item.picture_key))continue;
             std::string_view path(item.resource_path);
-            if(!path.starts_with("mis/event_videos/") || !path.ends_with(".mjf"))return;
+            const std::string_view dir=mis_film_stream_path();
+            if(!path.starts_with(dir)||path.size()<=dir.size()||path[dir.size()]!='/'||
+               !path.ends_with(mis_film_extension()))return;
             Range data{};
             if(!reader || !reader(item.resource_path,&data))return;
 
@@ -95,7 +101,7 @@ void begin(){
     mis_resource_provider provider{1,sizeof(provider),nullptr,list,read,release};
     mis_event_media_error error{};
     try {
-        active=mis_event_media_scan(&provider,"mis/event_media",&catalog,&error)==MIS_STATUS_OK;
+        active=mis_event_media_scan(&provider,mis_film_catalog_path(),&catalog,&error)==MIS_STATUS_OK;
     }catch(...){end();}
 }
 

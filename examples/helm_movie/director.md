@@ -13,7 +13,7 @@ home_planet = {
 
 ## 装配
 
-1. 从受信工程预先定义 CMake 目标 `mis_camera_provider`，实现 plugins/camera/port.h。根工程复用插件原有目标及宿主的 planet 分派。启用 life。单独的脚本宿主可把 MIS_FRAME_SOURCE 指向经核准的源文件，实现 core/life/frame_source.h。它在版本核验后、宿主冻结之前安装唯一的世界和逐帧订阅。与已有世界所有者合装时保留一个完整订阅，不重复安装。此路径采用基础 planet 作用域，不能把借用模式的临时令牌当游戏对象号。
+1. 从受信工程预先定义 CMake 目标 `mis_camera_provider`，实现 plugins/camera/port.h。根工程复用插件原有目标及宿主的 planet 分派。启用 life。世界与逐帧订阅由独立平台实现提供，核心从安装索引选取组件。与已有世界所有者合装时保留一个完整订阅，不重复安装。此路径采用基础 planet 作用域，不能把借用模式的临时令牌当游戏对象号。
 2. 将 camera.dll 放在 mis/plugins，运行时按三条 planet 词及参数表整批校验。提供方与同一观察者的驾驶共享 Viewer。按下例在提供方生命周期内持有适配器，转发 port 的 cast、begin、sample、compose、finish、discard。普通推进和切镜仍须接自己的 pose 和 track。
 
 ```cpp

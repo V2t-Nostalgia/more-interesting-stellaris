@@ -687,3 +687,7 @@ Manifest SHA-256 a6b736d524b19bf41c4294d83857a7c848b56276b828f8d9fcf4bd56a05f8e1
 M-038 R17: Resolve declared capabilities and plugin words at runtime, separate the native provider. Base f08674cb929868ea1fa6eea87ad8a883789fa444. Public core and declaration changes from core.patch. Build with core/core.cmd and nlohmann/json. Native provider, binary payloads and Demo data excluded. 596 manifest entries.
 Input SHA-256 12de077f049aac8a493522200eda3955866c29742f692e0bf4d77a91555e50e3
 Manifest SHA-256 2ad8162a1bb81cd1c1126ef7eb4738bdfa06b9db85699c2f37ea4bd999654a20
+
+M-038 R17: Load requested providers without presentation-specific branches and separate the platform package. Base f6b53f3a55a5091980f51232ea206532f25bc7bc. From R17 core.patch. Independent and default builds use runtime declarations. Verified the same core while adding Hello and removing music on a single isolated launch. No private provider code or runtime packages included. 596 manifest entries.
+Input SHA-256 aca8db0151ef57688b265d2f5c376147520c38dd3a485ed2e7b9513a3ebefe13
+Manifest SHA-256 87454b7ec15d453a5165f98fd29c24f7ead458f2e0a4f64b366f5b89262f5653

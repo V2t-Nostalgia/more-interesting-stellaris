@@ -6,6 +6,8 @@
 #include <map>
 #include <vector>
 
+extern "C" __declspec(dllexport) const char* control_resource() noexcept { return "mis/controls.txt"; }
+
 namespace {
 using namespace mail;
 using Task=std::shared_ptr<Job>;
@@ -135,7 +137,7 @@ extern "C" __declspec(dllexport) const char* control_value(unsigned i) noexcept 
 }
 extern "C" void mis_plugin(const mis_host* h){
     if(!h||h->abi!=MIS_ABI||!h->on_world||!h->read_file||!h->effect||!h->arg||!h->scope||owner)return;
-    if(!h->read_file("mis/controls.txt",load,nullptr)||controls.empty())return;
+    if(!h->read_file(control_resource(),load,nullptr)||controls.empty())return;
     owner=GetCurrentThreadId();
     api=h;
     h->on_world(enter,leave);
