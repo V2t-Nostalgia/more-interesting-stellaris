@@ -691,3 +691,7 @@ Manifest SHA-256 2ad8162a1bb81cd1c1126ef7eb4738bdfa06b9db85699c2f37ea4bd999654a2
 M-038 R17: Load requested providers without presentation-specific branches and separate the platform package. Base f6b53f3a55a5091980f51232ea206532f25bc7bc. From R17 core.patch. Independent and default builds use runtime declarations. Verified the same core while adding Hello and removing music on a single isolated launch. No private provider code or runtime packages included. 596 manifest entries.
 Input SHA-256 aca8db0151ef57688b265d2f5c376147520c38dd3a485ed2e7b9513a3ebefe13
 Manifest SHA-256 87454b7ec15d453a5165f98fd29c24f7ead458f2e0a4f64b366f5b89262f5653
+
+M-073 R1: Generate a deterministic standalone Stellaris line mod with Windows CNG. Base 39b0fe05b8581c857178e9c8cc16ae36fdbb2b31. Independent tool and player instructions from M-073 R1 line.patch. 599 manifest entries.
+Input SHA-256 5921b1e835448f5386ea358ee2f8dff4b3f5c2fe718f682b3d98771957fbfb7b
+Manifest SHA-256 da250bbd574add62591dc2c93cc7ffaf22aa1da2489def91ceb0e0d3610dfe46

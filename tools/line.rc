@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: MPL-2.0
+#pragma code_page(65001)
+#include <windows.h>
+
+1 DIALOGEX 0, 0, 252, 109
+STYLE DS_SETFONT | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "MIS Line"
+FONT 10, "Microsoft YaHei UI"
+BEGIN
+    LTEXT "输入约定的分组口令（区分大小写）", -1, 10, 9, 230, 12
+    EDITTEXT 100, 10, 25, 232, 16, ES_PASSWORD | ES_AUTOHSCROLL
+    LTEXT "首次生成后，在启动器的当前播放集中启用 MIS Line。", 101, 10, 49, 232, 28
+    DEFPUSHBUTTON "生成", IDOK, 115, 82, 60, 18
+    PUSHBUTTON "关闭", IDCANCEL, 182, 82, 60, 18
+END
