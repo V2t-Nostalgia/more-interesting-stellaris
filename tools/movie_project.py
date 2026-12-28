@@ -163,7 +163,10 @@ def sequence_export(shots, bindings):
 
 def export_for_mcp(bindings, shots):
     """Adapter for the cinematography server. No transport or scene access."""
-    rows = [s.model_dump() if hasattr(s, "model_dump") else s for s in shots]
+    # The preview model declares optional axes. An omitted field is distinct
+    # from an explicit null (invalid), or zero (an authored value).
+    rows = [s.model_dump(exclude_unset=True) if hasattr(s, "model_dump") else s
+            for s in shots] if isinstance(shots, list) else shots
     result = sequence_export(rows, bindings)
     if result["errors"]:
         raise ValueError(result["errors"])

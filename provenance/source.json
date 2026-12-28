@@ -574,7 +574,7 @@
   "tools/launcher/launch.cpp": "ea616426db9a27fcf4e984b689d52cbdac6be40b424d62ea4ab21a01c6e6ea1c",
   "tools/launcher/seal.py": "fa3eda6dc3ef646bdbb3cd3f345011e9726412fbcbe174c0f2b812b3430f44e8",
   "tools/launcher/steam.h": "e2e9fac24c8abc388f91600deb33a50c996c05bddb60a9da6ec79b31df13c159",
-  "tools/movie_project.py": "f57d980d3bfc60372ad719d49f120c585ed0213cba1970560ede61c42b1d34a9",
+  "tools/movie_project.py": "f714aeae4be6dcd7c17cc1afbee165941a2bf45bc3ccc9aa040327a93809a215",
   "tools/register_mod.py": "f5f63928ede681eed4f3df356147c1624aa750a3772e03f26acda9db9c2c77f8",
   "tools/test_register_mod.py": "c4b1e750c041a63ebf670e7932a1ed92d5809fb186b1cc6b0862093c0631f384"
 }

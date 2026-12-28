@@ -651,3 +651,7 @@ Manifest SHA-256 87ae94aeb0646c8c4c9dd4ec70938453801c0a720a9e78def530fef670b9ffe
 M-038 R11 follows e081685ab1ccf002d00fb4af5b6d78d1de215359. Assemble a shared Steam launcher from reviewed package inputs independently of Mod and host implementations. 7 files from launcher-licensed.patch, 578 entries total.
 Patch SHA-256 25a94d2899e1aa60c1a17a1073a3902a1575f75c935e2e66f8aac9fb8be6c420
 Manifest SHA-256 873d25d27b1765e032bc256abb1d6bebe2cb32e8f7d15e3b2d315e80badf8db2
+
+M-068 R2 follows 1d40e295eb8215e29e0d036d0bd6ace307115545. Preserve omitted camera fields during project export. 1 files from M068-R2.patch, 578 entries total.
+Patch SHA-256 93d508cd74195c7e5c5cf2cee8a988293ac6fa2f1c0a1c7d3704934da2f44fa0
+Manifest SHA-256 527528ed47887644848e814a67b8d5f66843459935a28fb6dce1bc8658fae87f
