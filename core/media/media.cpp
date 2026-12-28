@@ -87,7 +87,7 @@ int present(const char* key,uint32_t w,uint32_t h,const void* rgba,void** out){
 #endif
     if(!ops.resolve(key,g) || !g.world || !g.revision || !g.audience || !g.caller ||
        !g.windows || g.distinctAudiences!=1 || !g.dedicated || !g.complete ||
-       !g.localSinglePlayer || !g.dispatch || !g.original || g.width!=w || g.height!=h)return 0;
+       !g.localAudience || !g.dispatch || !g.original || g.width!=w || g.height!=h)return 0;
 #ifdef MIS_JOINT_VIEWS
     if(!life::publishable(g.world))return 0;
 #endif

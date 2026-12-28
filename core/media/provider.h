@@ -10,7 +10,7 @@ using Microsoft::WRL::ComPtr;
 struct Target {
     uint64_t world{}, revision{}, audience{}, caller{};
     unsigned windows{}, distinctAudiences{};
-    bool dedicated{}, complete{}, localSinglePlayer{}, dispatch{};
+    bool dedicated{}, complete{}, localAudience{}, dispatch{};
     uint32_t width{},height{};
     ComPtr<View> original;
 };

@@ -699,3 +699,7 @@ Manifest SHA-256 da250bbd574add62591dc2c93cc7ffaf22aa1da2489def91ceb0e0d3610dfe4
 M-038 R18: Mount and publish the runtime simulation anchor after Mod discovery. Base 3cd950e7091c89a5615f49498beed8d0337e9506. M-038 R18 core.patch on 39b0fe0, regenerate manifest after M-073; public runtime only. 600 manifest entries.
 Input SHA-256 d3eb8f0f3692898100e8d5d14b4cd6d1cbe31d3962703bc108c6f9eb17e4a72d
 Manifest SHA-256 3dda58f583d8f1d81485f881110869c94afdc42718762f0b94c61c10666b6fc1
+
+M-038 R20: Name the media target check for its actual local audience. Base d6b72e5d3767b73ad6e11439482b90855379c877. R20 core.patch only. Native provider and helm builds stay separate. 600 manifest entries.
+Input SHA-256 d4e26f4db026539fc3a8de862a546aff95bbbcd5999d83d0edbdab57193f12cd
+Manifest SHA-256 44569af6a194f5c4e95f7933220b9b4e8018351f211363131633a148afce92c3
