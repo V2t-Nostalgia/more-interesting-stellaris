@@ -695,3 +695,7 @@ Manifest SHA-256 87454b7ec15d453a5165f98fd29c24f7ead458f2e0a4f64b366f5b89262f565
 M-073 R1: Generate a deterministic standalone Stellaris line mod with Windows CNG. Base 39b0fe05b8581c857178e9c8cc16ae36fdbb2b31. Independent tool and player instructions from M-073 R1 line.patch. 599 manifest entries.
 Input SHA-256 5921b1e835448f5386ea358ee2f8dff4b3f5c2fe718f682b3d98771957fbfb7b
 Manifest SHA-256 da250bbd574add62591dc2c93cc7ffaf22aa1da2489def91ceb0e0d3610dfe46
+
+M-038 R18: Mount and publish the runtime simulation anchor after Mod discovery. Base 3cd950e7091c89a5615f49498beed8d0337e9506. M-038 R18 core.patch on 39b0fe0, regenerate manifest after M-073; public runtime only. 600 manifest entries.
+Input SHA-256 d3eb8f0f3692898100e8d5d14b4cd6d1cbe31d3962703bc108c6f9eb17e4a72d
+Manifest SHA-256 3dda58f583d8f1d81485f881110869c94afdc42718762f0b94c61c10666b6fc1

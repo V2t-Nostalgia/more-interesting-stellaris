@@ -6,6 +6,7 @@
 #include <map>
 #include "sources.h"
 #include "word_file.h"
+#include "anchor.inc"
 namespace mis {
 namespace {
 namespace fs=std::filesystem;
@@ -20,6 +21,7 @@ bool supply(const fs::path& dir,const nlohmann::json& platform){
  auto h=LoadLibraryExW(path.c_str(),nullptr,LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR|LOAD_LIBRARY_SEARCH_SYSTEM32);
  wchar_t actual[MAX_PATH]{}; HMODULE owner{};
  if(!h||!GetModuleFileNameW(h,actual,MAX_PATH)||path!=actual)return false;
+ anchor::loaded(h);
  auto fn=GetProcAddress(h,"mis_supply");
  return fn && GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
    reinterpret_cast<LPCWSTR>(fn),&owner) && owner==h &&
@@ -76,8 +78,7 @@ fs::path unpacked(const fs::path& external,const fs::path& game){
  auto parent=root.parent_path();
  auto ws=game.parent_path().parent_path()/L"workshop/content/281990";
  if(parent!=user/L"mod" && parent!=ws)return {};
- if(!session_input::regular(parent,true)||!session_input::regular(root,true)||
-    !session_input::regular(root/L"mis",true))return {};
+ if(!session_input::regular(parent,true)||!session_input::regular(root,true))return {};
  return root;
 }
 void collect_requests(const Json& mods,const fs::path& game){
@@ -85,6 +86,8 @@ void collect_requests(const Json& mods,const fs::path& game){
   if(!item.is_string())continue;
   auto root=unpacked(fs::u8path(item.get<std::string>()),game);
   if(root.empty())continue;
+  anchor::mods.push_back(root);
+  if(!session_input::regular(root/L"mis",true))continue;
   auto req=root/L"mis"/L"requires.txt";
   if(!session_input::regular(req))continue;
   std::ifstream in(req,std::ios::binary);
@@ -114,6 +117,7 @@ bool open(Package& p){
                        reinterpret_cast<LPCWSTR>(entry),&owner) || owner!=h){
   FreeLibrary(h);return false;
  }
+ anchor::loaded(h);
  p.image=h;p.entry=reinterpret_cast<life::Entry>(entry);
  diagnostic(("loaded capability "+p.capability+" -> "+p.path.filename().string()).c_str());
  return true;
@@ -123,6 +127,7 @@ const Inputs* select_packages() noexcept try{
  wchar_t exe[MAX_PATH]{};auto n=GetModuleFileNameW(nullptr,exe,MAX_PATH);
  if(!n||n>=MAX_PATH)return {};
  auto game=fs::path(exe).parent_path(),misdir=game/L"mis",plugins=misdir/L"plugins",index=misdir/L"plugins.json";
+ anchor::install(misdir);
  user=user_directory();
  for(auto p:{game,misdir,plugins,misdir/L"profiles",user,user/L"mod"})
   if(!session_input::regular(p,true))return {};
