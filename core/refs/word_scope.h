@@ -23,7 +23,8 @@ struct PlanetWords {
     WordSites sites{};
     uint32_t kind{2}; // One verified object source per host.
     bool ship_effects{}; // fleet source also validates ship effects at the site
-    bool accepts(uint64_t k) const noexcept { return k==kind || (ship_effects && kind==64 && k==8); }
+    bool planet_sites{};
+    bool accepts(uint64_t k) const noexcept { return (planet_sites && kind==64 && k==2) || k==kind || (ship_effects && kind==64 && k==8); }
 };
 bool prepare_words(PlanetWords) noexcept;
 script::Frame word_frame() noexcept;

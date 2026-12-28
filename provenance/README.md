@@ -671,3 +671,7 @@ Manifest SHA-256 75b7cb9ed89c8ef44b8e8f51042aaf0edc7405c84d13eb41931e2c1a781e668
 M-038 R13 follows 33e5b8e1577a01c1586932dc7d03e6ff40abb72e. Share the world lifecycle between script and film providers for mixed playsets. 2 files from host.patch, 580 entries total.
 Patch SHA-256 9a56e03142ca28503fa7baee2d5e45b5d13a6b2911874dd80606ef75fb6e14f2
 Manifest SHA-256 b71756c8c1702af4c09469bc52765d52516f9d1b171b3c9781b900d387bde4cb
+
+M-038 R16 follows dca8f5cc7f349df81d19c447cb4528f64722bac9. Move page text out of the example and allow opt-in planet sites alongside fleet words. 3 files from core.patch, 581 entries total.
+Patch SHA-256 c6fc7df4e6ee4d9c4c957dd43adadb58f546e3c870a3bfab1c284a80669d01e6
+Manifest SHA-256 a1ed751b935b518b9756bd9ecfa16db3110d05cfae81721c7efbebf4925a1d0a
