@@ -655,3 +655,7 @@ Manifest SHA-256 873d25d27b1765e032bc256abb1d6bebe2cb32e8f7d15e3b2d315e80badf8db
 M-068 R2 follows 1d40e295eb8215e29e0d036d0bd6ace307115545. Preserve omitted camera fields during project export. 1 files from M068-R2.patch, 578 entries total.
 Patch SHA-256 93d508cd74195c7e5c5cf2cee8a988293ac6fa2f1c0a1c7d3704934da2f44fa0
 Manifest SHA-256 527528ed47887644848e814a67b8d5f66843459935a28fb6dce1bc8658fae87f
+
+M-067 R3 follows 8e1d5eb9f4b63181b38cea5edbf897b4f6cf025e. Share camera offsets and relative heading across live previews and scripted shots. 6 files from M067-R3.patch, 578 entries total.
+Patch SHA-256 aba954428565df4b9ebf9900e0f24afcc260f6c74f136493345e4497287fe837
+Manifest SHA-256 d0837f8c9b6014fbf3ac02ce4055a14e4cc626036b5c68052076b890124fe44d

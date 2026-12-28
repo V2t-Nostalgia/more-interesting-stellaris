@@ -16,7 +16,7 @@ script = await session.call_tool("sequence_export", dict(
     bindings=scopes, shots=project["shots"]))
 ```
 
-当前实时子集要求明确 transition 和四个数值，不接受额外轴偏移或相对朝向。导出直接采用工程模块支持的字段，实际播放仍需提供方具备相应能力。不要把试镜引用保存成脚本绑定。共享实现只在 plugins/viewer，旧调用方头文件仅转发。摄影模块无需任何示例。
+实时预览和普通脚本共用同一套镜头求解。只保存角色与 shots。运行时通过 scene_list 选择本局 ref，导出时改用剧情作用域。两者都支持独立的 anchor_x、anchor_y、anchor_z 和 target_x、target_y、target_z 世界轴偏移。可用分量单独传入，省略不用的字段，不传 null。yaw_space 省略时按世界轴计算，显式填 anchor 时每帧将锚的水平朝向加到 yaw 上，偏移仍沿世界轴。请明确写出 transition。
 
 ## 最短接入
 
@@ -44,7 +44,9 @@ script = await session.call_tool("sequence_export", dict(
 
 ## 能力与隔离
 
-当前实现提供本星系舰队、舰船和行星类空间位置。恒星也属于行星类。每帧复核引用、所属星系与提供方可见性。星系需能进入，舰船按所属舰队检查可见性。行星类使用当前可进入星系的有效空间实体，未另做调查情报判定，不返回资源、人口等信息。ref 是本次连接所列的临时标识。没有本地化名称、成员关系、星港独立角色、朝向、跨系拼接、滚转、视场或摄影时间定位。heading 为 null，均按世界轴构图。没有通用的巨构、残骸、环境物与特效枚举。没有航单、模拟、存读档、治理或任意执行接口。
+scene_list 列出当前星系提供方可解析的对象。先按 kind、position 和连续两次位置变化选角色，复制完整 ref，无需拼接编号。heading 为弧度或 null。只有能从对应船体取得朝向的 ship 或唯一成员 fleet 才能用相对偏航。没有朝向的对象仍可用世界轴。换系回来也须重新列举并绑定。
+
+版本提供方遍历空间选择表，按星系归属和原生可见性筛选。除 ship、fleet 和 planet（含恒星），可按现场情况出现 megastructure、ambientobject、debris、naturalwormhole、orbitalline、astralrift。没有独立星港别名。银河坐标、纯特效及无有效位置的记录不属于星系机位。进入权限和空间有效性不代表已调查，舰船另按所属舰队检查可见性。不要用列表推断资源、情报或屏幕遮挡。每帧重新解析，失去主体或相对朝向会中止。未提供本地化名称、跨系插值、模拟或治理操作。
 
 ## 开发和复建
 

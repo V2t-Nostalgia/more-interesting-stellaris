@@ -26,7 +26,14 @@ class Shot(BaseModel):
     yaw: float
     pitch: float
     seconds: float = Field(gt=0)
-    transition: Literal["arc", "cut"]
+    transition: Literal["arc", "cut"] | None = None
+    yaw_space: Literal["anchor"] | None = None
+    anchor_x: float | None = None
+    anchor_y: float | None = None
+    anchor_z: float | None = None
+    target_x: float | None = None
+    target_y: float | None = None
+    target_z: float | None = None
 
 
 def call(op, **payload):
@@ -72,7 +79,7 @@ def camera_read() -> dict:
 
 
 def bind(shots, bindings):
-    request = preview(make_project([shot.model_dump() for shot in shots]), bindings)
+    request = preview(make_project([shot.model_dump(exclude_unset=True) for shot in shots]), bindings)
     for row in request["shots"]:
         for field in ("anchor", "target"):
             row[field] = request["bindings"][row[field]]

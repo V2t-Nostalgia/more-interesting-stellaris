@@ -17,6 +17,7 @@ struct View {
 };
 using Visit = void(*)(void*, Subject, const char*, Point);
 struct MIS_SPATIAL_API Source {
+    bool heading(Subject, Subject&, float&) noexcept;
     bool inspect(View&) noexcept;
     bool enumerate(void*, Visit) noexcept;
     bool current() noexcept;

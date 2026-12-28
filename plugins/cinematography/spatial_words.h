@@ -92,6 +92,18 @@ struct Key {
     std::optional<Shot> opening{};
     Subject basis{};
 
+    bool relative(bool gaze_at_body) noexcept {
+        if (!facing) return false;
+        basis = end.anchor.object;
+        Subject body{};
+        float angle{};
+        if (!basis.kind || !facing(basis, body, angle) || !body.kind ||
+            !std::isfinite(angle)) return false;
+        end.anchor.object = body;
+        if (gaze_at_body) end.target.object = body;
+        return true;
+    }
+
     bool read(Reader& r) {
         if (!r.read(end)) return false;
         const char* mode = r.get("transition");
@@ -99,14 +111,8 @@ struct Key {
         if (mode && !cut && std::string_view(mode) != "arc") return false;
 
         if (const auto space = r.get("yaw_space")) {
-            if (std::string_view(space) != "anchor" || !facing) return false;
-            basis = end.anchor.object;
-            Subject body{};
-            float angle{};
-            if (!basis.kind || !facing(basis, body, angle) || !body.kind ||
-                !std::isfinite(angle)) return false;
-            end.anchor.object = body;
-            if (std::string_view(r.get("target")) == "anchor") end.target.object = body;
+            if (std::string_view(space) != "anchor" ||
+                !relative(std::string_view(r.get("target")) == "anchor")) return false;
         }
         if (cut) opening = end;
         if (const auto from = r.get("from_anchor")) {

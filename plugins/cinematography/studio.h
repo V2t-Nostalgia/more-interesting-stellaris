@@ -16,7 +16,7 @@ inline script::Player preview;
 inline std::map<std::string, Subject> catalog;
 inline std::vector<script::Key> work;
 inline std::string scope, take;
-inline uint64_t serial{};
+inline uint64_t serial{}, visit{};
 inline double now;
 inline bool occupied() noexcept {
     return preview.busy()
@@ -37,10 +37,11 @@ inline Json observation(const View& v) {
 inline void clear(bool leaving) noexcept {
     if(leaving) preview.leave();
     else { preview.stop(); preview.frame(now); }
+    ++visit;
     catalog.clear(); work.clear(); scope.clear(); take.clear();
 }
 inline std::string identity(const View& v) {
-    return std::to_string(v.world)+"."+std::to_string(v.system)+"."+std::to_string(v.observer);
+    return std::to_string(v.world)+"."+std::to_string(v.system)+"."+std::to_string(v.observer)+"."+std::to_string(visit);
 }
 inline Json command(const Json& q) {
     View v{};
@@ -57,7 +58,12 @@ inline Json command(const Json& q) {
             if(!detail::finite(p)) return;
             auto ref=scope+"/"+type+"/"+std::to_string(s.id);
             c.refs.emplace(ref,s);
-            c.rows.push_back({{"ref",ref},{"kind",type},{"position",point(p)},{"heading",nullptr}});
+            Subject body{};
+            float angle{};
+            Json heading=nullptr;
+            if(script::facing && script::facing(s,body,angle) && std::isfinite(angle))
+                heading=angle;
+            c.rows.push_back({{"ref",ref},{"kind",type},{"position",point(p)},{"heading",heading}});
         })) return {{"error","catalog unavailable"}};
         catalog.swap(next);
         return {{"scope",scope},{"subjects",rows}};
@@ -90,8 +96,17 @@ inline Json command(const Json& q) {
                 s.pitch=item.at("pitch").get<float>();
                 s.seconds=item.at("seconds").get<double>();
                 if(!std::isfinite(s.seconds)||s.seconds<=0)throw std::invalid_argument("seconds");
-                if(item.at("transition")=="cut")k.opening=s;
-                else if(item.at("transition")!="arc")throw std::invalid_argument("transition");
+                auto offset=[&](const std::string& key){
+                    return Point{item.value(key+"_x",0.f),item.value(key+"_y",0.f),item.value(key+"_z",0.f)};
+                };
+                s.anchor.offset=offset("anchor");
+                s.target.offset=offset("target");
+                if(item.contains("yaw_space") &&
+                   (item.at("yaw_space")!="anchor" || !k.relative(false)))
+                    return {{"error","anchor heading unavailable"},{"segment",next.size()},{"field","yaw_space"}};
+                const auto mode=item.value("transition",std::string("arc"));
+                if(mode=="cut")k.opening=s;
+                else if(mode!="arc")throw std::invalid_argument("transition");
                 next.push_back(k);
             } catch(...) { return {{"error","bad field or reference"},{"segment",next.size()}}; }
         }
@@ -99,7 +114,8 @@ inline Json command(const Json& q) {
     if(next.empty())return {{"error","no work"}};
     for(size_t i=0;i<next.size();++i){
         Pose p{};
-        if(!solve(next[i].end,native::resolve,nullptr,p))
+        Shot live{};
+        if(!next[i].live_end(live) || !solve(live,native::resolve,nullptr,p))
             return {{"error","invalid pose or invisible object"},{"segment",i}};
     }
     auto copy=next;
@@ -125,7 +141,8 @@ inline void frame() noexcept try {
         wchar_t key[33]{};
         if(GetEnvironmentVariableW(L"MIS_LENS",key,33)!=32 ||
            wcsspn(key,L"0123456789abcdef")!=32)return;
-        secret.assign(key+16,key+32);
+        secret.clear();
+        for(auto i=16;i<32;++i)secret.push_back(static_cast<char>(key[i]));
         key[16]=0;
         auto name=std::wstring(LR"(\\.\pipe\mis-lens-)")+key;
         pipe=CreateNamedPipeW(name.c_str(),PIPE_ACCESS_DUPLEX|FILE_FLAG_FIRST_PIPE_INSTANCE,

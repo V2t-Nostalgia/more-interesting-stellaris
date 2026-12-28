@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #define MIS_BUILD_PLUGIN
 #include "spatial_words.h"
+#include "spatial_provider.h"
 
 #ifdef MIS_CAMERA_LOCAL
 namespace camera::local {
@@ -53,6 +54,10 @@ extern "C" void mis_plugin(const mis_host* h) {
     h->effect(&cancel, stop);
 #ifdef MIS_CAMERA_LOCAL
     script::facing = camera::local::facing;
+#else
+    script::facing = [](auto s, auto& body, float& angle) noexcept {
+        return camera::spatial::provider::source().heading(s, body, angle);
+    };
 #endif
 #ifdef MIS_CAMERA_MCP
     script::bind(h, studio::occupied);
