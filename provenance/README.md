@@ -659,3 +659,7 @@ Manifest SHA-256 527528ed47887644848e814a67b8d5f66843459935a28fb6dce1bc8658fae87
 M-067 R3 follows 8e1d5eb9f4b63181b38cea5edbf897b4f6cf025e. Share camera offsets and relative heading across live previews and scripted shots. 6 files from M067-R3.patch, 578 entries total.
 Patch SHA-256 aba954428565df4b9ebf9900e0f24afcc260f6c74f136493345e4497287fe837
 Manifest SHA-256 d0837f8c9b6014fbf3ac02ce4055a14e4cc626036b5c68052076b890124fe44d
+
+M-071 R1 follows b48195ae0befb2d4f70147ffbf456f2a265daf88. Add optional native playlist controls and opt-in scalar effect arguments. 3 files from M071.patch, 580 entries total.
+Patch SHA-256 b26532166ada610811c5eba56e3be1ad8c5fb944e127b3f922c6f95c4454d2fe
+Manifest SHA-256 a758be3e160677d96e703f838d493ec60bf8c7e2a6c764a238ac5e6ae76965d2

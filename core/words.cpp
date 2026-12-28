@@ -308,7 +308,20 @@ bool read(Object* self, void* reader, uint64_t scopes) {
         return ok;
     }
     if (item.word->run) {
-        engine.read_block(self, reader, scopes);
+        // Opt in to a scalar alias for a required string field.
+        const auto& spec=item.word->params;
+        auto v=engine.reader_value;
+        if (spec.ends_with(":scalar") && spec.find(' ')==spec.npos &&
+            field_at<uint32_t>(reader,v-16)!=3) {
+            auto value=field_at<const char*>(reader,v);
+            if (!value) return false;
+            auto& p=item.args.items.emplace_back();
+            p.named=true;
+            p.key=spec.substr(0,spec.size()-7);
+            p.value=value;
+            p.location=item.args.location;
+            item.args.values[p.key]=p.value;
+        } else engine.read_block(self, reader, scopes);
     } else {
         // The block reader needs a real effect, including its source location.
         // Borrow one just for parsing and move the captured pairs to the trigger.
