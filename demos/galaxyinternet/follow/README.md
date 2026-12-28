@@ -8,7 +8,7 @@ python -B follow.py original/galaxyinternet.zip galaxyinternet.zip
 python -B check.py original/galaxyinternet.zip galaxyinternet.zip
 ```
 
-用输出主包替换原主包，另外三站保持原样。将各包中的 .mod 和同名目录放入单机测试用 mod 目录，启用主包、northpost、starletter、tideport。简中单机读档或本国星球决议「打开银河网」。推荐右栏点关注，切「正在关注」。关闭后重新打开再切回来，点「取消关注」。右侧始终允许管理两人。单人时不混入另一条帖子，双人按样例时间排列。素材、文案和计数来自输入包。
+用输出主包替换原主包，另外三站保持原样。将各包中的 .mod 和同名目录放入测试用 mod 目录，启用主包、northpost、starletter、tideport。简中单机读档或本国星球决议「打开银河网」。推荐右栏点关注，切「正在关注」。关闭后重新打开再切回来，点「取消关注」。右侧始终允许管理两人。单人时不混入另一条帖子，双人按样例时间排列。素材、文案和计数来自输入包。
 
 ## 作者如何换内容
 

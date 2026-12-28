@@ -6,7 +6,6 @@ country_event = {
     is_triggered_only = yes
     trigger = {
         is_ai = no
-        is_multiplayer = no
         last_changed_policy = first_contact_protocol
     }
     immediate = {

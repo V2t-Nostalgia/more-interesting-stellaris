@@ -1,0 +1,4 @@
+{
+  "traveller": "event_target:ms_traveller",
+  "world": "event_target:ms_world"
+}

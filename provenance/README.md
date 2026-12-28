@@ -703,3 +703,7 @@ Manifest SHA-256 3dda58f583d8f1d81485f881110869c94afdc42718762f0b94c61c10666b6fc
 M-038 R20: Name the media target check for its actual local audience. Base d6b72e5d3767b73ad6e11439482b90855379c877. R20 core.patch only. Native provider and helm builds stay separate. 600 manifest entries.
 Input SHA-256 d4e26f4db026539fc3a8de862a546aff95bbbcd5999d83d0edbdab57193f12cd
 Manifest SHA-256 44569af6a194f5c4e95f7933220b9b4e8018351f211363131633a148afce92c3
+
+M-074 R1: Enable native multiplayer entry points for GalaxyInternet and both movie projects. Base 56a3f84d1a2cd00724b1202726aa6869a0f03c94. M-074 product.patch and the two movie projects from the author kit, including movie-author.patch 5cf18d58859a7cbbcd56377f51fbfecde9a9c803b49f028737f9524e6a2cd7fe. For an author build, stage tools/movie_project.py as author/movie/src/tools/movie_project.py, then run python build.py crossing and python build.py transit from author/movie. The two install packages retain their mis/requires.txt camera declaration. 607 manifest entries.
+Input SHA-256 956a195f2d855bf0b260f25af2ee2a20838046cd221ec2bfdae240d9cb27ff95
+Manifest SHA-256 008b022140238b17e3608f337206fed64d59165433aa627d0377361af0e9a412

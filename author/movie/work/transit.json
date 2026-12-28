@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "roles": [
+    "world"
+  ],
+  "shots": [
+    {
+      "anchor": "world",
+      "target": "world",
+      "distance": 740,
+      "yaw": 1.15,
+      "pitch": 0.42,
+      "seconds": 3,
+      "transition": "cut"
+    },
+    {
+      "anchor": "world",
+      "target": "world",
+      "distance": 950,
+      "yaw": -0.9,
+      "pitch": 0.42,
+      "seconds": 3,
+      "transition": "arc"
+    }
+  ]
+}

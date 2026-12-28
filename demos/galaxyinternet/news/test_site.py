@@ -18,7 +18,7 @@ class Site(unittest.TestCase):
             self.assertFalse((site/'common/decisions').exists())
             decision=(out/'common/decisions/gi_open.txt').read_text(encoding='utf8')
             self.assertIn('owner = { country_event = { id = gir4.1 } }',decision)
-            self.assertIn('is_multiplayer = no',decision)
+            self.assertNotIn('is_multiplayer',decision)
             self.assertIn('is_ai = no',decision)
             loc=(out/'localisation/simp_chinese/gi_open_l_simp_chinese.yml').read_bytes()
             self.assertTrue(loc.startswith(b'\xef\xbb\xbf'))

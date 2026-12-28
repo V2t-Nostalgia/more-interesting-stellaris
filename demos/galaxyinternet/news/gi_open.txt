@@ -4,7 +4,6 @@ gi_open_network = {
     icon = decision_resources
     resources = { category = decisions }
     potential = {
-        is_multiplayer = no
         exists = owner
         owner = { is_ai = no }
     }

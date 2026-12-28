@@ -35,7 +35,7 @@ python -B demos/galaxyinternet/playset/verify.py out/plan PIN
 python -B demos/galaxyinternet/playset/check_news_feed.py out/plan PIN INSTALLED_MOD
 ```
 
-第二步前由既有受信安装端调用 install_review.assemble_review，传入已核准的宿主配置、独立保管的站主程序摘要和私有暂存写入函数。详见同目录 README.md。使用返回的资源配置和启用顺序，成功后才交给获准的单机环境。装配工具不会自行启动站主代码。玩家不需要导入器、回放程序或测试存档。
+第二步前由既有受信安装端调用 install_review.assemble_review，传入已核准的宿主配置、独立保管的站主程序摘要和私有暂存写入函数。详见同目录 README.md。使用返回的资源配置和启用顺序，成功后才交给获准的环境。装配工具不会自行启动站主代码。玩家不需要导入器、回放程序或测试存档。
 
 ## 改一篇稿或换一个站
 

@@ -1,0 +1,18 @@
+namespace = ms_transit
+country_event = {
+    id = ms_transit.1
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { is_ai = no }
+    immediate = { country_event = { id = ms_transit.2 days = 2 } }
+}
+country_event = {
+    id = ms_transit.2
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { is_ai = no }
+    immediate = {
+        capital_scope = { solar_system = { star = { save_event_target_as = ms_world log = "Transit world [This.GetName]" } } }
+@EFFECT@
+    }
+}

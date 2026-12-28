@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "roles": [
+    "traveller",
+    "world"
+  ],
+  "shots": [
+    {
+      "anchor": "traveller",
+      "target": "traveller",
+      "distance": 104,
+      "yaw": 0.55,
+      "pitch": 0.3,
+      "seconds": 3,
+      "transition": "cut",
+      "yaw_space": "anchor",
+      "anchor_x": 4,
+      "anchor_y": 3,
+      "anchor_z": -2,
+      "target_x": -1,
+      "target_y": 2,
+      "target_z": 3
+    },
+    {
+      "anchor": "traveller",
+      "target": "world",
+      "distance": 190,
+      "yaw": -0.6,
+      "pitch": 0.38,
+      "seconds": 3,
+      "transition": "arc",
+      "anchor_y": 6,
+      "target_z": 5
+    },
+    {
+      "anchor": "world",
+      "target": "world",
+      "distance": 265,
+      "yaw": 1.15,
+      "pitch": 0.42,
+      "seconds": 3,
+      "transition": "arc"
+    },
+    {
+      "anchor": "world",
+      "target": "world",
+      "distance": 265,
+      "yaw": 1.15,
+      "pitch": 0.42,
+      "seconds": 2,
+      "transition": "cut"
+    }
+  ]
+}

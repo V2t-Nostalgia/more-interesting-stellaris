@@ -1,0 +1,28 @@
+namespace = ms_crossing
+country_event = {
+    id = ms_crossing.1
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { is_ai = no }
+    immediate = { country_event = { id = ms_crossing.2 days = 6 } }
+}
+country_event = {
+    id = ms_crossing.2
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { is_ai = no }
+    immediate = {
+        capital_scope = {
+            planet = { save_event_target_as = ms_world log = "Crossing world [This.GetName]" }
+        }
+        random_owned_fleet = {
+            limit = {
+                is_fleet_idle = no
+                count_owned_ship = { count = 1 }
+                solar_system = { is_same_value = event_target:ms_world.solar_system }
+            }
+            random_owned_ship = { save_event_target_as = ms_traveller log = "Crossing traveller [This.GetName]" }
+        }
+@EFFECT@
+    }
+}

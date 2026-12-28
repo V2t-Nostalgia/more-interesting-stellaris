@@ -10,8 +10,8 @@
     python -B demos/galaxyinternet/directory/assemble.py out/gi/galaxyinternet.zip out/extra demos/galaxyinternet/directory/example/orchard
     python -B demos/galaxyinternet/directory/test_directory.py out/gi/galaxyinternet.zip
 
-1. 将 out/gi 的四包和 out/extra 的两包解到隔离单机用户目录 mod/。每包应有一份外置 .mod 和一个同名文件夹。依次启用 galaxyinternet、northpost、starletter、tideport、orchard、giindex。只保留一份 giindex。若经宿主启动，要重新登记整个播放集的顺序、描述符和各包的文件摘要，不能往已冻结的玩家包直接塞文件。
-2. 群星 4.6.2、简中、1280×720、界面比例 1.0。读入有母星的人类单机存档，在首页点「发现网站」→「下一页」→「进入星穹果园」。左上角箭头回到果园的目录页，点「上一页」回到原三站。目录和示例文章可纯原版浏览。动态正文另见[基础包说明](../base/README.md)。
+1. 将 out/gi 的四包和 out/extra 的两包解到隔离用户目录 mod/。每包应有一份外置 .mod 和一个同名文件夹。依次启用 galaxyinternet、northpost、starletter、tideport、orchard、giindex。只保留一份 giindex。若经宿主启动，要重新登记整个播放集的顺序、描述符和各包的文件摘要，不能往已冻结的玩家包直接塞文件。
+2. 群星 4.6.2、简中、1280×720、界面比例 1.0。读入有母星的人类存档，联机时由本国行星决议「打开银河网」进入，在首页点「发现网站」→「下一页」→「进入星穹果园」。左上角箭头回到果园的目录页，点「上一页」回到原三站。目录和示例文章可纯原版浏览。动态正文另见[基础包说明](../base/README.md)。
 3. 退出游戏，禁用 orchard 和 giindex，保留四个原包，重新登记并冷启动。第一页不再显示「下一页」。有多个新增站时，仅去掉不再启用的输入，按原命令在新目录重建，用新 giindex 替换旧目录包。其余站点包无需替换。不给站点参数时输出空目录，表示不再启用任何增装包。
 
 ## 站主交什么

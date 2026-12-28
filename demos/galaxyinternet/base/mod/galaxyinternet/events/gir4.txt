@@ -12,6 +12,14 @@ event = {
 }
 
 country_event = {
+    id = gir4.9001
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { is_ai = no exists = home_planet }
+    immediate = { country_event = { id = gir4.1 } }
+}
+
+country_event = {
     id = gir4.1
     is_triggered_only = yes
     diplomatic = yes
