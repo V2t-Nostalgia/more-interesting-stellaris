@@ -675,3 +675,7 @@ Manifest SHA-256 b71756c8c1702af4c09469bc52765d52516f9d1b171b3c9781b900d387bde4c
 M-038 R16 follows dca8f5cc7f349df81d19c447cb4528f64722bac9. Move page text out of the example and allow opt-in planet sites alongside fleet words. 3 files from core.patch, 581 entries total.
 Patch SHA-256 c6fc7df4e6ee4d9c4c957dd43adadb58f546e3c870a3bfab1c284a80669d01e6
 Manifest SHA-256 a1ed751b935b518b9756bd9ecfa16db3110d05cfae81721c7efbebf4925a1d0a
+
+M-032 R10 follows fc1dd5106edae4015255dca7737c4814fcab2fae. Keep a community site independent of the GalaxyInternet reader and backend. 9 files from ordinary.patch, 586 entries total.
+Patch SHA-256 7580b394122ff0122ae5f13f8f73581c9a9b5951eb18f044c66bc5d14f9b0b56
+Manifest SHA-256 bbebd1cfd3360166f90eb85e714d8096605952bfcbdeb17b849d2f3e846cea27

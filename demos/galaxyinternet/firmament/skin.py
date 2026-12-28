@@ -276,7 +276,13 @@ def interface(root):
     s = gui.read_text(encoding="utf8")
     if "GFX_gi_threadline" in s:
         raise ValueError("Expected an unstyled follow template")
-    for key in ["gir4_p0body","gir4_p1body","gir4_r0post","gir4_r1post","gir4_newstext","mis_film"]:
+    keys = ["gir4_p0body","gir4_p1body","gir4_r0post","gir4_r1post","gir4_newstext"]
+    if sys.argv[4:] == ["--still"]:
+        if 'name = "mis_film"' in s or 'spriteType = "GFX_gir4_earth"' not in s:
+            raise ValueError("expected a still-image feed")
+    else:
+        keys.append("mis_film")
+    for key in keys:
         if f'name = "{key}"' not in s:
             raise ValueError(key)
     # Preserve positions of every option and every dynamic field.
