@@ -125,9 +125,8 @@ void abort_startup(const char* reason) {
 
 #ifdef MIS_FILM_SOURCE
 thread_local bool film_ready{};
-bool load_plugins() {
+bool load_plugins(std::span<const media::film::Publisher> rows) {
     const auto dir=root/"mis"/"plugins";
-    const auto rows=media::film::verified_publishers();
     if(rows.empty())return false;
     std::vector<fs::path> paths;
     bool companion=false;
@@ -154,6 +153,8 @@ bool load_plugins() {
     }
 #ifdef MIS_PAGE_START
     if(companion!=page_start::source.movies || scripts!=page_start::source.pages)return false;
+#elif defined(MIS_PLANET_START)
+    if(companion==scripts)return false;
 #else
     if(!companion)return false;
 #endif
@@ -241,7 +242,19 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
     }
     try {
 #ifdef MIS_PLANET_START
+#ifdef MIS_FILM_SOURCE
+        // Freeze one reviewed selection before either provider owns lifecycle.
+        const auto selected=media::film::verified_publishers();
+        if(selected.empty()){diagnostic("no selected publishers");return;}
+        const bool movie=selected.front().companion;
+        for(const auto& row:selected)if(row.companion!=movie){
+            diagnostic("conflicting lifecycle owners");return;
+        }
+        const bool prepared=!movie && planet_start::prepare();
+        if(!movie && !prepared){abort_startup("script source unavailable");return;}
+#else
         const bool prepared=planet_start::prepare();
+#endif
 #ifdef MIS_JOINT_VIEWS
         if(prepared && !planet_start::open_views()){
             abort_startup("joint presentation unavailable");
@@ -256,6 +269,9 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
         }
 #endif
 #if defined(MIS_FILM_SOURCE) && !defined(MIS_PAGE_START)
+#ifdef MIS_PLANET_START
+        if(movie)
+#endif
         if(!media::film::verified_connect()){abort_startup("film source unavailable");return;}
 #endif
 #ifdef MIS_FRAME_SOURCE
@@ -267,7 +283,10 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
 #endif
         (void)host();  // Compose only after verify returned.
 #ifdef MIS_FILM_SOURCE
-        if(!load_plugins()){abort_startup("publisher selection rejected");return;}
+#ifndef MIS_PLANET_START
+        const auto selected=media::film::verified_publishers();
+#endif
+        if(!load_plugins(selected)){abort_startup("publisher selection rejected");return;}
 #else
         load_plugins();
 #endif
@@ -284,6 +303,11 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
                 abort_startup("film-only subscription failed");
             }
             return;
+        }
+#endif
+#if defined(MIS_PLANET_START) && defined(MIS_FILM_SOURCE)
+        if(movie==scripts || film_ready!=movie){
+            abort_startup("selected publisher did not register");return;
         }
 #endif
         if (!scripts) {

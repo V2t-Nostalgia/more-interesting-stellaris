@@ -60,7 +60,7 @@
   "core/script/walk.h": "c7ae6421b23d435e8167c9c1c08a34ec56d169a70c67b6f1105eca7800984a40",
   "core/services.cpp": "12be457df298d39b3f84bdc9b1d50d314318b0b29de77e52161c88feb8e198d8",
   "core/services.h": "178a9b47bcfeffbfeffc371a3d458cfee03cffc034bfc620335b994f6baf8bec",
-  "core/startup.cpp": "044753d429cf81ddd921e56c5acbcb164de93eba80fb65bf3ae7596921b95a4c",
+  "core/startup.cpp": "5d524819ed883fc88cc66c4528f392015a0a0b8b680cb8f43efee9f3ee68e10b",
   "core/tests/hello.c": "38b67f92e5b1ae90259bd54ed408342bfcfbf3d55073371296d52609fc75c327",
   "core/tests/ordered_test.cpp": "b0abd37542e02963ea76bd24e3e6648fe08e8e0b79d2da916f8ca48debae2ee9",
   "core/tests/param_test.cpp": "d27fe98dc8fd91f89028d38417cf3da4c76f1484fdf84bbec31b945c7e5cf122",
