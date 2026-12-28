@@ -667,3 +667,7 @@ Manifest SHA-256 a758be3e160677d96e703f838d493ec60bf8c7e2a6c764a238ac5e6ae76965d
 M-038 R12 follows 7a20dd5292551697f60777246ceb5380e3c6dce7. Select a verified script or film provider for the single-provider host configuration. 1 files from host.patch, 580 entries total.
 Patch SHA-256 7e11a45544f99c761d1d18fe1628b7d9f7d3de7f5c09f3b287f30cf26c9ad148
 Manifest SHA-256 75b7cb9ed89c8ef44b8e8f51042aaf0edc7405c84d13eb41931e2c1a781e6685
+
+M-038 R13 follows 33e5b8e1577a01c1586932dc7d03e6ff40abb72e. Share the world lifecycle between script and film providers for mixed playsets. 2 files from host.patch, 580 entries total.
+Patch SHA-256 9a56e03142ca28503fa7baee2d5e45b5d13a6b2911874dd80606ef75fb6e14f2
+Manifest SHA-256 b71756c8c1702af4c09469bc52765d52516f9d1b171b3c9781b900d387bde4cb

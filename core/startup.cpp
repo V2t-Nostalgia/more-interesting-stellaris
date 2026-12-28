@@ -154,7 +154,7 @@ bool load_plugins(std::span<const media::film::Publisher> rows) {
 #ifdef MIS_PAGE_START
     if(companion!=page_start::source.movies || scripts!=page_start::source.pages)return false;
 #elif defined(MIS_PLANET_START)
-    if(companion==scripts)return false;
+    if(!companion && !scripts)return false;
 #else
     if(!companion)return false;
 #endif
@@ -246,12 +246,13 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
         // Freeze one reviewed selection before either provider owns lifecycle.
         const auto selected=media::film::verified_publishers();
         if(selected.empty()){diagnostic("no selected publishers");return;}
-        const bool movie=selected.front().companion;
-        for(const auto& row:selected)if(row.companion!=movie){
-            diagnostic("conflicting lifecycle owners");return;
+        bool movie=false, requested=false;
+        for(const auto& row:selected){
+            movie |= row.companion;
+            requested |= !row.companion;
         }
-        const bool prepared=!movie && planet_start::prepare();
-        if(!movie && !prepared){abort_startup("script source unavailable");return;}
+        const bool prepared=requested && planet_start::prepare();
+        if(requested && !prepared){abort_startup("script source unavailable");return;}
 #else
         const bool prepared=planet_start::prepare();
 #endif
@@ -306,7 +307,7 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
         }
 #endif
 #if defined(MIS_PLANET_START) && defined(MIS_FILM_SOURCE)
-        if(movie==scripts || film_ready!=movie){
+        if(requested!=scripts || film_ready!=movie){
             abort_startup("selected publisher did not register");return;
         }
 #endif
@@ -329,7 +330,14 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
             abort_startup("MIS disabled: template loader changed");
         }
 #ifdef MIS_PLANET_START
-        else planet_start::admitted=prepared;
+        else {
+#ifdef MIS_FILM_SOURCE
+            if(movie && !media::film::attach()){
+                abort_startup("combined film subscription failed");return;
+            }
+#endif
+            planet_start::admitted=prepared;
+        }
 #elif defined(MIS_FILM_SOURCE) && defined(MIS_PAGE_START)
         else {
             page_start::admitted=true;

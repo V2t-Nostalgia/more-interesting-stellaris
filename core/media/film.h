@@ -142,7 +142,7 @@ inline bool subscribe(life::Edge enter,life::Edge leave,life::Frame tick) noexce
 }
 inline bool connect(files::Reader reader,Provider provider,Check checked,
                     life::Install install,life::Remove remove,
-                    Inventory mode=Inventory::scan) noexcept {
+                    Inventory mode=Inventory::scan,bool shared=false) noexcept {
     if(mode==Inventory::no_declarations && (!reader.accept || reader.required.empty()))return false;
     if(owner || !checked || !install || !remove || !files::defer_capture() || !prepare(provider))return false;
     mounted=reader;
@@ -150,7 +150,7 @@ inline bool connect(files::Reader reader,Provider provider,Check checked,
     register_edges=install;
     owner=GetCurrentThreadId();
     check=checked;
-    return life::connect(subscribe,nullptr,remove,before_loss);
+    return shared || life::connect(subscribe,nullptr,remove,before_loss);
 }
 inline bool bind_plugin(HMODULE module) noexcept {
     if(!here() || !module || deliver)return false;
