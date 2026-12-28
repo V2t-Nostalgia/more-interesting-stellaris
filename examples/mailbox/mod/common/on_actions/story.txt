@@ -1,1 +1,3 @@
 on_single_player_save_game_load = { events = { mis_external_story.10 } }
+on_monthly_pulse = { events = { mis_external_story.975 } }
+on_mis_external_story_dispatch = { events = { mis_external_story.10 } }

@@ -5,7 +5,8 @@ event = {
     hide_window = yes
     immediate = {
         every_country = {
-            limit = { is_ai = no exists = home_planet }
+            limit = { is_ai = no exists = home_planet NOT = { has_country_flag = mislens_mp_sent } }
+            if = { limit = { is_multiplayer = yes } set_country_flag = mislens_mp_sent }
             country_event = { id = mislens.2 }
         }
     }
@@ -58,4 +59,15 @@ country_event = {
             home_planet = { mis_camera_stop = yes }
         }
     }
+}
+
+event = {
+    id = mislens.975
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = yes
+        any_country = { is_ai = no exists = home_planet NOT = { has_country_flag = mislens_mp_sent } }
+    }
+    immediate = { fire_on_action = { on_action = on_mislens_dispatch } }
 }

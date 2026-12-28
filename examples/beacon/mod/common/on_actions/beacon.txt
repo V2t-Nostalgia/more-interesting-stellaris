@@ -1,1 +1,3 @@
 on_single_player_save_game_load = { events = { orbit36.1 } }
+on_monthly_pulse = { events = { orbit36.975 } }
+on_orbit36_dispatch = { events = { orbit36.1 } }

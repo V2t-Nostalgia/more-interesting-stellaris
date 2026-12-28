@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MIT -->
 # 行星信标 · 写一个动作和一个条件
 
+联机时原版不派发单人读档事件。让时间跨月，`on_monthly_pulse` 为符合条件的玩家国家启动示例。下文的延迟从触发日算起。同一存档中已触发的国家不会每月重跑。
+
 先把信标放在 A，检查 A 亮、B 暗，再移到 B，检查 A 暗、B 亮。四次判断都发生在同一个隐藏事件 orbit36.1 内。下一天的窗口只报告结果。
 
 [beacon.c](beacon.c) 使用 ABI 1 默认五槽宿主中的三个函数。入口先核对版本、effect、trigger 和 scope，然后登记两个 planet 词。两者参数声明都是空串，脚本用 yes 调用。
@@ -23,11 +25,11 @@ dumpbin /imports /exports beacon.dll
 
 应得到 beacon.dll，导出 mis_plugin。deps.json 中唯一的 MIS 头应为刚复制的 mis.h。无需链接 Hello 或宿主导入库。此示例独立编译，默认安装不会替你部署它。
 
-## 2. 先为自己的单机测试选两颗星
+## 2. 先为自己的测试选两颗星
 
-[事件](mod/events/beacon.txt) 第 9–22 行遍历国家，要求同一国家同时拥有大小为 18 和 16 的两颗高山星。两个严格不等式筛出整数大小。原测试里该国是耶尔委治国，A 是耶尔，B 是安全港。玩家是地球联合国，只接收结果。星名和编号没有写进 DLL。
+[事件](mod/events/beacon.txt) 第 7–20 行遍历国家，要求同一国家同时拥有大小为 18 和 16 的两颗高山星。两个严格不等式筛出整数大小。原测试里该国是耶尔委治国，A 是耶尔，B 是安全港。玩家是地球联合国，只接收结果。星名和编号没有写进 DLL。
 
-换档时，在工作副本把第一个 every_country 块整体换掉。下面假设单人玩家恰有一颗大小 20 和一颗大小 14 的高山星。把类别和大小换成自己拥有的两个互斥且各自唯一的目标。保留 planet 作用域和目标名，后面的四次条件判断无需改动。
+换档时，在工作副本把第一个 every_country 块整体换掉。下面假设一个玩家国家恰有一颗大小 20 和一颗大小 14 的高山星。把类别和大小换成自己拥有的两个互斥且各自唯一的目标。保留 planet 作用域和目标名，后面的四次条件判断无需改动。
 
 ~~~text
 every_country = {
@@ -47,14 +49,14 @@ every_country = {
 
 ## 3. 放置并启用
 
-1. 用已有的兼容 MIS 单机测试环境和一份可丢弃的测试存档。编出 DLL 本身不会加载宿主。只运行自己构建或信任的插件。
+1. 用已有的兼容 MIS 测试环境和一份可丢弃的测试存档。编出 DLL 本身不会加载宿主。只运行自己构建或信任的插件。
 2. 在启动器创建一个独立本地 Mod，例如 Orbital Beacon。把本例 [mod](mod/) 下的内容复制到这个 Mod 根目录，descriptor.mod、common、events 和 localisation 应在同一层。保留启动器在目录外创建的 .mod 登记文件，让它指向实际目录。启用此 Mod，检查没有同名词冲突。不要多套一层 mod。
-3. 在宿主支持的独立测试实例中，将 beacon.dll 放在 mis/plugins/beacon.dll。无需 Hello。不要把 DLL 放到 Mod 目录。使用默认五槽和支持该示例的单机配置。
+3. 在宿主支持的独立测试实例中，将 beacon.dll 放在 mis/plugins/beacon.dll。无需 Hello。不要把 DLL 放到 Mod 目录。使用默认五槽和支持该示例的配置。
 4. 启动新进程，读取测试档。[读档入口](mod/common/on_actions/beacon.txt) 触发隐藏事件。让游戏时间前进一天，再看原版窗口。新开游戏本身不等于触发了读档入口。
 
 ## 4. 判断结果并做缺插件对照
 
-先查宿主 mis.log 中是否同时登记 orbit_set_beacon 和 orbit_has_beacon，再查游戏 logs/game.log 中当次 BEACON 记录。原脚本第 24、31 行分别向 A、B 写入。以下顺序对应 A1、B1、A2、B2。
+先查宿主 mis.log 中是否同时登记 orbit_set_beacon 和 orbit_has_beacon，再查游戏 logs/game.log 中当次 BEACON 记录。原脚本第 22、29 行分别向 A、B 写入。以下顺序对应 A1、B1、A2、B2。
 
 |配置|四次查询|动作退路次数|排队后下一天|
 |---|---|---|---|

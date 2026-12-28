@@ -1,1 +1,3 @@
 on_single_player_save_game_load = { events = { convoy.1 } }
+on_monthly_pulse = { events = { convoy.975 } }
+on_convoy_dispatch = { events = { convoy.1 } }

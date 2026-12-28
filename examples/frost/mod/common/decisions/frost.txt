@@ -4,7 +4,7 @@ frost_act = {
     important = yes
     icon = decision_resources
     resources = { category = decisions }
-    potential = { is_multiplayer = no exists = owner owner = { is_ai = no } }
+    potential = { exists = owner owner = { is_ai = no } }
     effect = {
         hidden_effect = {
             set_variable = { which = frost_reading value = 9 }

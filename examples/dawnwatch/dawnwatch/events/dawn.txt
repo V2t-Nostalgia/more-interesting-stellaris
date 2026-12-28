@@ -5,7 +5,8 @@ event = {
     is_triggered_only = yes
     immediate = {
         every_country = {
-            limit = { is_ai = no exists = home_planet }
+            limit = { is_ai = no exists = home_planet NOT = { has_country_flag = dawnwatch_mp_sent } }
+            if = { limit = { is_multiplayer = yes } set_country_flag = dawnwatch_mp_sent }
             country_event = { id = dawnwatch.1 }
         }
     }
@@ -29,4 +30,15 @@ country_event = {
         }
     }
     option = { name = dw_end custom_gui = "dw_end_btn" default_hide_option = yes log = "DAWN CLOSED" }
+}
+
+event = {
+    id = dawnwatch.975
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = yes
+        any_country = { is_ai = no exists = home_planet NOT = { has_country_flag = dawnwatch_mp_sent } }
+    }
+    immediate = { fire_on_action = { on_action = on_dawnwatch_dispatch } }
 }

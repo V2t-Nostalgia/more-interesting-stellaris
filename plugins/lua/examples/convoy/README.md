@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: MIT -->
 # 独立宿主上的两次补给实验
 
-使用同一份 [Lua 插件](../../README.md) 和[舰队 Mod](../../../../examples/convoy/mod)，只改 mis/main.lua。单机，宿主需已接入文末列出的游戏服务。
+联机时原版不派发单人读档事件。让时间跨月，`on_monthly_pulse` 为符合条件的玩家国家启动示例。下文的延迟从触发日算起。同一存档中已触发的国家不会每月重跑。
+
+使用同一份 [Lua 插件](../../README.md) 和[舰队 Mod](../../../../examples/convoy/mod)，只改 mis/main.lua。宿主需已接入文末列出的游戏服务。
 
 按[运行时声明](../../../../docs/MOD_RESOURCES.md)配置提供方。插件随附的 .dll.words 中需有一行 `effect convoy_resupply fleet|`。不要同时启用同名词的另一插件。
 

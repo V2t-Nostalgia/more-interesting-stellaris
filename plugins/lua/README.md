@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: MIT -->
 # Lua 舰队动作与行星词
 
-Windows x64，ABI 1，受控单机。先解压作者包，在 author 下执行 `python -B -u check.py bin`。看到 PASS Lua checks、PASS fleet checks 和 PASS snapshot checks 就通过了。负例会故意输出诊断。两个探针调用真实 DLL 和 Lua，提供受控的宿主函数，不代替游戏验证。
+联机时原版不派发单人读档事件。让时间跨月，`on_monthly_pulse` 为符合条件的玩家国家启动示例。下文的延迟从触发日算起。同一存档中已触发的国家不会每月重跑。
+
+Windows x64，ABI 1，受控环境。先解压作者包，在 author 下执行 `python -B -u check.py bin`。看到 PASS Lua checks、PASS fleet checks 和 PASS snapshot checks 就通过了。负例会故意输出诊断。两个探针调用真实 DLL 和 Lua，提供受控的宿主函数，不代替游戏验证。
 
 [补给与训练共用一份宿主的装配方法](examples/fleet-packs/README.md)
 
@@ -52,7 +54,7 @@ return {
 
 三个名字必须不同，均用小写英文字母开头，后接小写字母、数字或下划线，最长 63 字节。只填名字，不填 `= yes` 或脚本文本。改剧情时同步修改事件及两个脚本文件。新建 Mod 还需 descriptor.mod 和事件入口。退出游戏再更换，一次只装一份，撤除时同时停用 Mod 和插件。仅更改 Lua 分支不会改变声明。
 
-用至少两支可移动舰队、尚未启动示例的单机档。读档事件在一支报名舰队上连调三次，对旁观舰队调用一次。预期 game.log 中 ACADEMY 后依次为 enrolled、navigation、formation、graduate、observer。存档中仅学员有 academy_navigation、academy_graduate 和 academy_lessons=2。将第 7 行改为 `if fleet:test(rules.trigger) and false then`，重新登记 Mod 并用原档启动。日志只剩 enrolled 和 observer，两支都没有课时。
+用至少两支可移动舰队、尚未启动示例的存档。读档事件在一支报名舰队上连调三次，对旁观舰队调用一次。预期 game.log 中 ACADEMY 后依次为 enrolled、navigation、formation、graduate、observer。存档中仅学员有 academy_navigation、academy_graduate 和 academy_lessons=2。将第 7 行改为 `if fleet:test(rules.trigger) and false then`，重新登记 Mod 并用原档启动。日志只剩 enrolled 和 observer，两支都没有课时。
 
 ## 换成补给
 
@@ -76,7 +78,7 @@ return {
 
 ## 用一个 Lua 文件定义两个行星词
 
-行星样例仅用于受控的 Windows x64 单机。先在作者包目录运行下列命令（Python 3.11+）。
+行星样例仅用于受控的 Windows x64 环境。先在作者包目录运行下列命令（Python 3.11+）。
 
 ~~~bat
 python -B check.py bin
@@ -118,7 +120,7 @@ else = { log = "Lua relay dawn no" }
 
 1. 退出游戏。一次选一个行星样例，将包含 descriptor.mod、mis/main.lua、events 和 common 的目录作为普通 Mod 启用。
 2. 按上文登记 Mod，确认宿主在插件登记时已发布该包快照。
-3. 读入有玩家母星的单机存档。在 game.log 查 Lua relay 或 Lua watch。撤下 DLL 后，原版脚本会记 fallback，两次查询都为 no（假设未设置示例保留旗标）。撤下 Mod 和插件 DLL即可移除。
+3. 读入有玩家母星的存档。在 game.log 查 Lua relay 或 Lua watch。撤下 DLL 后，原版脚本会记 fallback，两次查询都为 no（假设未设置示例保留旗标）。撤下 Mod 和插件 DLL即可移除。
 4. 登记前没有 mis_call。加载错误送标准错误和 Windows 调试输出，回调错误经宿主送 error.log。从作者包根目录用 cmd.exe 运行下例，探针从标准输入模拟一次快照。重定向前的最后三项是动作名、条件名、写入 dawn 后查 dawn 的预期值。该探针专测两个样例的比较约定，自定义业务需改 probe.c 的断言。Lua 自身语法和运行错误包含文件及行号，宿主签名或资源错误只保证文件名。
 
 ~~~bat

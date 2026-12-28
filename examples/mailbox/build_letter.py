@@ -94,11 +94,26 @@ def build(source, out):
     story = (source / 'story.txt').read_text('utf-8-sig')
     story = story.replace('@NAME@', name).replace('@PICTURE@', picture)
     descriptor = f'name="{name}"\nsupported_version="4.6.*"\n'
+    pulse = f"""namespace = {name}_mailbox
+
+event = {{
+    id = {name}_mailbox.975
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {{
+        is_multiplayer = yes
+        any_country = {{ is_ai = no }}
+    }}
+    immediate = {{ fire_on_action = {{ on_action = on_{name}_mailbox_dispatch }} }}
+}}
+"""
     files = {
+        f'events/{name}_pulse.txt': pulse,
         'descriptor.mod': descriptor,
         'mis/mailbox.txt': declaration,
         f'events/{name}.txt': story.rstrip() + '\n',
-        f'common/on_actions/{name}.txt': f'on_single_player_save_game_load = {{ events = {{ {name}.{entry} }} }}\n',
+        f'common/on_actions/{name}.txt': f'on_single_player_save_game_load = {{ events = {{ {name}.{entry} }} }}\n'
+            f'on_monthly_pulse = {{ events = {{ {name}_mailbox.975 }} }}\non_{name}_mailbox_dispatch = {{ events = {{ {name}.{entry} }} }}\n',
         f'common/scripted_loc/{name}.txt': f'defined_text = {{ name = {name}_desc default = {name}_paper }}\n',
         f'localisation/simp_chinese/{name}_l_simp_chinese.yml': '\n'.join(loc) + '\n',
         f'interface/{name}.gfx': f'''spriteTypes = {{

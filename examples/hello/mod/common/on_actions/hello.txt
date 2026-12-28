@@ -2,3 +2,5 @@
 on_single_player_save_game_load = {
     events = { mishello.1 }
 }
+on_monthly_pulse = { events = { mishello.975 } }
+on_mishello_dispatch = { events = { mishello.1 } }

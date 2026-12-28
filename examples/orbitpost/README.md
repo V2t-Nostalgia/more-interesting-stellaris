@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MIT -->
 # 最后一班引航船
 
+联机时原版不派发单人读档事件。让时间跨月，`on_monthly_pulse` 为符合条件的玩家国家启动示例。下文的延迟从触发日算起。同一存档中已触发的国家不会每月重跑。
+
 耶尔的引航灯转交给了安全港。值班员在原星输入「平安抵达」，终端却拒绝了。灯已经走了，那句「等我回家」还在吗？
 
 [完整事件](mod/events/post.txt) 用两位作者已有的四个词写出这个故事。Hello 记一句话，Beacon 记一盏灯。**只在 A 留言，到 B 只移灯。** 有这两个插件后，编排新剧情只需写 PDXScript，无需改 C 或 C++。
@@ -26,12 +28,12 @@ event_target:post37_a = {
 }
 ~~~
 
-四个词都要求 planet 作用域。进入 event_target 块，就在那颗行星上写或查。最后一个 limit 要求两项同时成立。要证明灯到了 B，还要像原事件第 46–51 行那样进入 B，查询灯亮且原话不匹配。
+四个词都要求 planet 作用域。进入 event_target 块，就在那颗行星上写或查。最后一个 limit 要求两项同时成立。要证明灯到了 B，还要像原事件第 44–49 行那样进入 B，查询灯亮且原话不匹配。
 
-- [Hello](../hello/hello.cpp) 的 mis_hello 保存最近一句非空 message 和当前行星。mis_is_hello 同时比较行星种类、编号和完整字符串。第 37 行故意查「平安抵达」，第 40 行再查原话。查错不会清除留言。在 B 再写一句会覆盖 A 的记录。
+- [Hello](../hello/hello.cpp) 的 mis_hello 保存最近一句非空 message 和当前行星。mis_is_hello 同时比较行星种类、编号和完整字符串。第 35 行故意查「平安抵达」，第 38 行再查原话。查错不会清除留言。在 B 再写一句会覆盖 A 的记录。
 - [Beacon](../beacon/beacon.c) 的 orbit_set_beacon 覆盖上次标记的行星，orbit_has_beacon 只比较当前行星和标记。两词都不带参数，用 yes 调用。移灯不会改动 Hello 的记录。
 
-在每次隐藏事件 post37.1 内先写后查。两个 DLL 各自只记最后一次写入，不能当作每颗星一份的信箱，也不要依赖跨事件或跨档的旧值。第 52–76 行把判断结果汇总给玩家国家，选定明天要显示的事件后立即清掉临时标志。第二天不再查询插件。
+在每次隐藏事件 post37.1 内先写后查。两个 DLL 各自只记最后一次写入，不能当作每颗星一份的信箱，也不要依赖跨事件或跨档的旧值。第 50–75 行把判断结果汇总给玩家国家，选定明天要显示的事件后立即清掉临时标志。第二天不再查询插件。
 
 ## 从干净仓库构建已有插件
 
@@ -45,18 +47,18 @@ cmake --install out/default --prefix out/install
 cl /nologo /std:c17 /W4 /WX /O2 /MT /LD /Iout\install\include examples\beacon\beacon.c /Foout\beacon.obj /Feout\beacon.dll /link /IMPLIB:out\beacon.lib
 ~~~
 
-默认安装得到 out\install\mis\plugins\hello.dll。最后一行用安装头另编出 out\beacon.dll。两个文件各导出 mis_plugin。编译成功只说明得到了插件，运行还需要已配好兼容版本的 MIS 默认五槽单机宿主。
+默认安装得到 out\install\mis\plugins\hello.dll。最后一行用安装头另编出 out\beacon.dll。两个文件各导出 mis_plugin。编译成功只说明得到了插件，运行还需要已配好兼容版本的 MIS 默认五槽宿主。
 
 ## 两个插件，一份普通 Mod
 
-1. 在独立的单机测试环境中，将要测试的 DLL 放在宿主的 mis/plugins/，保留 hello.dll 和 beacon.dll 原名。只加载自己编译或信任的文件。
+1. 在独立的测试环境中，将要测试的 DLL 放在宿主的 mis/plugins/，保留 hello.dll 和 beacon.dll 原名。只加载自己编译或信任的文件。
 2. 用启动器创建本地 Mod，例如 orbitpost。把[六件文件](mod/)复制到它的根目录。让 descriptor.mod 和 common、events、localisation 在同一层，保留启动器在目录外生成的 .mod 登记文件。启用 The Last Lighthouse。**不要再启用 Hello 或 Beacon 自己的示例 Mod**，本故事已包含四个同名脚本退路和自己的读档入口。
-3. 先确认选星条件适合自己的测试档。原事件第 9–22 行遍历国家，要求同一国家拥有大小 18 和 16 的高山星各一颗。实测 A 为耶尔，B 为安全港，两颗星同属耶尔委治国，玩家地球联合国只收窗口。筛选不会自动保证唯一。若没有这样的组合，请先按下一节换目标。
-4. 启动新进程，读一份单人测试存档，使用简中并让时间前进一天。[读档入口](mod/common/on_actions/post.txt) 触发隐藏事件。对照其他组合时退出进程再换 DLL，保持同一份 Mod 与同一初始存档。无需运行时卸载插件。
+3. 先确认选星条件适合自己的测试档。原事件第 7–20 行遍历国家，要求同一国家拥有大小 18 和 16 的高山星各一颗。实测 A 为耶尔，B 为安全港，两颗星同属耶尔委治国，玩家地球联合国只收窗口。筛选不会自动保证唯一。若没有这样的组合，请先按下一节换目标。
+4. 启动新进程，读一份测试存档，使用简中并让时间前进一天。[读档入口](mod/common/on_actions/post.txt) 触发隐藏事件。对照其他组合时退出进程再换 DLL，保持同一份 Mod 与同一初始存档。无需运行时卸载插件。
 
 ### 换成自己的两颗星
 
-例如玩家恰有一颗大小 20 和一颗大小 14 的高山星，可用下面这段替换第 9–22 行的第一个 every_country 块。按自己的星球修改类别和两个大小区间。保留 planet 作用域、目标名与后面向玩家发窗的第二个 every_country 块。
+例如玩家恰有一颗大小 20 和一颗大小 14 的高山星，可用下面这段替换第 7–20 行的第一个 every_country 块。按自己的星球修改类别和两个大小区间。保留 planet 作用域、目标名与后面向玩家发窗的第二个 every_country 块。
 
 ~~~text
 every_country = {
@@ -84,14 +86,14 @@ every_country = {
 |只有 Hello|暗、暗、暗、暗|信还在耶尔，安全港没收到。两地都没亮灯，引航船留在原地等候。|post37.3 · POST OPEN hello|
 |只有 Beacon|亮、暗、暗、亮|灯从耶尔转到安全港。两地都查不到原话，耶尔也不认错误口令。|post37.4 · POST OPEN beacon|
 
-第 55 行先检查 B 起初没灯、A 后来没灯、错误口令被拒和 B 无信。若这些前提都满足，A 起初亮且 B 后来亮时，A 有信选 .2，无信选 .4。两次都没亮且 A 有信选 .3。其余状态进入 post37.5「值班记录无法确认。暂缓启航。」这是保底分支，不在上述三组验证中。
+第 54 行先检查 B 起初没灯、A 后来没灯、错误口令被拒和 B 无信。若这些前提都满足，A 起初亮且 B 后来亮时，A 有信选 .2，无信选 .4。两次都没亮且 A 有信选 .3。其余状态进入 post37.5「值班记录无法确认。暂缓启航。」这是保底分支，不在上述三组验证中。
 
 ## 缺插件时为何还能继续
 
 [脚本动作](mod/common/scripted_effects/post.txt)和[脚本条件](mod/common/scripted_triggers/post.txt)都放在这个 Mod 里。词名和参数要与 DLL 声明一致。
 
-- 缺 Beacon 时，orbit_set_beacon 只记 BEACON fallback，orbit_has_beacon 恒假。第 24、32 行各走一次退路。Hello 仍会留下信。
-- 缺 Hello 时，mis_hello 仍接收 message，用 mis_is_hello = { message = $message$ } 转交实参。条件查询行星旗标 mis_hello_$message$，本故事从不设置它。第 25 行因此记一次 MIS Hello shell。不要删掉占位符或让别的脚本设置同名旗标。Beacon 仍能移灯。
+- 缺 Beacon 时，orbit_set_beacon 只记 BEACON fallback，orbit_has_beacon 恒假。第 22、30 行各走一次退路。Hello 仍会留下信。
+- 缺 Hello 时，mis_hello 仍接收 message，用 mis_is_hello = { message = $message$ } 转交实参。条件查询行星旗标 mis_hello_$message$，本故事从不设置它。第 23 行因此记一次 MIS Hello shell。不要删掉占位符或让别的脚本设置同名旗标。Beacon 仍能移灯。
 
 ## 没看到预期结果时
 

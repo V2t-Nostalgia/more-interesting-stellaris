@@ -20,5 +20,5 @@ home_planet = {
 helm_movie::Director<Snapshot, Native> director{viewer, native};
 ```
 
-3. Native 提供 cast()、acquire(mis_ref, Snapshot&)、readScene(camera::Scene&, Snapshot&)、writeScene(const camera::Pose&, Snapshot&) 和 restore(Snapshot&)，均返回 bool，不可抛异常。cast 固定主体，acquire 仅保存一次原视角，失败须自行回滚。每帧验证当前单机世界、观察者、可见性、同一舰队和成员。位置与船艏朝向取同一呈现帧。失去世界时 discard 不再访问旧对象。正常结束通过 finish 还镜。
+3. Native 提供 cast()、acquire(mis_ref, Snapshot&)、readScene(camera::Scene&, Snapshot&)、writeScene(const camera::Pose&, Snapshot&) 和 restore(Snapshot&)，均返回 bool，不可抛异常。cast 固定主体，acquire 仅保存一次原视角，失败须自行回滚。每帧验证当前世界、观察者、可见性、同一舰队和成员。位置与船艏朝向取同一呈现帧。失去世界时 discard 不再访问旧对象。正常结束通过 finish 还镜。
 4. 每次入局提供递增代号。仅在原生更新完成后、同一线程发送递增序号的 frame。离局先停止更新并确认 loss 成功，再清理旧依赖。宿主、插件和提供方的装配须匹配，只有脚本无法提供镜头。

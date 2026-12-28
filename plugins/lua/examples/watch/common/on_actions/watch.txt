@@ -1,1 +1,3 @@
 on_single_player_save_game_load = { events = { luawatch.1 } }
+on_monthly_pulse = { events = { luawatch.975 } }
+on_luawatch_dispatch = { events = { luawatch.1 } }

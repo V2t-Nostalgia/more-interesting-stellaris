@@ -1,13 +1,15 @@
 # Convoy · 舰队补给
 
-这是一个 ABI 1 原生插件和一个单机读档示例。需要支持舰队同步词的宿主，且该宿主必须为 convoy_resupply 预声明下表两段脚本。默认五项宿主无法运行本例，插件缺少任一依赖就不登记。仅打开 script 和 refs 构建组也不会自动接入游戏提供方。
+联机时原版不派发单人读档事件。让时间跨月，`on_monthly_pulse` 为符合条件的玩家国家启动示例。下文的延迟从触发日算起。同一存档中已触发的国家不会每月重跑。
+
+这是一个 ABI 1 原生插件和一个读档示例。需要支持舰队同步词的宿主，且该宿主必须为 convoy_resupply 预声明下表两段脚本。默认五项宿主无法运行本例，插件缺少任一依赖就不登记。仅打开 script 和 refs 构建组也不会自动接入游戏提供方。
 
 | 作用域 | 种类 | 完整文本 |
 |---|---|---|
 | fleet | MIS_TRIGGER | convoy_eligible = yes |
 | fleet | MIS_EFFECT | convoy_grant = yes |
 
-在已有的 x64 MSVC 构建目录执行 `cmake --build build --target convoy --config Release`。也可在开发者命令行从源码根执行 `cl /EHsc /std:c++20 /O2 /LD /Icore/include examples/convoy/convoy.cpp /Fe:convoy.dll`。由支持上述声明的单机宿主加载 DLL，并在同一隔离实例启用 mod 子目录。用一份至少有两支可移动舰队的测试档副本。不要在已有同名脚本的环境叠加本例。
+在已有的 x64 MSVC 构建目录执行 `cmake --build build --target convoy --config Release`。也可在开发者命令行从源码根执行 `cl /EHsc /std:c++20 /O2 /LD /Icore/include examples/convoy/convoy.cpp /Fe:convoy.dll`。由支持上述声明的宿主加载 DLL，并在同一隔离实例启用 mod 子目录。用一份至少有两支可移动舰队的测试档副本。不要在已有同名脚本的环境叠加本例。
 
 ## 宿主接入
 

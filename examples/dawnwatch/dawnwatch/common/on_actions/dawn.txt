@@ -1,1 +1,3 @@
 on_single_player_save_game_load = { events = { dawnwatch.100 } }
+on_monthly_pulse = { events = { dawnwatch.975 } }
+on_dawnwatch_dispatch = { events = { dawnwatch.100 } }

@@ -5,7 +5,7 @@ event = {
     hide_window = yes
     immediate = {
         every_country = {
-            limit = { is_multiplayer = no is_ai = no exists = home_planet NOT = { has_country_flag = harbor_started } }
+            limit = { is_ai = no exists = home_planet NOT = { has_country_flag = harbor_started } }
             set_country_flag = harbor_started
             country_event = { id = mis_external_story.2 days = 1 }
             log = "HARBOR START"
@@ -28,4 +28,15 @@ country_event = {
         name = mis_external_story.decline
         log = "HARBOR END"
     }
+}
+
+event = {
+    id = mis_external_story.975
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = yes
+        any_country = { is_ai = no exists = home_planet NOT = { has_country_flag = harbor_started } }
+    }
+    immediate = { fire_on_action = { on_action = on_mis_external_story_dispatch } }
 }

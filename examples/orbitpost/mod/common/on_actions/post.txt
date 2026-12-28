@@ -1,1 +1,3 @@
 on_single_player_save_game_load = { events = { post37.1 } }
+on_monthly_pulse = { events = { post37.975 } }
+on_post37_dispatch = { events = { post37.1 } }

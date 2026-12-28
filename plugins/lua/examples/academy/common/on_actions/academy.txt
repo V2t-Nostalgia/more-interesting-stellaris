@@ -1,1 +1,3 @@
 on_single_player_save_game_load = { events = { academy.1 } }
+on_monthly_pulse = { events = { academy.975 } }
+on_academy_dispatch = { events = { academy.1 } }

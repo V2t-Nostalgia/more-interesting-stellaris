@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MIT -->
 # 从源代码准备两份作者包
 
+联机时原版不派发单人读档事件。让时间跨月，`on_monthly_pulse` 为符合条件的玩家国家启动示例。下文的延迟从触发日算起。同一存档中已触发的国家不会每月重跑。
+
 作者脚本随 Mod 装在 mis/main.lua。需要已分别核准两套声明的舰队宿主。下面的命令只整理样例，默认安装不含专用提供方。在仓库根按 [Lua 构建指南](../../README.md) 构建插件，以下 PowerShell 命令使用 plugins/lua/bin 中的产物。每次准备时选用新的目录。
 
 ~~~powershell
@@ -19,13 +21,13 @@ Set-Location $out
 
 ## 一份宿主，两个舰队 Mod
 
-这个示例包需要已接入这两组授权的 ABI 1 单机宿主。包内有同一个 mis_lua.dll、两份普通 Mod、作者脚本与许可。默认五项宿主缺 read_file、alive、compile、test、run。还要有受权的舰队借用、同步分派、游戏脚本编译执行和启动时的已启用包选择。游戏、宿主与测试档不在包内。
+这个示例包需要已接入这两组授权的 ABI 1 宿主。包内有同一个 mis_lua.dll、两份普通 Mod、作者脚本与许可。默认五项宿主缺 read_file、alive、compile、test、run。还要有受权的舰队借用、同步分派、游戏脚本编译执行和启动时的已启用包选择。游戏、宿主与测试档不在包内。
 
 ## 各跑一次
 
 1. 退出游戏。用 Python 3 在解压目录下运行下面两条命令。输出目录必须尚不存在，建议放在纯英文短路径。脚本只写新目录，不启动游戏。
 2. 在受信任的隔离环境中安装 Lua 插件与声明。避免同时启用同名词，使用示例生成的用户目录。
-3. 在该隔离目录里读一份有至少两支可移动舰队、未运行样例的单人存档副本。事件自动执行。暂停、另存、退出。
+3. 在该隔离目录里读一份有至少两支可移动舰队、未运行样例的存档副本。事件自动执行。暂停、另存、退出。
 4. 保留核心和插件，启用 academy 再重复步骤 3。
 
 ~~~text
@@ -57,7 +59,7 @@ return {
 }
 ~~~
 
-三个名称只能整体匹配本包授权。补给用 convoy_resupply、convoy_eligible、convoy_grant。训练用上表函数中的名称。只改 Lua 名称不能注册新词。资格和效果正文在 Mod 的 common/scripted_triggers 和 common/scripted_effects 下。令牌和舰队借用仅限本次同步回调。示例只用读档事件，不允许本地显示、外部消息或文件直接影响模拟，玩家输入只经原生预声明的同步按钮。
+三个名称只能整体匹配本包授权。补给用 convoy_resupply、convoy_eligible、convoy_grant。训练用上表函数中的名称。只改 Lua 名称不能注册新词。资格和效果正文在 Mod 的 common/scripted_triggers 和 common/scripted_effects 下。令牌和舰队借用仅限本次同步回调。示例用读档或月度事件，不允许本地显示、外部消息或文件直接影响模拟，玩家输入只经原生预声明的同步按钮。
 
 [交付者装配步骤](delivery/README.md)
 
@@ -75,4 +77,4 @@ return {
     ["mod/academy.mod", "mod/hello.mod"]
     ["mod/hello.mod"]
 
-前两场各有 navigation、formation、graduate 和 observer。查看存档 fleet 段，学员有 academy_graduate 和 academy_lessons=2，旁观者无课次。第三场没有训练事件。三场游戏日志均须有 MIS Hello match yes、previous no、current yes、done，不能出现 MIS Hello shell。仅供单机测试。
+前两场各有 navigation、formation、graduate 和 observer。查看存档 fleet 段，学员有 academy_graduate 和 academy_lessons=2，旁观者无课次。第三场没有训练事件。三场游戏日志均须有 MIS Hello match yes、previous no、current yes、done，不能出现 MIS Hello shell。联机时按各国核对，已完成的 Hello 不会每月重跑。

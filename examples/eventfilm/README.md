@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: MIT -->
 # 海湾来讯 · 在普通国家事件里放自己的短片
 
-先让一张图能开窗，再让同一张图播放视频。这个[单机小故事](mod/events/cove.txt)只有一个窗口、一个关闭选项。你提供有音轨的短片。示例只有文本，未附片源、首帧或播放器。**普通事件使用 DDS。动态画面和声音还需要已接好游戏的宿主与 eventfilm 插件。**
+联机时原版不派发单人读档事件。让时间跨月，`on_monthly_pulse` 为符合条件的玩家国家启动示例。下文的延迟从触发日算起。同一存档中已触发的国家不会每月重跑。
+
+先让一张图能开窗，再让同一张图播放视频。这个[小故事](mod/events/cove.txt)只有一个窗口、一个关闭选项。你提供有音轨的短片。示例只有文本，未附片源、首帧或播放器。**普通事件使用 DDS。动态画面和声音还需要已接好游戏的宿主与 eventfilm 插件。**
 
 ## 1 · 在自己的工作副本生成两件文件
 
@@ -42,7 +44,7 @@ python -B eventfilm/import.py clip.webm out/galaxyinternet/mis/event_videos/post
 |文件|应看到什么|
 |---|---|
 |[descriptor.mod](mod/descriptor.mod)|Cove Dispatch，旁边直接是 common、events 等目录|
-|[common/on_actions/cove.txt](mod/common/on_actions/cove.txt)|单机读档调用 covefilm.10|
+|[common/on_actions/cove.txt](mod/common/on_actions/cove.txt)|单人读档或多人月度脉冲调用 covefilm.10|
 |[events/cove.txt](mod/events/cove.txt)|隐藏入口给有母星的玩家国家发 covefilm.1，`picture = GFX_cove_buoy`|
 |[interface/cove.gfx](mod/interface/cove.gfx)|spriteType 的 name 同为 `GFX_cove_buoy`，textureFile 指向 `gfx/event_pictures/buoy.dds`|
 |gfx/event_pictures/buoy.dds|刚生成的 450×150 原窗首帧|
@@ -74,9 +76,9 @@ python -B eventfilm/import.py clip.webm out/cove/mis/event_videos/light.mjf out/
 
 ## 4 · 从静图到播放
 
-1. 在本地 Mod 开发目录创建 Cove Dispatch，把工作副本的内容放进 `mod/cove/`。外层 `mod/cove.mod` 沿用内层描述符的名字和版本，另加 `path="mod/cove"`。启用此 Mod，重启后读取玩家有母星的单机存档。用简中应看到「海湾来讯」。入口设置全局标记 `covefilm_seen`，再测请用尚未触发的存档。
+1. 在本地 Mod 开发目录创建 Cove Dispatch，把工作副本的内容放进 `mod/cove/`。外层 `mod/cove.mod` 沿用内层描述符的名字和版本，另加 `path="mod/cove"`。启用此 Mod，重启后读取玩家有母星的存档。用简中应看到「海湾来讯」。入口设置国家标记 `covefilm_seen`，再测请用尚未触发的存档。
 2. **先看静图。** 没有视频插件或没有相应接入时，只要普通事件和 DDS 正常，就能用原图与关闭选项。脚本不调用播放命令。想只发静态版，可保留事件、译文、sprite 和 DDS，省去媒体清单及 MJF。
-3. **再核绑定。** [可选构建](../../README.md#optional-event-film-plugin)只产出插件等安装文件。还需要兼容的单机宿主提供世界生命周期、已核只读资源、专图呈现与撤回，并把实际事件图的可见期和音量交给[插件](../../eventfilm/plugin.cpp)。更换作者文件后由装配方重新核准输入，另起进程。仅复制 DLL 或改脚本无法补齐绑定。运行时使用 Windows WIC 和 WASAPI，无需原片或 FFmpeg。接入后开窗自动播放，游戏暂停时短片继续。随时点“已收到，结束通信。”即可关闭窗口并停声。
+3. **再核绑定。** [可选构建](../../README.md#optional-event-film-plugin)只产出插件等安装文件。还需要兼容的宿主提供世界生命周期、已核只读资源、专图呈现与撤回，并把实际事件图的可见期和音量交给[插件](../../eventfilm/plugin.cpp)。更换作者文件后由装配方重新核准输入，另起进程。仅复制 DLL 或改脚本无法补齐绑定。运行时使用 Windows WIC 和 WASAPI，无需原片或 FFmpeg。接入后开窗自动播放，游戏暂停时短片继续。随时点“已收到，结束通信。”即可关闭窗口并停声。
 4. **关窗。** 非循环播完停在最后提交的画面，窗口仍由玩家关闭。首项只关闭，不排后续事件。已验证环境中点叉会走首项。关闭或切窗时由宿主同步撤回并恢复原图绑定，停止播放。别把必须手动选择的剧情接到首项。
 
 ## 看症状找文件
@@ -85,4 +87,4 @@ python -B eventfilm/import.py clip.webm out/cove/mis/event_videos/light.mjf out/
 - 只有首帧，先核清单是不是多了一层目录、图键是否唯一、MJF 路径与扩展名、容量和装配方确认的版本。用有明显运动的自备片区分首帧与静止镜头。
 - 没声音，先听源片第一条音轨，检查是否用错轨或静音轨，再核宿主音量与可用音频输出。无音频设备也可能影响播放。片头不对时检查两件是否来自同一次成功导入。
 
-**实机验证**　《海湾来讯》模板已在 Stellaris 4.6.2 的单机宿主上验证。装有播放插件时，读档后原生窗口在游戏暂停时自动播放带声短片。完整播放和中途点选项关闭均通过。仅移除播放插件后，窗口显示导入生成的 DDS，选项仍能关闭窗口。另两组双窗事件验证了切换、次日重开和点叉关闭。
+**实机验证**　《海湾来讯》模板已在 Stellaris 4.6.2 的原单人环境中验证。装有播放插件时，读档后原生窗口在游戏暂停时自动播放带声短片。完整播放和中途点选项关闭均通过。仅移除播放插件后，窗口显示导入生成的 DDS，选项仍能关闭窗口。另两组双窗事件验证了切换、次日重开和点叉关闭。

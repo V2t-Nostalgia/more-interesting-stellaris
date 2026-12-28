@@ -7,7 +7,6 @@ event = {
     immediate = {
         every_country = {
             limit = {
-                is_multiplayer = no
                 is_ai = no
                 exists = home_planet
                 NOT = { has_country_flag = lantern_watch_sent }
@@ -39,4 +38,15 @@ country_event = {
         }
         log = "HARBOR END"
     }
+}
+
+event = {
+    id = mis_external_story.975
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = yes
+        any_country = { is_ai = no exists = home_planet NOT = { has_country_flag = lantern_watch_sent } }
+    }
+    immediate = { fire_on_action = { on_action = on_mis_external_story_dispatch } }
 }

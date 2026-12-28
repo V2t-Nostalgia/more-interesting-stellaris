@@ -1,0 +1,4 @@
+on_single_player_save_game_load = { events = { meridian56.9000 } }
+on_game_start = { events = { meridian56.9000 } }
+on_monthly_pulse = { events = { meridian56.975 } }
+on_meridian56_dispatch = { events = { meridian56.9000 } }

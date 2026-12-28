@@ -4,7 +4,7 @@ cooperative = {
     important = yes
     icon = decision_resources
     resources = { category = decisions }
-    potential = { is_multiplayer = no exists = owner owner = { is_ai = no } }
+    potential = { exists = owner owner = { is_ai = no } }
     effect = {
         hidden_effect = {
             log = "COOP council [This.GetName]"

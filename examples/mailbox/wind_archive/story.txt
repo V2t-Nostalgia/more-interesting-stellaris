@@ -5,7 +5,8 @@ event = {
     hide_window = yes
     immediate = {
         every_country = {
-            limit = { is_multiplayer = no is_ai = no NOT = { has_country_flag = @NAME@_filed } }
+            limit = { is_ai = no NOR = { has_country_flag = @NAME@_filed has_country_flag = @NAME@_pending } }
+            if = { limit = { is_multiplayer = yes } set_country_flag = @NAME@_pending }
             country_event = { id = @NAME@.41 days = 1 }
             log = "WIND START"
         }
@@ -20,11 +21,13 @@ country_event = {
     immediate = { log = "WIND OPEN" }
     option = {
         name = @NAME@.file
+        remove_country_flag = @NAME@_pending
         set_country_flag = @NAME@_filed
         log = "WIND FILED"
     }
     option = {
         name = @NAME@.later
+        remove_country_flag = @NAME@_pending
         log = "WIND LATER"
     }
 }

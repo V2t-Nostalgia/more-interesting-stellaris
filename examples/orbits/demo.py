@@ -18,7 +18,7 @@ def build(game, scene, mod):
     for sub in ['events','common/on_actions','mis/event_media']:
         (mod/sub).mkdir(parents=True,exist_ok=True)
     (mod/'descriptor.mod').write_bytes(b'name="Dialogue Signals"\nsupported_version="4.6.*"\n')
-    (mod/'common/on_actions/signals.txt').write_bytes(b'on_single_player_save_game_load = { events = { signals.1 } }\n')
+    (mod/'common/on_actions/signals.txt').write_bytes(b'on_single_player_save_game_load = { events = { signals.1 } }\non_monthly_pulse = { events = { signals.975 } }\non_signals_dispatch = { events = { signals.1 } }\n')
     event='tidal.1' if scene=='tidal' else 'graygoo.403'
     (mod/'events/signals.txt').write_text('''namespace = signals
 event = {
@@ -26,14 +26,24 @@ event = {
  is_triggered_only = yes
  hide_window = yes
  immediate = {
-  if = {
-   limit = { is_multiplayer = no }
-   every_country = { limit = { is_ai = no exists = home_planet }
-    log = "SIGNAL_OPEN"
-    country_event = { id = '''+event+''' }
-   }
+  every_country = {
+   limit = { is_ai = no exists = home_planet NOT = { has_country_flag = signals_mp_sent } }
+   if = { limit = { is_multiplayer = yes } set_country_flag = signals_mp_sent }
+   log = "SIGNAL_OPEN"
+   country_event = { id = '''+event+''' }
   }
  }
+}
+
+event = {
+    id = signals.975
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = yes
+        any_country = { is_ai = no exists = home_planet NOT = { has_country_flag = signals_mp_sent } }
+    }
+    immediate = { fire_on_action = { on_action = on_signals_dispatch } }
 }
 ''',encoding='utf8')
     if scene=='tidal':

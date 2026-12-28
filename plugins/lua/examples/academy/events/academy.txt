@@ -31,3 +31,14 @@ event = {
         }
     }
 }
+
+event = {
+    id = academy.975
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = yes
+        any_country = { is_ai = no NOT = { has_country_flag = academy_started } }
+    }
+    immediate = { fire_on_action = { on_action = on_academy_dispatch } }
+}

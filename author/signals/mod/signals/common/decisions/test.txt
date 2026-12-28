@@ -1,0 +1,9 @@
+signal_test = {
+ owned_planets_only = yes
+ important = yes
+ icon = decision_resources
+ resources = { category = decisions }
+ potential = { exists = owner owner = { is_ai = no } }
+ effect = { hidden_effect = { planet_event = { id = signals.10 } } }
+ ai_weight = { weight = 0 }
+}

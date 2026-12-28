@@ -1,1 +1,3 @@
 on_single_player_save_game_load = { events = { watchdawn.1 } }
+on_monthly_pulse = { events = { watchdawn.975 } }
+on_watchdawn_dispatch = { events = { watchdawn.1 } }

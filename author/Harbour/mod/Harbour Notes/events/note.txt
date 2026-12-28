@@ -1,0 +1,25 @@
+namespace = rharbour
+event = {
+ id = rharbour.1
+ hide_window = yes
+ is_triggered_only = yes
+ immediate = {
+  every_country = {
+   limit = { is_ai = no exists = home_planet }
+   country_event = { id = rharbour.2 }
+  }
+ }
+}
+country_event = {
+ id = rharbour.2
+ is_triggered_only = yes
+ force_open = yes
+ title = harbour.title
+ desc = harbour.story
+ picture = GFX_harbour_light
+ immediate = {
+  add_resource = { minerals = 29 }
+  log = "Harbour B received 29"
+ }
+ option = { name = harbour.ok }
+}

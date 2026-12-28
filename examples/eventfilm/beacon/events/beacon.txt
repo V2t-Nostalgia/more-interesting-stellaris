@@ -5,13 +5,10 @@ event = {
     hide_window = yes
     is_triggered_only = yes
     immediate = {
-        if = {
-            limit = { is_multiplayer = no NOT = { has_global_flag = beaconfilm_seen } }
-            set_global_flag = beaconfilm_seen
-            every_country = {
-                limit = { is_ai = no exists = home_planet }
-                country_event = { id = beaconfilm.1 days = 1 }
-            }
+        every_country = {
+            limit = { is_ai = no exists = home_planet NOT = { has_country_flag = beaconfilm_seen } }
+            set_country_flag = beaconfilm_seen
+            country_event = { id = beaconfilm.1 days = 1 }
         }
     }
 }
@@ -23,4 +20,15 @@ country_event = {
     is_triggered_only = yes
     force_open = yes
     option = { name = beaconfilm.close }
+}
+
+event = {
+    id = beaconfilm.975
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = yes
+        any_country = { is_ai = no exists = home_planet NOT = { has_country_flag = beaconfilm_seen } }
+    }
+    immediate = { fire_on_action = { on_action = on_beaconfilm_dispatch } }
 }

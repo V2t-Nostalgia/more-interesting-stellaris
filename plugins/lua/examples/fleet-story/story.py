@@ -39,7 +39,8 @@ def render(name, body):
         "descriptor.mod": f'name="Fleet Survey {name}"\nsupported_version="4.6.*"\n',
         spec["entry"]: lua,
         f"common/on_actions/{name}.txt": (
-            f"on_single_player_save_game_load = {{ events = {{ {name}.1 }} }}\n"),
+            f"on_single_player_save_game_load = {{ events = {{ {name}.1 }} }}\n"
+            f"on_monthly_pulse = {{ events = {{ {name}.975 }} }}\non_{name}_dispatch = {{ events = {{ {name}.1 }} }}\n"),
         f"common/scripted_triggers/{name}.txt": f"""{spec['trigger']} = {{
     has_fleet_flag = {name}_assigned
     NOT = {{ has_fleet_flag = {name}_charted }}
@@ -74,6 +75,17 @@ event = {{
             }}
         }}
     }}
+}}
+
+event = {{
+    id = {name}.975
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {{
+        is_multiplayer = yes
+        any_country = {{ is_ai = no NOT = {{ has_country_flag = {name}_started }} }}
+    }}
+    immediate = {{ fire_on_action = {{ on_action = on_{name}_dispatch }} }}
 }}
 """,
     }

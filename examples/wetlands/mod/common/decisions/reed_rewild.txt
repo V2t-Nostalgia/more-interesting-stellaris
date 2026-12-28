@@ -4,7 +4,7 @@ reed_rewild = {
     important = yes
     icon = decision_resources
     resources = { category = decisions }
-    potential = { is_multiplayer = no exists = owner owner = { is_ai = no } NOT = { has_modifier = reed_delta } }
+    potential = { exists = owner owner = { is_ai = no } NOT = { has_modifier = reed_delta } }
     effect = {
         hidden_effect = {
             marsh_season = {

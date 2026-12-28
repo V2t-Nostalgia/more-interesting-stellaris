@@ -1,2 +1,4 @@
 # SPDX-License-Identifier: MIT
 on_single_player_save_game_load = { events = { covefilm.10 } }
+on_monthly_pulse = { events = { covefilm.975 } }
+on_covefilm_dispatch = { events = { covefilm.10 } }

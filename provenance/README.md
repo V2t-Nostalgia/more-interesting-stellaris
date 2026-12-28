@@ -707,3 +707,7 @@ Manifest SHA-256 44569af6a194f5c4e95f7933220b9b4e8018351f211363131633a148afce92c
 M-074 R1: Enable native multiplayer entry points for GalaxyInternet and both movie projects. Base 56a3f84d1a2cd00724b1202726aa6869a0f03c94. M-074 product.patch and the two movie projects from the author kit, including movie-author.patch 5cf18d58859a7cbbcd56377f51fbfecde9a9c803b49f028737f9524e6a2cd7fe. For an author build, stage tools/movie_project.py as author/movie/src/tools/movie_project.py, then run python build.py crossing and python build.py transit from author/movie. The two install packages retain their mis/requires.txt camera declaration. 607 manifest entries.
 Input SHA-256 956a195f2d855bf0b260f25af2ee2a20838046cd221ec2bfdae240d9cb27ff95
 Manifest SHA-256 008b022140238b17e3608f337206fed64d59165433aa627d0377361af0e9a412
+
+M-075 R1: Open sample decisions and event entry points to multiplayer. Base c2e0a818b241957d1398bdcb74491654ed9354cc. M-075 product.patch, Keel generator with MIT header, Harbour and signals source overlays, plus separate Beacon and Meridian author scripts. Author patch 12e5966baa4c18684d3d1d62c5e7de7f11b60d04709380327e4a7f0e20a1252b. 614 manifest entries.
+Input SHA-256 065a72cc6f3cddc5b1bcaf1423343764339e1ff38f56fdf35f4777a93a749a9d
+Manifest SHA-256 eb6e895b8220100d6f6c4d53f0aba97359b6f060d4143fb93f0039fba2687bc0

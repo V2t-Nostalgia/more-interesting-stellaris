@@ -4,77 +4,75 @@ event = {
     hide_window = yes
     is_triggered_only = yes
     immediate = {
-        if = {
-            limit = { is_multiplayer = no }
-            every_country = {
-                limit = {
-                    any_owned_planet = { is_planet_class = pc_alpine planet_size > 17 planet_size < 19 }
-                    any_owned_planet = { is_planet_class = pc_alpine planet_size > 15 planet_size < 17 }
-                }
-                every_owned_planet = {
-                    limit = { is_planet_class = pc_alpine planet_size > 17 planet_size < 19 }
-                    planet = { save_event_target_as = post37_a log = "POST A [This.GetName]" }
-                }
-                every_owned_planet = {
-                    limit = { is_planet_class = pc_alpine planet_size > 15 planet_size < 17 }
-                    planet = { save_event_target_as = post37_b log = "POST B [This.GetName]" }
-                }
+        every_country = {
+            limit = {
+                any_owned_planet = { is_planet_class = pc_alpine planet_size > 17 planet_size < 19 }
+                any_owned_planet = { is_planet_class = pc_alpine planet_size > 15 planet_size < 17 }
             }
-            event_target:post37_a = {
-                orbit_set_beacon = yes
-                mis_hello = { message = "等我回家" }
-                if = { limit = { orbit_has_beacon = yes } log = "POST A1 yes" set_global_flag = post37_first }
-                else = { log = "POST A1 no" }
+            every_owned_planet = {
+                limit = { is_planet_class = pc_alpine planet_size > 17 planet_size < 19 }
+                planet = { save_event_target_as = post37_a log = "POST A [This.GetName]" }
             }
-            event_target:post37_b = {
-                if = { limit = { orbit_has_beacon = yes } log = "POST B1 yes" }
-                else = { log = "POST B1 no" set_global_flag = post37_dark }
-                orbit_set_beacon = yes
+            every_owned_planet = {
+                limit = { is_planet_class = pc_alpine planet_size > 15 planet_size < 17 }
+                planet = { save_event_target_as = post37_b log = "POST B [This.GetName]" }
             }
-            event_target:post37_a = {
-                if = { limit = { orbit_has_beacon = yes } log = "POST A2 yes" }
-                else = { log = "POST A2 no" set_global_flag = post37_left }
-                if = { limit = { mis_is_hello = { message = "平安抵达" } } log = "POST wrong yes" }
-                else = { log = "POST wrong no" set_global_flag = post37_wrong_rejected }
+        }
+        event_target:post37_a = {
+            orbit_set_beacon = yes
+            mis_hello = { message = "等我回家" }
+            if = { limit = { orbit_has_beacon = yes } log = "POST A1 yes" set_global_flag = post37_first }
+            else = { log = "POST A1 no" }
+        }
+        event_target:post37_b = {
+            if = { limit = { orbit_has_beacon = yes } log = "POST B1 yes" }
+            else = { log = "POST B1 no" set_global_flag = post37_dark }
+            orbit_set_beacon = yes
+        }
+        event_target:post37_a = {
+            if = { limit = { orbit_has_beacon = yes } log = "POST A2 yes" }
+            else = { log = "POST A2 no" set_global_flag = post37_left }
+            if = { limit = { mis_is_hello = { message = "平安抵达" } } log = "POST wrong yes" }
+            else = { log = "POST wrong no" set_global_flag = post37_wrong_rejected }
+            if = {
+                limit = { mis_is_hello = { message = "等我回家" } NOT = { orbit_has_beacon = yes } }
+                log = "POST A letter without light"
+                set_global_flag = post37_letter
+            }
+            else = { log = "POST A no letter alone" }
+        }
+        event_target:post37_b = {
+            if = { limit = { mis_is_hello = { message = "等我回家" } } log = "POST B letter" }
+            else = { log = "POST B no letter" set_global_flag = post37_silent }
+            if = { limit = { orbit_has_beacon = yes } log = "POST B2 yes" set_global_flag = post37_last }
+            else = { log = "POST B2 no" }
+        }
+        every_country = {
+            limit = { is_ai = no exists = home_planet NOT = { has_country_flag = post37_mp_sent } }
+            if = { limit = { is_multiplayer = yes } set_country_flag = post37_mp_sent }
+            if = {
+                limit = { has_global_flag = post37_dark has_global_flag = post37_left has_global_flag = post37_wrong_rejected has_global_flag = post37_silent }
                 if = {
-                    limit = { mis_is_hello = { message = "等我回家" } NOT = { orbit_has_beacon = yes } }
-                    log = "POST A letter without light"
-                    set_global_flag = post37_letter
+                    limit = { has_global_flag = post37_first has_global_flag = post37_last }
+                    if = { limit = { has_global_flag = post37_letter } country_event = { id = post37.2 days = 1 } }
+                    else = { country_event = { id = post37.4 days = 1 } }
                 }
-                else = { log = "POST A no letter alone" }
-            }
-            event_target:post37_b = {
-                if = { limit = { mis_is_hello = { message = "等我回家" } } log = "POST B letter" }
-                else = { log = "POST B no letter" set_global_flag = post37_silent }
-                if = { limit = { orbit_has_beacon = yes } log = "POST B2 yes" set_global_flag = post37_last }
-                else = { log = "POST B2 no" }
-            }
-            every_country = {
-                limit = { is_ai = no exists = home_planet }
-                if = {
-                    limit = { has_global_flag = post37_dark has_global_flag = post37_left has_global_flag = post37_wrong_rejected has_global_flag = post37_silent }
-                    if = {
-                        limit = { has_global_flag = post37_first has_global_flag = post37_last }
-                        if = { limit = { has_global_flag = post37_letter } country_event = { id = post37.2 days = 1 } }
-                        else = { country_event = { id = post37.4 days = 1 } }
-                    }
-                    else_if = {
-                        limit = { NOR = { has_global_flag = post37_first has_global_flag = post37_last } has_global_flag = post37_letter }
-                        country_event = { id = post37.3 days = 1 }
-                    }
-                    else = { country_event = { id = post37.5 days = 1 } }
+                else_if = {
+                    limit = { NOR = { has_global_flag = post37_first has_global_flag = post37_last } has_global_flag = post37_letter }
+                    country_event = { id = post37.3 days = 1 }
                 }
                 else = { country_event = { id = post37.5 days = 1 } }
             }
-            remove_global_flag = post37_first
-            remove_global_flag = post37_dark
-            remove_global_flag = post37_left
-            remove_global_flag = post37_wrong_rejected
-            remove_global_flag = post37_silent
-            remove_global_flag = post37_letter
-            remove_global_flag = post37_last
-            log = "POST QUEUED"
+            else = { country_event = { id = post37.5 days = 1 } }
         }
+        remove_global_flag = post37_first
+        remove_global_flag = post37_dark
+        remove_global_flag = post37_left
+        remove_global_flag = post37_wrong_rejected
+        remove_global_flag = post37_silent
+        remove_global_flag = post37_letter
+        remove_global_flag = post37_last
+        log = "POST QUEUED"
     }
 }
 country_event = {
@@ -112,4 +110,15 @@ country_event = {
     is_triggered_only = yes
     immediate = { log = "POST OPEN lost" }
     option = { name = post37.ack }
+}
+
+event = {
+    id = post37.975
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_multiplayer = yes
+        any_country = { is_ai = no exists = home_planet NOT = { has_country_flag = post37_mp_sent } }
+    }
+    immediate = { fire_on_action = { on_action = on_post37_dispatch } }
 }
