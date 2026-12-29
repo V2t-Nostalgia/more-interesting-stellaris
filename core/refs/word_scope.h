@@ -13,6 +13,8 @@ struct WordSites {
                   life::Entry publisher,std::string_view word) noexcept;
     void (*leave)() noexcept;
     void (*destroyed)(const void* node) noexcept;
+    // Scripted localization may supply a country object instead of a raw id.
+    uint32_t (*country_trigger_id)(const void* scope) noexcept{};
     explicit operator bool() const noexcept { return enter && leave && destroyed; }
 };
 struct PlanetWords {

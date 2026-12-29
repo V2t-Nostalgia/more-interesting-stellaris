@@ -29,9 +29,6 @@ void leave() {
     camera::local::invalidate();
 #endif
 }
-void stop(mis_call*) {
-    if (script::live) script::player.stop();
-}
 void frame(void*) {
     if (!script::live) return;
     script::frame();
@@ -48,10 +45,10 @@ extern "C" void mis_plugin(const mis_host* h) {
     if (!h || h->abi != MIS_ABI || !h->effect || !h->scope || !h->arg ||
         !h->log || !h->on_world || !h->each_frame || script::api) return;
     static const mis_word cancel{"mis_camera_stop", script::scopes, "",
-                                 "Stop the local movie and restore the view."};
+                                 "Stop this work’s local movie and restore the view."};
     h->on_world(enter, leave);
     h->each_frame(frame, nullptr);
-    h->effect(&cancel, stop);
+    h->effect(&cancel, script::stop);
 #ifdef MIS_CAMERA_LOCAL
     script::facing = camera::local::facing;
 #else

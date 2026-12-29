@@ -154,21 +154,27 @@ bool seal() noexcept {
     return !live.empty();
 }
 #ifdef MIS_PAGE_START
-// Retire this page without unregistering the admitted module for future worlds.
+// A page belongs to its committed publisher. Other groups have independent lifetimes.
+static Group* page_group(Entry key) noexcept {
+    if(!key || !available() || !current() || word_depth)return nullptr;
+    Group* match=nullptr;
+    for(auto& g:live)if(g.key==key){
+        if(match || g.dead || g.page_closed || g.world_only ||
+           g.pairs.size()!=1 || !g.pairs.front().started)return nullptr;
+        match=&g;
+    }
+    return match;
+}
 bool end_page(Entry key) noexcept {
-    if(!key || !available() || !current() || word_depth || live.size()!=1)return false;
-    auto& g=live.front();
-    if(g.key!=key || g.dead || g.page_closed || g.pairs.size()!=1 || !g.pairs.front().started)return false;
+    auto g=page_group(key);
+    if(!g)return false;
     busy=true;
-    g.page_closed=true;
-    finish(g);
-    const bool ok=!g.dead;
+    g->page_closed=true;
+    finish(*g);
+    const bool ok=!g->dead;
     sweep();
     return ok;
 }
-// Pin only explicitly verified, committed peers. Keep the count even if
-// a peer is revoked: losing a participant must invalidate the page proof.
-static size_t peers{};
 bool pair_world_only(Entry entry) noexcept {
     if(!entry || !owner || sealed || busy || stopped || !draft.empty())return false;
     Group* match=nullptr;
@@ -178,20 +184,11 @@ bool pair_world_only(Entry entry) noexcept {
     }
     if(!match)return false;
     match->world_only=true;
-    ++peers;
     return true;
 }
-bool sole_page_group(Entry key) noexcept {
-    if(!key || !available() || !current() || live.size()!=peers+1)return false;
-    bool found=false;
-    for(const auto& g:live){
-        if(g.dead || g.page_closed || g.pairs.size()!=1 || !g.pairs.front().started)return false;
-        if(g.key==key){
-            if(found || g.world_only || g.ticks.size()!=1)return false;
-            found=true;
-        }else if(!g.world_only || !g.ticks.empty())return false;
-    }
-    return found;
+bool page_active(Entry key) noexcept {
+    auto g=page_group(key);
+    return g && g->ticks.size()==1;
 }
 #endif
 bool revoke(Entry key) noexcept {

@@ -15,7 +15,8 @@ LIN, SHEN, NEWS, PORT = "lin.departure", "shen.watch", "news.contact", "tideport
 
 @contextmanager
 def peer(script, box):
-    proc = subprocess.Popen([sys.executable, "-X", "utf8", script, box, "--until-eof"],
+    proc = subprocess.Popen([sys.executable, "-X", "utf8", script, box, "--until-eof",
+                             *(["--country", "0"] if script.name == "responder.py" else [])],
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE)
     try:
         yield proc
@@ -78,7 +79,7 @@ def check(out, root):
     box.mkdir(parents=True)
     log = root / "userdir/logs/game.log"
     log.parent.mkdir(parents=True)
-    row = b"[03:21:09][effect_impl.cpp:1]: [2242.2.30] Log effect, file: events/gi_news.txt line: 14. GI_NEWS cautious\n"
+    row = b"[03:21:09][effect_impl.cpp:1]: [2242.2.30] Log effect, file: events/gi_news.txt line: 14. GI_NEWS cautious country=00000000\n"
     log.write_bytes(row.replace(b"gi_news", b"other"))
     with ExitStack() as stack:
         main = stack.enter_context(peer(out / "responder.py", box))
@@ -97,7 +98,7 @@ def check(out, root):
             lines = ask(box, i, channel)
             if expected not in "".join(lines):
                 raise ValueError(lines)
-    if (box / "contact.fact").read_bytes() != b"cautious 2242.2.30\n":
+    if (box / "contact.fact").read_bytes() != b"00000000 cautious 2242.2.30\n":
         raise ValueError("wrong first fact")
     if len(list(box.glob("*.sent"))) != len(cases):
         raise ValueError("unexpected reply")

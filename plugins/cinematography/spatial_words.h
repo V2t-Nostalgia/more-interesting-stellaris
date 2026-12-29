@@ -4,6 +4,9 @@
 #include <charconv>
 #include <chrono>
 #include <optional>
+#include <list>
+#include <map>
+#include <string>
 #include <cmath>
 #include "storyboard.h"
 #include <string_view>
@@ -189,12 +192,10 @@ public:
     std::size_t segment() const noexcept { return index; }
     double position(double now) const noexcept { return owned ? now-start : 0; }
     void load(std::vector<Key> keys) noexcept { stop(); queue.swap(keys); }
-    Sources saved{};
     bool busy() const noexcept { return owned || !queue.empty(); }
     void append(const Shot& item) { queue.push_back(Key{item}); }
     void append_key(const Key& key) { queue.push_back(key); }
     void stop() noexcept {
-        saved = {};
         queue.clear();
         index = 0;
         elapsed = 0;
@@ -223,30 +224,103 @@ public:
     }
 };
 
-inline Player player;
+// The FIFO owns one Player per pending work. All keys in that Player
+// inherit the same root and audience. Only the head can hold a snapshot.
+struct Work {
+    std::string root;
+    uint32_t audience;
+    auto operator<=>(const Work&) const = default;
+};
+class Playlist {
+    struct Entry { Work work; Player shots; bool retiring{}; };
+    std::list<Entry> pending;
+    std::map<Work,Sources> saved;
+public:
+    bool busy() const noexcept { return !pending.empty(); }
+    Sources& subjects(const Work& work) { return saved[work]; }
+    const Sources& read(const Work& work) const noexcept {
+        static const Sources empty{};
+        auto it = saved.find(work);
+        return it == saved.end() ? empty : it->second;
+    }
+    void append(const Work& work, const Key& key) {
+        for (auto& entry : pending) {
+            if (!entry.retiring && entry.work == work) {
+                entry.shots.append_key(key);
+                return;
+            }
+        }
+        Entry entry{work, {}};
+        entry.shots.append_key(key);
+        pending.push_back(std::move(entry));
+    }
+    void stop(const Work& work) noexcept {
+        saved.erase(work);
+        for (auto i = pending.begin(); i != pending.end(); ++i) {
+            if (i->retiring || i->work != work) continue;
+            i->shots.stop();
+            // An acquired view is returned only on its next local frame.
+            if (i->shots.busy()) i->retiring = true;
+            else pending.erase(i);
+            return;
+        }
+    }
+    void leave() noexcept {
+        if (busy()) pending.front().shots.leave();
+        pending.clear();
+        saved.clear();
+    }
+    void frame(double now) noexcept {
+        if (!busy()) return;
+        auto& head = pending.front();
+        if (!native::local(head.work.audience)) { leave(); return; }
+        head.shots.frame(now);
+        if (!head.shots.busy()) {
+            if (!head.retiring) saved.erase(head.work);
+            const bool resume = head.retiring;
+            pending.pop_front();
+            if (resume) frame(now);
+        }
+    }
+};
+inline Playlist player;
 inline const mis_host* api{};
 inline bool live{};
 inline bool (*other_busy)(){};
 
-inline void remember(mis_call* call, Subject& dest) {
-    if (live && !Sources::capture(*api, call, dest))
-        api->log(call, "camera: current scope is not a visible spatial subject");
+template<class Fn>
+void local_request(mis_call* call, Fn fn) noexcept {
+    if (!live) return;
+    try {
+        uint32_t audience{};
+        auto root = native::request(call, audience);
+        if (root && *root) fn(Work{root, audience});
+    } catch (...) { api->log(call, "camera: cannot allocate request"); }
+}
+inline void stop(mis_call* call) {
+    local_request(call, [](const Work& work) { player.stop(work); });
+}
+inline void remember(mis_call* call, Subject Sources::*field) {
+    local_request(call, [&](const Work& work) {
+        Subject value{};
+        if (Sources::capture(*api, call, value)) player.subjects(work).*field = value;
+        else api->log(call, "camera: current scope is not a visible spatial subject");
+    });
 }
 inline void enqueue(mis_call* call) {
-    if (!live) return;
-    if (other_busy && other_busy()) {
-        api->log(call, "camera: another camera is active");
-        return;
-    }
-    Key key{};
-    Reader reader{*api, call, player.saved};
-    if (!key.read(reader)) {
-        player.stop();
-        api->log(call, "mis_camera_shot: invalid parameters or unavailable subject");
-        return;
-    }
-    try { player.append_key(key); }
-    catch (...) { player.stop(); api->log(call, "mis_camera_shot: cannot allocate shot"); }
+    local_request(call, [&](const Work& work) {
+        if (other_busy && other_busy()) {
+            api->log(call, "camera: another camera is active");
+            return;
+        }
+        Key key{};
+        Reader reader{*api, call, player.read(work)};
+        if (!key.read(reader)) {
+            api->log(call, "mis_camera_shot: invalid parameters or unavailable subject");
+            return;
+        }
+        player.append(work, key);
+    });
 }
 inline void frame() noexcept {
     using namespace std::chrono;
@@ -260,8 +334,8 @@ inline void bind(const mis_host* h, bool (*busy)(), void (*submit)(mis_call*) = 
     static const mis_word shot{"mis_camera_shot", scopes,
         "anchor:string target:string distance:float yaw:float pitch:float seconds:float",
         "Append a local camera move. Angles in radians, time in seconds."};
-    h->effect(&anchor, [](mis_call* c) { remember(c, player.saved.anchor); });
-    h->effect(&target, [](mis_call* c) { remember(c, player.saved.target); });
+    h->effect(&anchor, [](mis_call* c) { remember(c, &Sources::anchor); });
+    h->effect(&target, [](mis_call* c) { remember(c, &Sources::target); });
     h->effect(&shot, submit);
 }
 }

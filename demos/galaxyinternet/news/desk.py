@@ -7,21 +7,21 @@ from queue import Empty, Queue
 OPENED = re.compile(
     rb"\[\d\d:\d\d:\d\d\]\[effect_impl\.cpp:\d+\]: "
     rb"\[([0-9]{4}\.[0-9]{1,2}\.[0-9]{1,2})\] Log effect, file: "
-    rb"common/decisions/gi_open\.txt line: [0-9]+\. GI_LOCAL_OPEN\r?\n"
+    rb"common/decisions/gi_open\.txt line: [0-9]+\. GI_LOCAL_OPEN country=([0-9a-f]{8})\r?\n"
 )
 
 
-def facts(log):
+def facts(log, country):
     if not log.is_file() or log.resolve() != log:
         return []
     items = []
     with log.open('rb') as stream:
         for index, row in enumerate(stream, 1):
             match = ROW.fullmatch(row)
-            if match:
+            if domestic(match, country):
                 items = [dict(id=index, date=match[1].decode(), source='on_policy_changed',
                               kind='first_contact_protocol', value=match[2].decode())]
-            elif len(items) == 1 and (opened := OPENED.fullmatch(row)):
+            elif len(items) == 1 and domestic(opened := OPENED.fullmatch(row), country):
                 items.append(dict(id=index, date=opened[1].decode(), source='gi_open_network',
                                   kind='owned_planet_decision', value='open'))
     for item in items:
@@ -74,6 +74,7 @@ class Desk:
     """Only the mailbox loop owns the current edition. Workers own no files."""
 
     def __init__(self, box):
+        self.country = args.country
         self.log = box.parents[2] / 'userdir/logs/game.log'
         self.session = secrets.token_hex(16)
         self.current = None
@@ -121,7 +122,7 @@ class Desk:
         try:
             size = self.log.stat().st_size
             if size != self.seen_size:
-                self.items = facts(self.log)
+                self.items = facts(self.log, self.country)
                 self.seen_size = size
         except (OSError, ValueError):
             return None

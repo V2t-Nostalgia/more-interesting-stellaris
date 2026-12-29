@@ -38,14 +38,17 @@ def report(fact):
     title, detail = COPY[key.decode()]
     return [f"{int(y)}年{int(m)}月{int(day)}日　本国调整首次接触协议。", f"即日起采用{title}协议，{detail}"]
 
-def generate(nonce, ch, box):
+def generate(nonce, ch, box, country):
     path = box / "contact.fact"
     fact = None
     if path.exists():
         meta = path.lstat()
-        if not stat.S_ISREG(meta.st_mode) or meta.st_size > 32 or meta.st_nlink != 1:
+        if not stat.S_ISREG(meta.st_mode) or meta.st_size > 41 or meta.st_nlink != 1:
             raise ValueError("unexpected fact file")
-        fact = path.read_bytes()
+        if type(country) is int and 0 <= country < 0xffffffff:
+            owner, _, body = path.read_bytes().partition(b" ")
+            if owner == f"{country:08x}".encode():
+                fact = body
     return dict(type="mis.text.response", request_id=nonce, channel=ch, lines=report(fact))
 
 def run(box,stop):
@@ -60,7 +63,7 @@ def run(box,stop):
             received=time.monotonic_ns()
             if ch != CHANNEL:
                 continue
-            msg=generate(nonce,ch,box)
+            msg=generate(nonce,ch,box,args.country)
             tmp=p.with_suffix(".pending")
             with tmp.open('xb') as f:f.write(encode(msg))
             if out.exists():raise FileExistsError(out)
@@ -72,6 +75,7 @@ if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument('inbox',type=Path)
     ap.add_argument('--until-eof',action='store_true')
+    ap.add_argument('--country',type=int)
     args=ap.parse_args()
     stop=threading.Event()
     if args.until_eof:

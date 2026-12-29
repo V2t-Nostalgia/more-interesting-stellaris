@@ -76,7 +76,7 @@ class LocalDesk(Desk):
             return []
         from collections import deque
         with self.log.open("rb") as stream:
-            history = list(deque(events(stream, ROW), maxlen=3))
+            history = list(deque(events(stream, ROW, self.country), maxlen=3))
         self.cards = bulletin(history)
         return history[-1:]
 
@@ -89,7 +89,7 @@ class LocalDesk(Desk):
 
 
 def run(box,stop):''')
-    insert('self.items = facts(self.log)', 'self.items = self.read_changes()')
+    insert('self.items = facts(self.log, self.country)', 'self.items = self.read_changes()')
     insert('    desk = Desk(box)', '''    desk = LocalDesk(box)
     feeds.update({key:(0,None) for key in desk.cards})''')
     insert('        update = desk.tick()', '''        update = desk.tick()

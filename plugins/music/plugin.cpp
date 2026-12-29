@@ -6,6 +6,8 @@
 #include <cmath>
 #include <cstring>
 
+extern "C" __declspec(dllimport) bool playlist_local(mis_ref) noexcept;
+
 namespace {
 using playlist::State;
 const mis_host* api;
@@ -29,8 +31,11 @@ bool seconds(const char* s,float& n) {
     auto result=std::from_chars(s,end,n);
     return result.ec==std::errc{} && result.ptr==end && std::isfinite(n) && n>=0;
 }
+bool local(mis_call* c) {
+    return live && playlist_local(api->scope(c));
+}
 void play(mis_call* c) {
-    if (!live) return;
+    if (!local(c)) return;
     const char* name=api->arg(c,"song");
     float in=0,out=0;
     if (!name || !*name || !seconds(api->arg(c,"fade_in"),in) ||
@@ -42,13 +47,13 @@ void play(mis_call* c) {
     else api->log(c,"Cannot select this playlist entry");
 }
 void pause_song(mis_call* c) {
-    if (live && player->state()==State::playing && !player->toggle()) api->log(c,"Pause failed");
+    if (local(c) && player->state()==State::playing && !player->toggle()) api->log(c,"Pause failed");
 }
 void resume(mis_call* c) {
-    if (live && player->state()==State::paused && !player->toggle()) api->log(c,"Resume failed");
+    if (local(c) && player->state()==State::paused && !player->toggle()) api->log(c,"Resume failed");
 }
 void stop(mis_call* c) {
-    if (!live) return;
+    if (!local(c)) return;
     if (player->state()!=State::stopped && !player->stop()) {
         api->log(c,"Stop failed");
         return;
@@ -57,14 +62,14 @@ void stop(mis_call* c) {
     stopped=true;
 }
 void next(mis_call* c) {
-    if (!live) return;
+    if (!local(c)) return;
     if (player->advance()) release();
     else api->log(c,"No next playlist entry");
 }
 }
 extern "C" void mis_plugin(const mis_host* h) {
     if (!h || h->abi!=MIS_ABI || !h->each_frame || !h->on_world || !h->effect ||
-        !h->arg || !h->log || api) return;
+        !h->scope || !h->arg || !h->log || api) return;
     player=playlist_port();
     if (!player) return;
     api=h;

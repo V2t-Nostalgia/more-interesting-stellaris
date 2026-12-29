@@ -92,9 +92,18 @@ def archive(path, key):
     return dict(format=1, folder=key, files=dict(sorted(files.items()))), desc, outer, controls
 
 
-def source(root, key, archive_path):
+def source(root, key, archive_path=None):
     # Check loose inputs against the existing author archive before packaging.
     folder = root / key
+    if archive_path is None:
+        # verify.py compares a loose installation with the pinned plan.
+        files = {}
+        for path in files_in(folder):
+            require(0 < path.stat().st_size <= 16 << 20 and len(files) < 4096, path)
+            files[path.relative_to(folder).as_posix()] = digest(read(path))
+        spec = dict(format=1, folder=key, files=files)
+        return (spec, read(folder / "descriptor.mod"), read(root / (key + ".mod")),
+                read(folder / CONTROLS) if CONTROLS in files else None)
     info = archive(archive_path, key)
     spec, _, outer, _ = info
     paths = {p.relative_to(folder).as_posix(): p for p in files_in(folder)}

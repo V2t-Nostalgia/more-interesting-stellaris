@@ -1,7 +1,5 @@
-# Combining posttext declarations
+# 多作品动态文字
 
-Use merge_controls.hpp in the delivery adapter before plugin initialization. For each enabled package, verify its root, descriptor, complete registered inventory and the bytes actually read against the reviewed digests. Reject duplicate package identities using the filesystem's naming rules. Pass one Declaration per contributing package in enabled order. Skip packages with no declared mis/controls.txt. Never infer the sources from the winning mounted path alone.
+每个作品保留自己的 mis/controls.txt。平台按作品根目录逐份读取，同名控件由所在自建事件窗的 GUI 定义区分。作者无需合并文件。不同作品读取相同频道时仍共享内容。见 [使用说明](README.md)。
 
-Use a canonical, distinct owner string supplied by the verified inventory. Each control name must occur once. Multiple controls in one package may share a channel. A second package claiming the same channel fails the entire merge. Input is ASCII name=channel lines with LF or CRLF, no BOM. The existing posttext limits apply, including 32 controls total, 15 characters per control, 48 per channel and 4096 merged bytes. On failure the destination is unchanged. Abort publication on failure. Rebuild from an empty list on every activation change.
-
-Publish the resulting bytes as the existing mis/controls.txt resource through the host file view for both initialization and world entry. Keep the original package files unchanged. The helper only validates and combines declarations. It provides no filesystem access, authentication, process isolation or routing. Launch only reviewed local responders. Each must ignore requests outside its exact assigned channels before creating any reply. Run merge_test.cpp as a standalone C++20 executable.
+merge_controls.hpp 是把多个来源打包成**一个作品**的离线工具，只适用于输出单份声明的打包流程。它的合并限制不适用于同时启用的独立作品，运行时不调用它。

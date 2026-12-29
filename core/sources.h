@@ -23,6 +23,10 @@ struct Inputs {
     std::vector<Package> packages;
 };
 const Inputs* select_packages() noexcept;
+namespace anchor {
+    void loaded(HMODULE);
+    bool accept() noexcept;
+}
 struct Sources {
     decltype(&planet_start::verified_sources) script;
     decltype(&language::api) api;

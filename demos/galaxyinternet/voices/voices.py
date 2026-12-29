@@ -19,17 +19,19 @@ import re
 DECLARATION = re.compile(
     rb"\[\d\d:\d\d:\d\d\]\[effect_impl\.cpp:\d+\]: "
     rb"\[([0-9]{4}\.[0-9]{1,2}\.[0-9]{1,2})\] Log effect, file: "
-    rb"events/gi_news\.txt line: [0-9]+\. GI_NEWS declared\r?\n"
+    rb"events/gi_news\.txt line: [0-9]+\. GI_NEWS declared country=([0-9a-f]{8})\r?\n"
 )
 
 
-def events(stream, policy_row):
+def events(stream, policy_row, country):
     for index, row in enumerate(stream, 1):
         if match := policy_row.fullmatch(row):
             source, kind, value = 'on_policy_changed', 'first_contact_protocol', match[2].decode()
         elif match := DECLARATION.fullmatch(row):
             source, kind, value = 'on_war_beginning', 'war', 'declared'
         else:
+            continue
+        if type(country) is not int or not 0 <= country < 0xffffffff or int(match.groups()[-1], 16) != country:
             continue
         date = match[1].decode()
         _, m, d = map(int, date.split('.'))

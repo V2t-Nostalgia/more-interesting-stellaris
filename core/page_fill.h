@@ -5,7 +5,7 @@
 #include <string_view>
 struct Arguments;
 namespace mis::page_fill {
-// Private, one isolated recipient. Only the trusted host can supply this proof.
+// Private proof for one receiver occurrence. Only the trusted host can supply this proof.
 // Receiver addresses alone cannot distinguish reuse. Epoch and occurrence never recycle.
 struct Proof {
     uint64_t world{}, occurrence{}, registration{};
@@ -62,6 +62,7 @@ public:
            !p.registration || !p.event || !p.receiver || !p.body || !p.picture || p.body==p.picture)return false;
         bound=p;last=p.occurrence;revision=0;return true;
     }
+    bool matches(const Proof& p) const noexcept {return bound==p && p.world && p.world==life::current();}
     uint64_t receipt() const noexcept {return owns()?bound.registration:0;}
     bool owns() const noexcept {
         return owner==std::this_thread::get_id() && !closing && same();

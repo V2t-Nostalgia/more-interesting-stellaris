@@ -119,6 +119,10 @@ bool admit(Entry fn, std::span<const Expected> expected, [[maybe_unused]] void* 
         if (!w.registration) { ok=false; break; }
     }
 #endif
+#if defined(MIS_INSTALLED) && defined(MIS_LANGUAGE_SOURCE)
+    // A failed provider binding must discard both words and world callbacks.
+    if(ok && committed && image && !sources.bind(static_cast<HMODULE>(image),fn))ok=false;
+#endif
 #ifdef MIS_WITH_life
     life::commit(ok);
 #endif

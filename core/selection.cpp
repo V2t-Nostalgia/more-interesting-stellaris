@@ -6,6 +6,7 @@
 #include <map>
 #include "sources.h"
 #include "word_file.h"
+#include "services.h"
 #include "anchor.inc"
 namespace mis {
 namespace {
@@ -117,7 +118,6 @@ bool open(Package& p){
                        reinterpret_cast<LPCWSTR>(entry),&owner) || owner!=h){
   FreeLibrary(h);return false;
  }
- anchor::loaded(h);
  p.image=h;p.entry=reinterpret_cast<life::Entry>(entry);
  diagnostic(("loaded capability "+p.capability+" -> "+p.path.filename().string()).c_str());
  return true;
@@ -127,7 +127,6 @@ const Inputs* select_packages() noexcept try{
  wchar_t exe[MAX_PATH]{};auto n=GetModuleFileNameW(nullptr,exe,MAX_PATH);
  if(!n||n>=MAX_PATH)return {};
  auto game=fs::path(exe).parent_path(),misdir=game/L"mis",plugins=misdir/L"plugins",index=misdir/L"plugins.json";
- anchor::install(misdir);
  user=user_directory();
  for(auto p:{game,misdir,plugins,misdir/L"profiles",user,user/L"mod"})
   if(!session_input::regular(p,true))return {};
@@ -139,21 +138,39 @@ const Inputs* select_packages() noexcept try{
  collect_requests(mods,game);
  input.installation=misdir;
  for(auto& row:providers){
+  if(!row.is_object()||!row.contains("capability")||!row["capability"].is_string()){
+   diagnostic("ignored provider without capability");continue;
+  }
   auto key=row.at("capability").get<std::string>();
   if(!input.requests.contains(key))continue;
-  auto name=row.at("plugin").get<std::string>();
-  if(name.size()<5||name.size()>255||!name.ends_with(".dll")||
-     name.substr(0,name.size()-4).find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-")!=name.npos)return nullptr;
-  auto path=plugins/name;
-  for(auto& prev:input.packages)
-   if(prev.capability==key||CompareStringOrdinal(prev.path.c_str(),-1,path.c_str(),-1,TRUE)==CSTR_EQUAL)return nullptr;
-  Package p{key,path,row.at("dll").get<std::string>(),row.value("words",std::string{})};
-  if(!intact(p))return nullptr;
-  if(row.contains("words")&&(p.words.empty()||!read_words(path,p.declarations)))return nullptr;
-  input.packages.push_back(std::move(p));
+  auto disable=[&](const char* why){diagnostic(("disabled capability "+key+": "+why).c_str());};
+  try{
+   auto name=row.at("plugin").get<std::string>();
+   if(name.size()<5||name.size()>255||!name.ends_with(".dll")||
+      name.substr(0,name.size()-4).find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-")!=name.npos){
+    disable("invalid file name");continue;
+   }
+   auto path=plugins/name;
+   if(std::any_of(input.packages.begin(),input.packages.end(),[&](const Package& prev){
+    return prev.capability==key||CompareStringOrdinal(prev.path.c_str(),-1,path.c_str(),-1,TRUE)==CSTR_EQUAL;
+   })){disable("duplicate provider row");continue;}
+   Package p{key,path,row.at("dll").get<std::string>(),row.value("words",std::string{})};
+   if(!intact(p)){disable("image or words digest mismatch");continue;}
+   if(row.contains("words")&&(p.words.empty()||!read_words(path,p.declarations))){
+    disable("invalid word declarations");continue;
+   }
+   input.packages.push_back(std::move(p));
+  }catch(...){disable("invalid provider data");}
  }
- if(input.packages.empty()||!supply(misdir,config.at("platform")))return nullptr;
- for(auto& p:input.packages)if(!open(p))return nullptr;
- return &input;
+ if(input.packages.empty()||!anchor::install(misdir))return nullptr;
+ if(!supply(misdir,config.at("platform"))){
+  diagnostic("MIS disabled: platform supply failed");return nullptr;
+ }
+ std::erase_if(input.packages,[](Package& p){
+  try{if(open(p))return false;}catch(...){}
+  diagnostic(("disabled capability "+p.capability+": load or entry failed").c_str());
+  return true;
+ });
+ return input.packages.empty()?nullptr:&input;
 }catch(...){diagnostic("playset input rejected");return nullptr;}
 }

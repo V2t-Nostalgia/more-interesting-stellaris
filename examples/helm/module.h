@@ -8,14 +8,10 @@
 namespace helm::module {
 // Example port, linked by the verified delivery. No extra mis_host slots.
 // Subject tickets may only be used during the synchronous callback.
-enum Effect { take, busy, ineligible, record, release, lane_open, lane_blocked, lane_sent, lane_done };
+enum Effect { take, busy, ineligible, record, release, lane_open, lane_blocked, lane_sent, lane_done, lane_begin, lane_cursor };
 inline constexpr const char* effects[]{"helm43_take","helm43_busy","helm43_ineligible",
-                                        "helm43_record","helm43_release","lane49_open","lane49_blocked","lane49_sent","lane49_done"};
-inline std::string condition(unsigned i) {
-    if (i==75) return "lane49_chosen";
-    if (i<72) return "helm43_bearing_"+std::to_string(i);
-    return i==72?"helm43_owned":i==73?"helm43_bound":"helm43_selection";
-}
+                                        "helm43_record","helm43_release","lane49_open","lane49_blocked","lane49_sent","lane49_done","lane49_begin","lane49_cursor"};
+inline constexpr const char* selection="helm43_selection";
 struct Driver {
     Control control{};
     // A transient interruption must not turn an unfinished click into
@@ -53,23 +49,18 @@ template<class Port> struct Module {
     static void begin() { driver={}; live=true; }
     static void end() { live=false; Port::detach(); driver={}; }
     static void frame(void*) { if (live) Port::poll(driver,&Driver::decide); }
-    template<size_t I> static int test(mis_call* call) {
-        if (!live) return 0;
-        auto ref=api->scope(call);
-        return ref.kind==(I==75?2u:64u) && Port::test(ref,I);
+    // The UI may observe the candidate, never veto a synchronized command.
+    static int observe(mis_call* call) {
+        if (live) Port::observe(api->scope(call));
+        return 1;
     }
     template<size_t I> static void run(mis_call* call) {
         if (!live) return;
         auto ref=api->scope(call);
-        if (ref.kind==(I==take?8u:(I==lane_open||I==lane_blocked)?2u:64u)) Port::effect(ref,Effect(I));
-    }
-    template<size_t I> static void add_test() {
-        auto name=condition(I);
-        mis_word w{name.c_str(),I==75?"planet":"fleet","","Helm condition"};
-        api->trigger(&w,test<I>);
+        if (ref.kind==(I==take?8u:(I==lane_open||I==lane_blocked||I==lane_cursor)?2u:64u)) Port::effect(ref,Effect(I));
     }
     template<size_t I> static void add_effect() {
-        mis_word w{effects[I],I==take?"ship":(I==lane_open||I==lane_blocked)?"planet":"fleet","","Helm receipt"};
+        mis_word w{effects[I],I==take?"ship":(I==lane_open||I==lane_blocked||I==lane_cursor)?"planet":"fleet","","Helm receipt"};
         api->effect(&w,run<I>);
     }
     static void start(const mis_host* host) {
@@ -78,8 +69,9 @@ template<class Port> struct Module {
         api=host;
         host->on_world(begin,end);
         host->each_frame(frame,nullptr);
-        []<size_t... I>(std::index_sequence<I...>){(add_test<I>(),...);}(std::make_index_sequence<76>{});
-        []<size_t... I>(std::index_sequence<I...>){(add_effect<I>(),...);}(std::make_index_sequence<9>{});
+        mis_word word{selection,"fleet","","Observe fleet panel"};
+        api->trigger(&word,observe);
+        []<size_t... I>(std::index_sequence<I...>){(add_effect<I>(),...);}(std::make_index_sequence<std::size(effects)>{});
     }
 };
 }

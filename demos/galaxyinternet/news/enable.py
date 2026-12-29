@@ -39,7 +39,7 @@ def decision(script):
     anchor = '        owner = { country_event = { id = gir4.1 } }'
     if script.count(anchor) != 1 or 'GI_LOCAL_OPEN' in script:
         raise ValueError('expected original gi_open decision')
-    return script.replace(anchor, '        log = "GI_LOCAL_OPEN"\n' + anchor)
+    return script.replace(anchor, '        log = "GI_LOCAL_OPEN country=[Owner.GiNews7][Owner.GiNews6][Owner.GiNews5][Owner.GiNews4][Owner.GiNews3][Owner.GiNews2][Owner.GiNews1][Owner.GiNews0]"\n' + anchor)
 
 
 def feed(controls):

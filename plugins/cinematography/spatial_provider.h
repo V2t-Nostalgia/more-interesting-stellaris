@@ -9,6 +9,8 @@ namespace camera::spatial::provider {
 #ifndef MIS_SPATIAL_API
 #define MIS_SPATIAL_API
 #endif
+MIS_SPATIAL_API const char* request(mis_call*, uint32_t& audience) noexcept;
+MIS_SPATIAL_API bool local(uint32_t audience) noexcept;
 struct View {
     std::uint64_t world;
     std::uint32_t system, observer;

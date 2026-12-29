@@ -4,6 +4,9 @@
 #include <mis/mis.h>
 
 namespace camera::spatial::native {
+// Request root is borrowed for this callback only.
+const char* request(mis_call*, uint32_t& audience) noexcept;
+bool local(uint32_t audience) noexcept;
 bool selected(Subject&) noexcept;
 bool resolve(void*, Subject, Point&) noexcept;
 bool acquire(Pose&) noexcept;

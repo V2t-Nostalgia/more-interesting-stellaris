@@ -11,6 +11,8 @@ from build import read, require
 
 def check(plan, pin, mod):
     verify(plan, pin, mod)
+    base = json.loads(read(plan / "review.json"))["base"]
+    require(base in ("media", "static"), base)
     root = mod / "galaxyinternet"
     controls = dict(line.split("=") for line in read(root / "mis/controls.txt").decode().splitlines())
     gui = read(root / "interface/gir4.gui").decode("utf-8-sig")
@@ -46,7 +48,7 @@ def check(plan, pin, mod):
                 require(channel(i, key) == name, (i, key))
             else:
                 require('name = "' + key + '"' not in view(i), (i, key))
-        require(view(i).count('name = "mis_film"') == int(0 in keys), i)
+        require(view(i).count('name = "mis_film"') == int(base == "media" and 0 in keys), i)
     for i in (local, reply, news, 8504, 8505):
         require('name = "mis_film"' not in view(i), i)
     return dict(local=local, quote=reply, news=news, next_post=route(1, "gi7_down"))

@@ -12,13 +12,13 @@ from service import render
 HERE = Path(__file__).resolve().parent
 SAMPLE = HERE.parent / 'base/posts.py'
 ROW = b'[11:05:17][effect_impl.cpp:22746]: [2210.1.1] Log effect, file: '
-POLICY = ROW + b'events/gi_news.txt line: 15. GI_NEWS cautious\r\n'
-OPEN = ROW + b'common/decisions/gi_open.txt line: 11. GI_LOCAL_OPEN\r\n'
+POLICY = ROW + b'events/gi_news.txt line: 15. GI_NEWS cautious country=00000000\r\n'
+OPEN = ROW + b'common/decisions/gi_open.txt line: 11. GI_LOCAL_OPEN country=00000000\r\n'
 
 
 class TestDesk(unittest.TestCase):
     def setUp(self):
-        ns = {'__name__': 'local'}
+        ns = {'__name__': 'local', 'args': SimpleNamespace(country=0)}
         exec(enable(combine(SAMPLE.read_text('utf8'), HERE)), ns)
         self.ns = ns
         tmp = tempfile.TemporaryDirectory()
@@ -32,15 +32,18 @@ class TestDesk(unittest.TestCase):
     def test_sources(self):
         self.assertIn('GI_LOCAL_OPEN', decision((HERE/'gi_open.txt').read_text('utf8')))
         facts = self.ns['facts']
-        self.assertEqual([x['id'] for x in facts(self.log)], [1, 2])
+        self.assertEqual([x['id'] for x in facts(self.log, 0)], [1, 2])
+        self.log.write_bytes(POLICY + OPEN.replace(b'00000000', b'00000001'))
+        self.assertEqual([x['id'] for x in facts(self.log, 0)], [1])
+        self.assertEqual(facts(self.log, 1), [])
         self.log.write_bytes(OPEN + POLICY.replace(b'events/', b'other/') + POLICY[:-2])
-        self.assertEqual(facts(self.log), [])
+        self.assertEqual(facts(self.log, 0), [])
         self.log.write_bytes(POLICY + OPEN + POLICY.replace(b'cautious', b'proactive'))
-        self.assertEqual([x['value'] for x in facts(self.log)], ['proactive'])
+        self.assertEqual([x['value'] for x in facts(self.log, 0)], ['proactive'])
 
     def test_replies(self):
         checked = self.ns['checked']
-        r = dict(session=self.desk.session, request='a'*32, facts=self.ns['facts'](self.log))
+        r = dict(session=self.desk.session, request='a'*32, facts=self.ns['facts'](self.log, 0))
         ok = dict(session=r['session'], request=r['request'], lines=render(r, 'fixture', 'brief'))
         self.assertEqual(checked(r, ok), ok['lines'])
         for update in [dict(session=self.ns['Desk'](self.box).session), dict(request='b'*32),
@@ -56,7 +59,7 @@ class TestDesk(unittest.TestCase):
         return response['lines']
 
     def test_generation_has_no_read_deadline(self):
-        request = dict(session=self.desk.session, request='a' * 32, facts=self.ns['facts'](self.log))
+        request = dict(session=self.desk.session, request='a' * 32, facts=self.ns['facts'](self.log, 0))
         reply = dict(session=request['session'], request=request['request'],
                      lines=render(request, 'fixture', 'brief'))
         client = MagicMock()
@@ -75,7 +78,7 @@ class TestDesk(unittest.TestCase):
 
     def test_prompt_scope(self):
         import json
-        request = dict(session=self.desk.session, request='e' * 32, facts=self.ns['facts'](self.log))
+        request = dict(session=self.desk.session, request='e' * 32, facts=self.ns['facts'](self.log, 0))
         client = MagicMock()
         response = client.getresponse.return_value
         response.status = 200

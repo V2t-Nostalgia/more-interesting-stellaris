@@ -11,7 +11,10 @@ extern "C" __declspec(dllexport) const char* control_resource() noexcept { retur
 namespace {
 using namespace mail;
 using Task=std::shared_ptr<Job>;
-std::vector<std::pair<std::string,std::string>> controls;
+using Controls=std::vector<std::pair<std::string,std::string>>;
+using Audience=bool (*)(mis_ref) noexcept;
+Audience local{};
+std::map<size_t,Controls> works;
 const mis_host* api{};
 struct Item {
     Task pending;
@@ -23,24 +26,24 @@ struct Item {
 std::map<std::string,Item,std::less<>> posts;
 DWORD owner{};
 bool live{};
-void load(const void* data,size_t size,void*){
-    if(!data||!size||size>4096)return;
+bool load(size_t work,const void* data,size_t size){
+    if(!data||!size||size>4096)return false;
     std::string_view source(static_cast<const char*>(data),size);
-    decltype(controls) list;
+    Controls list;
     while(!source.empty()){
         const auto e=source.find('\n');
         auto row=source.substr(0,e);
         source.remove_prefix(e==source.npos?source.size():e+1);
         if(row.ends_with('\r'))row.remove_suffix(1);
         const auto sep=row.find('=');
-        if(!sep||sep>15||list.size()>=32)return;
+        if(!sep||sep>15||list.size()>=32)return false;
         auto name=row.substr(0,sep),key=row.substr(sep+1);
         if(name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_")!=name.npos||
-           key.empty()||key.size()>48||key.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_.-")!=key.npos)return;
-        for(auto& a:list)if(a.first==name)return;
+           key.empty()||key.size()>48||key.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_.-")!=key.npos)return false;
+        for(auto& a:list)if(a.first==name)return false;
         list.emplace_back(name,key);
     }
-    controls.swap(list);
+    return !list.empty() && works.try_emplace(work,std::move(list)).second;
 }
 void leave() noexcept {
     live=false;
@@ -106,7 +109,7 @@ void latest(Item& item,const std::string& key){
     }
 }
 void refresh(mis_call* call) noexcept {
-    if(!live||GetCurrentThreadId()!=owner||!call||api->scope(call).kind!=4)return;
+    if(!live||GetCurrentThreadId()!=owner||!call||!local||!local(api->scope(call)))return;
     try{
         auto channel=api->arg(call,"channel");
         if(!channel)return;
@@ -119,13 +122,21 @@ void refresh(mis_call* call) noexcept {
 }
 }
 // Private companion callbacks. Never retain a window or an engine pointer.
-extern "C" __declspec(dllexport) const char* control_name(unsigned i) noexcept {
-    return GetCurrentThreadId()==owner && i<controls.size()?controls[i].first.c_str():nullptr;
+extern "C" __declspec(dllexport) bool control_load(size_t work,const void* data,size_t size,Audience check) noexcept try {
+    if(GetCurrentThreadId()!=owner || live || !check || (local && local!=check))return false;
+    if(!load(work,data,size))return false;
+    local=check;
+    return true;
+}catch(...){return false;}
+extern "C" __declspec(dllexport) const char* control_name(size_t work,unsigned i) noexcept {
+    if(GetCurrentThreadId()!=owner)return nullptr;
+    auto it=works.find(work);
+    return it!=works.end() && i<it->second.size()?it->second[i].first.c_str():nullptr;
 }
-extern "C" __declspec(dllexport) const char* control_value(unsigned i) noexcept {
-    if(!control_name(i)||!live)return nullptr;
+extern "C" __declspec(dllexport) const char* control_value(size_t work,unsigned i) noexcept {
+    if(!control_name(work,i)||!live)return nullptr;
     try{
-        const auto& key=controls[i].second;
+        const auto& key=works.at(work)[i].second;
         auto [where,fresh]=posts.try_emplace(key);
         auto& item=where->second;
         if(fresh)start(item,key);
@@ -136,8 +147,7 @@ extern "C" __declspec(dllexport) const char* control_value(unsigned i) noexcept 
     return nullptr;
 }
 extern "C" void mis_plugin(const mis_host* h){
-    if(!h||h->abi!=MIS_ABI||!h->on_world||!h->read_file||!h->effect||!h->arg||!h->scope||owner)return;
-    if(!h->read_file(control_resource(),load,nullptr)||controls.empty())return;
+    if(!h||h->abi!=MIS_ABI||!h->on_world||!h->effect||!h->arg||!h->scope||owner)return;
     owner=GetCurrentThreadId();
     api=h;
     h->on_world(enter,leave);

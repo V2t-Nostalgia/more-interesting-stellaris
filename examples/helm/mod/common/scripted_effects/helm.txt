@@ -1,0 +1,60 @@
+helm43_move = {
+   save_event_target_as = helm43_base
+   solar_system = { save_event_target_as = helm43_system }
+   if = {
+    limit = { solar_system = { NOT = { any_system_ambient_object = { has_ambient_object_flag = helm43_beacon } } } }
+    create_ambient_object = { type = "helm43_marker" location = this }
+    last_created_ambient_object = {
+     if = {
+      limit = { is_ambient_object_type = helm43_marker solar_system = { is_same_value = event_target:helm43_system } }
+      set_ambient_object_flag = helm43_beacon
+     }
+    }
+   }
+   set_fleet_flag = helm43_session
+   if = { limit = { has_modifier = helm43_slow } remove_modifier = helm43_slow }
+   solar_system = {
+    every_system_ambient_object = {
+     limit = { is_ambient_object_type = helm43_marker has_ambient_object_flag = helm43_beacon }
+     save_event_target_as = helm43_goal
+    }
+   }
+   if = {
+    limit = { has_fleet_flag = helm43_session exists = event_target:helm43_goal }
+    if = { limit = { has_fleet_order = move_to_system_point_order } clear_orders = yes clear_fleet_actions = this }
+    event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = $ANGLE$ } }
+    queue_actions = { move_to = event_target:helm43_goal }
+    helm43_record = yes
+   }
+}
+
+lane49_walk = {
+ lane49_begin = yes
+ save_event_target_as = lane49_fleet
+ from = { set_variable = { which = lane49_remaining value = $START$ } }
+ solar_system = {
+  save_event_target_as = lane49_source
+  every_neighbor_system = {
+   limit = { has_hyperlane_to = event_target:lane49_source from = { intel_level = { level > none system = prev } } }
+   if = {
+    limit = { from = { check_variable = { which = lane49_remaining value = 1 } } }
+    $VISIT$ = yes
+   }
+   from = { change_variable = { which = lane49_remaining value = -1 } }
+  }
+ }
+}
+lane49_preview = { star = { lane49_cursor = yes } }
+lane49_commit = {
+ save_event_target_as = lane49_dest
+ star = { save_event_target_as = lane49_star }
+ event_target:lane49_fleet = {
+  if = {
+   limit = { can_access_system = event_target:lane49_dest }
+   if = { limit = { has_fleet_order = move_to_system_point_order } clear_orders = yes clear_fleet_actions = this }
+   queue_actions = { move_to = event_target:lane49_star }
+   lane49_sent = yes
+   log = "L49 native [This.GetName] -> [event_target:lane49_dest.GetName]"
+  }
+ }
+}

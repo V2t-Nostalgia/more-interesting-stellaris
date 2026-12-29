@@ -5,16 +5,18 @@ from source import first
 from responder import report
 
 ROW = (b"[03:21:09][effect_impl.cpp:22746]: [2242.2.30] Log effect, file: "
-       b"events/gi_news.txt line: 14. GI_NEWS cautious\r\n")
+       b"events/gi_news.txt line: 14. GI_NEWS cautious country=00000000\r\n")
 
 class News(unittest.TestCase):
     def test_source(self):
         for bad in (ROW[:-2], ROW.replace(b"gi_news", b"other"),
                     ROW.replace(b"cautious", b"unknown"), b"extra " + ROW):
-            self.assertIsNone(first(io.BytesIO(bad)))
+            self.assertIsNone(first(io.BytesIO(bad), 0))
+        self.assertIsNone(first(io.BytesIO(ROW), None))
+        self.assertIsNone(first(io.BytesIO(ROW), 1))
         second = ROW.replace(b"cautious", b"proactive")
-        self.assertEqual(first(io.BytesIO(ROW + second)), b"cautious 2242.2.30\n")
-        self.assertEqual(first(io.BytesIO(second)), b"proactive 2242.2.30\n")
+        self.assertEqual(first(io.BytesIO(ROW + second), 0), b"cautious 2242.2.30\n")
+        self.assertEqual(first(io.BytesIO(second), 0), b"proactive 2242.2.30\n")
 
     def test_copy(self):
         self.assertIn("尚未", report(None)[0])

@@ -14,7 +14,7 @@ int main() {
     auto write = [&](unsigned, const char*){ ++writes; return true; };
     auto step = [&]{ return page.update(1,slots,read,write); };
     CHECK(!step() && !reads && !page.begin(0));
-    CHECK(page.begin(1) && !page.begin(2) && !page.retire(2));
+    CHECK(page.begin(1) && !page.begin(1) && !page.retire(2));
     CHECK(step() && writes==1);
     source[0]="first";
     CHECK(step() && step() && writes==2);
@@ -39,9 +39,17 @@ int main() {
     CHECK(!page.update(2,slots,[&](unsigned){ CHECK(page.retire(2)); return "late"; },write));
     CHECK(writes==6 && page.begin(3));
     CHECK(!page.update(3,slots,read,[&](unsigned,const char*){
-        ++writes; CHECK(page.retire(3) && !page.begin(4)); return true;
+        ++writes; CHECK(page.retire(3) && !page.begin(3)); return true;
     }));
     CHECK(writes==7 && !page.update(3,slots,read,write));
+    CHECK(page.begin(4) && page.begin(5));
+    CHECK(page.update(4,slots,read,write) && writes==9);
+    CHECK(page.update(5,slots,read,write) && writes==11);
+    CHECK(page.update(4,slots,read,write) && writes==11);
+    CHECK(page.retire(4) && !page.update(4,slots,read,write));
+    source[2]="third";
+    CHECK(page.update(5,slots,read,write) && writes==12 && page.retire(5));
+    std::puts("PASS simultaneous pages, independent caches and retirement");
     std::puts("PASS per-slot late, unchanged, empty, failed write, throw, reentry, retire during read/write, next page");
 }
 

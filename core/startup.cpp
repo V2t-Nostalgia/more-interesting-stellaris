@@ -24,6 +24,7 @@ namespace text { bool stop_startup() noexcept; }
 namespace fs = std::filesystem;
 namespace {
 fs::path root;
+bool script_words=false;
 
 bool swap_load(Load expected, Load next) {
     DWORD previous, unused;
@@ -39,7 +40,9 @@ uintptr_t after_templates(void* database, uintptr_t flags, uintptr_t a, uintptr_
     auto result = engine.template_load(database, flags, a, b);
     if (swap_load(after_templates, engine.template_load)) {
         try {
-            register_words();
+            if(!anchor::accept())return result;
+            diagnostic("MIS enabled after anchor publication");
+            if(script_words)register_words();
         } catch (...) {
             diagnostic("registration failed");
         }
@@ -93,13 +96,18 @@ void abort_startup(const char* reason) {
 }
 
 bool load_plugins(const Inputs& input) {
+    bool active=false;
     for(const auto& p:input.packages){
         bool committed=false;
-        if(!admit(p.entry,p.declarations,p.image,&committed) || !committed ||
-           !sources.bind(p.image,p.entry))return false;
+        if(!admit(p.entry,p.declarations,p.image,&committed) || !committed){
+            diagnostic(("disabled capability "+p.capability+": admission or binding failed").c_str());
+            continue;
+        }
+        anchor::loaded(p.image);
+        active=true;
         diagnostic(("committed "+p.capability).c_str());
     }
-    return true;
+    return active;
 }
 }
 
@@ -128,19 +136,26 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
     }
     try {
         auto selected=select_packages();
-        if(!selected){diagnostic("no valid selection");return;}
-        const bool requested=std::any_of(selected->packages.begin(),selected->packages.end(),
+        if(!selected){services::close_admission();diagnostic("MIS inactive: no valid selection");return;}
+        const auto& input=*selected;
+        const bool scripts=std::any_of(input.packages.begin(),input.packages.end(),
             [](const Package& p){return !p.declarations.empty();});
-        if(!sources.prepare(*selected)){abort_startup("provider preparation failed");return;}
-        if(requested && !planet_start::prepare()){abort_startup("script source unavailable");return;}
+        if(!sources.prepare(input)){abort_startup("MIS disabled: provider preparation failed");return;}
+        if(scripts && !planet_start::prepare()){abort_startup("MIS disabled: script source unavailable");return;}
         (void)host();
-        if(!load_plugins(*selected)){abort_startup("publisher admission failed");return;}
-        if(finish_plugins()!=requested){abort_startup("publisher registration mismatch");return;}
-        if(requested && !swap_load(engine.template_load,after_templates)){
+        if(!load_plugins(input)){abort_startup("MIS disabled: no admitted capabilities");return;}
+        script_words=finish_plugins();
+        // Even a provider with no script words needs the publication deadline.
+        if(!swap_load(engine.template_load,after_templates)){
             abort_startup("MIS disabled: template loader changed");return;
         }
-        if(!sources.attach()){abort_startup("provider subscription failed");return;}
-        planet_start::admitted=requested;
+        if(!sources.attach()){
+            swap_load(after_templates,engine.template_load);
+            abort_startup("MIS disabled: provider subscription failed");return;
+        }
+        // A surviving world-only plugin still uses the prepared shared source
+        // when every script publisher was rejected. Only register committed words.
+        planet_start::admitted=scripts;
     } catch (...) {
         abort_startup("MIS disabled: plugin initialization failed");
     }

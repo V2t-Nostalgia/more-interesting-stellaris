@@ -23,8 +23,12 @@ def parse(path):
 ROW = re.compile(
     rb"\[\d\d:\d\d:\d\d\]\[effect_impl\.cpp:\d+\]: "
     rb"\[([0-9]{4}\.[0-9]{1,2}\.[0-9]{1,2})\] Log effect, file: "
-    rb"events/gi_news\.txt line: [0-9]+\. GI_NEWS (cautious|proactive)\r?\n"
+    rb"events/gi_news\.txt line: [0-9]+\. GI_NEWS (cautious|proactive) country=([0-9a-f]{8})\r?\n"
 )
+
+def domestic(match, country):
+    return (match is not None and type(country) is int and 0 <= country < 0xffffffff
+            and int(match.groups()[-1], 16) == country)
 
 COPY = {
     "cautious": ("谨慎", "首次接触防御提高 2 点。"),
@@ -129,11 +133,14 @@ class Desk:
     """Only the mailbox loop owns the current edition. Workers own no files."""
 
     def __init__(self, box):
+        self.country = args.country
         self.log = args.log.absolute()
         self.session = secrets.token_hex(16)
         self.current = None
         self.seen_size = None
-        self.start = self.log.stat().st_size if self.log.is_file() else 0
+        self.start = args.start
+        if self.start is None:
+            self.start = self.log.stat().st_size if self.log.is_file() else 0
         self.items = []
         self.policy = None
         self.result = None
@@ -218,17 +225,19 @@ import re
 DECLARATION = re.compile(
     rb"\[\d\d:\d\d:\d\d\]\[effect_impl\.cpp:\d+\]: "
     rb"\[([0-9]{4}\.[0-9]{1,2}\.[0-9]{1,2})\] Log effect, file: "
-    rb"events/gi_news\.txt line: [0-9]+\. GI_NEWS declared\r?\n"
+    rb"events/gi_news\.txt line: [0-9]+\. GI_NEWS declared country=([0-9a-f]{8})\r?\n"
 )
 
 
-def events(stream, policy_row):
+def events(stream, policy_row, country):
     for index, row in enumerate(stream, 1):
         if match := policy_row.fullmatch(row):
             source, kind, value = 'on_policy_changed', 'first_contact_protocol', match[2].decode()
         elif match := DECLARATION.fullmatch(row):
             source, kind, value = 'on_war_beginning', 'war', 'declared'
         else:
+            continue
+        if not domestic(match, country):
             continue
         date = match[1].decode()
         _, m, d = map(int, date.split('.'))
@@ -271,7 +280,7 @@ class LocalDesk(Desk):
             if os.fstat(stream.fileno()).st_size < self.start:
                 self.start = 0
             stream.seek(self.start)
-            history = list(deque(events(stream, ROW), maxlen=3))
+            history = list(deque(events(stream, ROW, self.country), maxlen=3))
         self.cards = bulletin(history)
         return history[-1:]
 
@@ -283,6 +292,22 @@ class LocalDesk(Desk):
         return super().edition(nonce, items)
 
 
+def reassign(box, desk, news_nonce, country, start):
+    # Keep the existing subscriptions. Replace their visible text and discard
+    # the entire old queue so late workers can never update the new desk.
+    args.country, args.start = country, start
+    fresh = LocalDesk(box)
+    fresh.routes = desk.routes.copy()
+    if news_nonce:
+        publish(box, news_nonce, 'news.contact', fresh.poll(news_nonce, 'news.contact')['lines'])
+    for key, nonce in fresh.routes.items():
+        publish(box, nonce, key, fresh.cards.get(key, ['暂无本局动态。']))
+    return fresh
+
+
+changes = Queue()
+
+
 def run(box,stop):
     box=box.absolute()
     if not box.is_dir() or box.resolve()!=box:
@@ -292,7 +317,12 @@ def run(box,stop):
     news_nonce = None
     pending={}
     while not stop.wait(.04):
+        while not changes.empty():
+            pending.clear()
+            desk = reassign(box, desk, news_nonce, *changes.get_nowait())
         update = desk.tick()
+        if stop.is_set() or not changes.empty():
+            continue
         if update and update['stage'] == 'flash':
             for key, lines in desk.cards.items():
                 if key in desk.routes:
@@ -341,12 +371,18 @@ if __name__=="__main__":
     ap.add_argument('inbox',type=Path)
     ap.add_argument('--until-eof',action='store_true')
     ap.add_argument('--log',type=Path,required=True)
+    ap.add_argument('--country',type=int)
+    ap.add_argument('--start',type=int)
     args=ap.parse_args()
     stop=threading.Event()
     if args.until_eof:
         def watch():
-            sys.stdin.buffer.read()
-            stop.set()
+            try:
+                for line in sys.stdin.buffer:
+                    country, start = map(int, line.split())
+                    changes.put((country, start))
+            finally:
+                stop.set()
         threading.Thread(target=watch,daemon=True).start()
     try:run(args.inbox,stop)
     except KeyboardInterrupt:pass

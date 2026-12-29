@@ -1,0 +1,12 @@
+trigger helm43_selection fleet|
+effect helm43_take ship|
+effect helm43_busy fleet|
+effect helm43_ineligible fleet|
+effect helm43_record fleet|
+effect helm43_release fleet|
+effect lane49_open planet|
+effect lane49_blocked planet|
+effect lane49_sent fleet|
+effect lane49_done fleet|
+effect lane49_begin fleet|
+effect lane49_cursor planet|

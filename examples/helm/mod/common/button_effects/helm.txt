@@ -4,7 +4,11 @@ helm43_Take = {
  effect = {
   if = {
    limit = { helm43_can_take = yes }
+   from = { set_variable = { which = lane49_index value = 1 } }
+   set_fleet_flag = helm43_seated
+   set_fleet_flag = helm43_session
    every_owned_ship = { helm43_take = yes }
+   lane49_begin = yes
    save_event_target_as = lane49_fleet
    solar_system = {
     save_event_target_as = lane49_source
@@ -31,1883 +35,862 @@ helm43_Take = {
   else = { helm43_ineligible = yes }
  }
 }
-helm43_Launch = {
+helm43_Move_0 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_eligible = yes helm43_bound = yes OR = { AND = { is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
+ allow = { helm43_ready = yes }
  effect = {
   if = {
-   limit = { helm43_eligible = yes helm43_bound = yes OR = { AND = { is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
-   save_event_target_as = helm43_base
-   solar_system = { save_event_target_as = helm43_system }
-   if = {
-    limit = { solar_system = { NOT = { any_system_ambient_object = { has_ambient_object_flag = helm43_beacon } } } }
-    create_ambient_object = { type = "helm43_marker" location = this }
-    last_created_ambient_object = {
-     if = {
-      limit = { is_ambient_object_type = helm43_marker solar_system = { is_same_value = event_target:helm43_system } }
-      set_ambient_object_flag = helm43_beacon
-     }
-    }
-   }
-   set_fleet_flag = helm43_session
-   if = { limit = { has_modifier = helm43_slow } remove_modifier = helm43_slow }
-   solar_system = {
-    every_system_ambient_object = {
-     limit = { is_ambient_object_type = helm43_marker has_ambient_object_flag = helm43_beacon }
-     save_event_target_as = helm43_goal
-    }
-   }
-   if = {
-    limit = { has_fleet_flag = helm43_session exists = event_target:helm43_goal }
-    if = {
-     limit = { helm43_bearing_0 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 180 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 0 angle 180"
-    }
-    else_if = {
-     limit = { helm43_bearing_1 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 185 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 1 angle 185"
-    }
-    else_if = {
-     limit = { helm43_bearing_2 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 190 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 2 angle 190"
-    }
-    else_if = {
-     limit = { helm43_bearing_3 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 195 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 3 angle 195"
-    }
-    else_if = {
-     limit = { helm43_bearing_4 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 200 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 4 angle 200"
-    }
-    else_if = {
-     limit = { helm43_bearing_5 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 205 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 5 angle 205"
-    }
-    else_if = {
-     limit = { helm43_bearing_6 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 210 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 6 angle 210"
-    }
-    else_if = {
-     limit = { helm43_bearing_7 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 215 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 7 angle 215"
-    }
-    else_if = {
-     limit = { helm43_bearing_8 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 220 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 8 angle 220"
-    }
-    else_if = {
-     limit = { helm43_bearing_9 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 225 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 9 angle 225"
-    }
-    else_if = {
-     limit = { helm43_bearing_10 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 230 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 10 angle 230"
-    }
-    else_if = {
-     limit = { helm43_bearing_11 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 235 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 11 angle 235"
-    }
-    else_if = {
-     limit = { helm43_bearing_12 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 240 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 12 angle 240"
-    }
-    else_if = {
-     limit = { helm43_bearing_13 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 245 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 13 angle 245"
-    }
-    else_if = {
-     limit = { helm43_bearing_14 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 250 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 14 angle 250"
-    }
-    else_if = {
-     limit = { helm43_bearing_15 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 255 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 15 angle 255"
-    }
-    else_if = {
-     limit = { helm43_bearing_16 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 260 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 16 angle 260"
-    }
-    else_if = {
-     limit = { helm43_bearing_17 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 265 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 17 angle 265"
-    }
-    else_if = {
-     limit = { helm43_bearing_18 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 270 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 18 angle 270"
-    }
-    else_if = {
-     limit = { helm43_bearing_19 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 275 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 19 angle 275"
-    }
-    else_if = {
-     limit = { helm43_bearing_20 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 280 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 20 angle 280"
-    }
-    else_if = {
-     limit = { helm43_bearing_21 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 285 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 21 angle 285"
-    }
-    else_if = {
-     limit = { helm43_bearing_22 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 290 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 22 angle 290"
-    }
-    else_if = {
-     limit = { helm43_bearing_23 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 295 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 23 angle 295"
-    }
-    else_if = {
-     limit = { helm43_bearing_24 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 300 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 24 angle 300"
-    }
-    else_if = {
-     limit = { helm43_bearing_25 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 305 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 25 angle 305"
-    }
-    else_if = {
-     limit = { helm43_bearing_26 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 310 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 26 angle 310"
-    }
-    else_if = {
-     limit = { helm43_bearing_27 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 315 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 27 angle 315"
-    }
-    else_if = {
-     limit = { helm43_bearing_28 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 320 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 28 angle 320"
-    }
-    else_if = {
-     limit = { helm43_bearing_29 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 325 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 29 angle 325"
-    }
-    else_if = {
-     limit = { helm43_bearing_30 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 330 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 30 angle 330"
-    }
-    else_if = {
-     limit = { helm43_bearing_31 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 335 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 31 angle 335"
-    }
-    else_if = {
-     limit = { helm43_bearing_32 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 340 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 32 angle 340"
-    }
-    else_if = {
-     limit = { helm43_bearing_33 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 345 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 33 angle 345"
-    }
-    else_if = {
-     limit = { helm43_bearing_34 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 350 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 34 angle 350"
-    }
-    else_if = {
-     limit = { helm43_bearing_35 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 355 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 35 angle 355"
-    }
-    else_if = {
-     limit = { helm43_bearing_36 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 0 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 36 angle 0"
-    }
-    else_if = {
-     limit = { helm43_bearing_37 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 5 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 37 angle 5"
-    }
-    else_if = {
-     limit = { helm43_bearing_38 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 10 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 38 angle 10"
-    }
-    else_if = {
-     limit = { helm43_bearing_39 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 15 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 39 angle 15"
-    }
-    else_if = {
-     limit = { helm43_bearing_40 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 20 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 40 angle 20"
-    }
-    else_if = {
-     limit = { helm43_bearing_41 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 25 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 41 angle 25"
-    }
-    else_if = {
-     limit = { helm43_bearing_42 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 30 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 42 angle 30"
-    }
-    else_if = {
-     limit = { helm43_bearing_43 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 35 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 43 angle 35"
-    }
-    else_if = {
-     limit = { helm43_bearing_44 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 40 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 44 angle 40"
-    }
-    else_if = {
-     limit = { helm43_bearing_45 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 45 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 45 angle 45"
-    }
-    else_if = {
-     limit = { helm43_bearing_46 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 50 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 46 angle 50"
-    }
-    else_if = {
-     limit = { helm43_bearing_47 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 55 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 47 angle 55"
-    }
-    else_if = {
-     limit = { helm43_bearing_48 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 60 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 48 angle 60"
-    }
-    else_if = {
-     limit = { helm43_bearing_49 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 65 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 49 angle 65"
-    }
-    else_if = {
-     limit = { helm43_bearing_50 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 70 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 50 angle 70"
-    }
-    else_if = {
-     limit = { helm43_bearing_51 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 75 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 51 angle 75"
-    }
-    else_if = {
-     limit = { helm43_bearing_52 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 80 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 52 angle 80"
-    }
-    else_if = {
-     limit = { helm43_bearing_53 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 85 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 53 angle 85"
-    }
-    else_if = {
-     limit = { helm43_bearing_54 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 90 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 54 angle 90"
-    }
-    else_if = {
-     limit = { helm43_bearing_55 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 95 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 55 angle 95"
-    }
-    else_if = {
-     limit = { helm43_bearing_56 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 100 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 56 angle 100"
-    }
-    else_if = {
-     limit = { helm43_bearing_57 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 105 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 57 angle 105"
-    }
-    else_if = {
-     limit = { helm43_bearing_58 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 110 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 58 angle 110"
-    }
-    else_if = {
-     limit = { helm43_bearing_59 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 115 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 59 angle 115"
-    }
-    else_if = {
-     limit = { helm43_bearing_60 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 120 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 60 angle 120"
-    }
-    else_if = {
-     limit = { helm43_bearing_61 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 125 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 61 angle 125"
-    }
-    else_if = {
-     limit = { helm43_bearing_62 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 130 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 62 angle 130"
-    }
-    else_if = {
-     limit = { helm43_bearing_63 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 135 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 63 angle 135"
-    }
-    else_if = {
-     limit = { helm43_bearing_64 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 140 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 64 angle 140"
-    }
-    else_if = {
-     limit = { helm43_bearing_65 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 145 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 65 angle 145"
-    }
-    else_if = {
-     limit = { helm43_bearing_66 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 150 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 66 angle 150"
-    }
-    else_if = {
-     limit = { helm43_bearing_67 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 155 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 67 angle 155"
-    }
-    else_if = {
-     limit = { helm43_bearing_68 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 160 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 68 angle 160"
-    }
-    else_if = {
-     limit = { helm43_bearing_69 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 165 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 69 angle 165"
-    }
-    else_if = {
-     limit = { helm43_bearing_70 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 170 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 70 angle 170"
-    }
-    else_if = {
-     limit = { helm43_bearing_71 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 175 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Launch sector 71 angle 175"
-    }
-   }
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 180 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 180 [This.GetName]" }
   }
  }
 }
-helm43_Port = {
+helm43_Move_1 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_eligible = yes helm43_bound = yes has_fleet_flag = helm43_session OR = { AND = {  is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
+ allow = { helm43_ready = yes }
  effect = {
   if = {
-   limit = { helm43_eligible = yes helm43_bound = yes has_fleet_flag = helm43_session OR = { AND = {  is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
-   save_event_target_as = helm43_base
-   solar_system = { save_event_target_as = helm43_system }
-   if = {
-    limit = { solar_system = { NOT = { any_system_ambient_object = { has_ambient_object_flag = helm43_beacon } } } }
-    create_ambient_object = { type = "helm43_marker" location = this }
-    last_created_ambient_object = {
-     if = {
-      limit = { is_ambient_object_type = helm43_marker solar_system = { is_same_value = event_target:helm43_system } }
-      set_ambient_object_flag = helm43_beacon
-     }
-    }
-   }
-   solar_system = {
-    every_system_ambient_object = {
-     limit = { is_ambient_object_type = helm43_marker has_ambient_object_flag = helm43_beacon }
-     save_event_target_as = helm43_goal
-    }
-   }
-   if = {
-    limit = { has_fleet_flag = helm43_session exists = event_target:helm43_goal }
-    if = {
-     limit = { helm43_bearing_0 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 185 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 0 angle 185"
-    }
-    else_if = {
-     limit = { helm43_bearing_1 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 190 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 1 angle 190"
-    }
-    else_if = {
-     limit = { helm43_bearing_2 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 195 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 2 angle 195"
-    }
-    else_if = {
-     limit = { helm43_bearing_3 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 200 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 3 angle 200"
-    }
-    else_if = {
-     limit = { helm43_bearing_4 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 205 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 4 angle 205"
-    }
-    else_if = {
-     limit = { helm43_bearing_5 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 210 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 5 angle 210"
-    }
-    else_if = {
-     limit = { helm43_bearing_6 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 215 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 6 angle 215"
-    }
-    else_if = {
-     limit = { helm43_bearing_7 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 220 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 7 angle 220"
-    }
-    else_if = {
-     limit = { helm43_bearing_8 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 225 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 8 angle 225"
-    }
-    else_if = {
-     limit = { helm43_bearing_9 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 230 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 9 angle 230"
-    }
-    else_if = {
-     limit = { helm43_bearing_10 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 235 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 10 angle 235"
-    }
-    else_if = {
-     limit = { helm43_bearing_11 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 240 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 11 angle 240"
-    }
-    else_if = {
-     limit = { helm43_bearing_12 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 245 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 12 angle 245"
-    }
-    else_if = {
-     limit = { helm43_bearing_13 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 250 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 13 angle 250"
-    }
-    else_if = {
-     limit = { helm43_bearing_14 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 255 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 14 angle 255"
-    }
-    else_if = {
-     limit = { helm43_bearing_15 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 260 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 15 angle 260"
-    }
-    else_if = {
-     limit = { helm43_bearing_16 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 265 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 16 angle 265"
-    }
-    else_if = {
-     limit = { helm43_bearing_17 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 270 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 17 angle 270"
-    }
-    else_if = {
-     limit = { helm43_bearing_18 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 275 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 18 angle 275"
-    }
-    else_if = {
-     limit = { helm43_bearing_19 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 280 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 19 angle 280"
-    }
-    else_if = {
-     limit = { helm43_bearing_20 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 285 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 20 angle 285"
-    }
-    else_if = {
-     limit = { helm43_bearing_21 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 290 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 21 angle 290"
-    }
-    else_if = {
-     limit = { helm43_bearing_22 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 295 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 22 angle 295"
-    }
-    else_if = {
-     limit = { helm43_bearing_23 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 300 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 23 angle 300"
-    }
-    else_if = {
-     limit = { helm43_bearing_24 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 305 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 24 angle 305"
-    }
-    else_if = {
-     limit = { helm43_bearing_25 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 310 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 25 angle 310"
-    }
-    else_if = {
-     limit = { helm43_bearing_26 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 315 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 26 angle 315"
-    }
-    else_if = {
-     limit = { helm43_bearing_27 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 320 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 27 angle 320"
-    }
-    else_if = {
-     limit = { helm43_bearing_28 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 325 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 28 angle 325"
-    }
-    else_if = {
-     limit = { helm43_bearing_29 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 330 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 29 angle 330"
-    }
-    else_if = {
-     limit = { helm43_bearing_30 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 335 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 30 angle 335"
-    }
-    else_if = {
-     limit = { helm43_bearing_31 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 340 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 31 angle 340"
-    }
-    else_if = {
-     limit = { helm43_bearing_32 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 345 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 32 angle 345"
-    }
-    else_if = {
-     limit = { helm43_bearing_33 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 350 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 33 angle 350"
-    }
-    else_if = {
-     limit = { helm43_bearing_34 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 355 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 34 angle 355"
-    }
-    else_if = {
-     limit = { helm43_bearing_35 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 0 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 35 angle 0"
-    }
-    else_if = {
-     limit = { helm43_bearing_36 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 5 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 36 angle 5"
-    }
-    else_if = {
-     limit = { helm43_bearing_37 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 10 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 37 angle 10"
-    }
-    else_if = {
-     limit = { helm43_bearing_38 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 15 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 38 angle 15"
-    }
-    else_if = {
-     limit = { helm43_bearing_39 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 20 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 39 angle 20"
-    }
-    else_if = {
-     limit = { helm43_bearing_40 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 25 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 40 angle 25"
-    }
-    else_if = {
-     limit = { helm43_bearing_41 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 30 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 41 angle 30"
-    }
-    else_if = {
-     limit = { helm43_bearing_42 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 35 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 42 angle 35"
-    }
-    else_if = {
-     limit = { helm43_bearing_43 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 40 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 43 angle 40"
-    }
-    else_if = {
-     limit = { helm43_bearing_44 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 45 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 44 angle 45"
-    }
-    else_if = {
-     limit = { helm43_bearing_45 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 50 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 45 angle 50"
-    }
-    else_if = {
-     limit = { helm43_bearing_46 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 55 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 46 angle 55"
-    }
-    else_if = {
-     limit = { helm43_bearing_47 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 60 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 47 angle 60"
-    }
-    else_if = {
-     limit = { helm43_bearing_48 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 65 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 48 angle 65"
-    }
-    else_if = {
-     limit = { helm43_bearing_49 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 70 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 49 angle 70"
-    }
-    else_if = {
-     limit = { helm43_bearing_50 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 75 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 50 angle 75"
-    }
-    else_if = {
-     limit = { helm43_bearing_51 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 80 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 51 angle 80"
-    }
-    else_if = {
-     limit = { helm43_bearing_52 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 85 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 52 angle 85"
-    }
-    else_if = {
-     limit = { helm43_bearing_53 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 90 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 53 angle 90"
-    }
-    else_if = {
-     limit = { helm43_bearing_54 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 95 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 54 angle 95"
-    }
-    else_if = {
-     limit = { helm43_bearing_55 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 100 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 55 angle 100"
-    }
-    else_if = {
-     limit = { helm43_bearing_56 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 105 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 56 angle 105"
-    }
-    else_if = {
-     limit = { helm43_bearing_57 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 110 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 57 angle 110"
-    }
-    else_if = {
-     limit = { helm43_bearing_58 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 115 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 58 angle 115"
-    }
-    else_if = {
-     limit = { helm43_bearing_59 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 120 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 59 angle 120"
-    }
-    else_if = {
-     limit = { helm43_bearing_60 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 125 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 60 angle 125"
-    }
-    else_if = {
-     limit = { helm43_bearing_61 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 130 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 61 angle 130"
-    }
-    else_if = {
-     limit = { helm43_bearing_62 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 135 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 62 angle 135"
-    }
-    else_if = {
-     limit = { helm43_bearing_63 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 140 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 63 angle 140"
-    }
-    else_if = {
-     limit = { helm43_bearing_64 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 145 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 64 angle 145"
-    }
-    else_if = {
-     limit = { helm43_bearing_65 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 150 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 65 angle 150"
-    }
-    else_if = {
-     limit = { helm43_bearing_66 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 155 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 66 angle 155"
-    }
-    else_if = {
-     limit = { helm43_bearing_67 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 160 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 67 angle 160"
-    }
-    else_if = {
-     limit = { helm43_bearing_68 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 165 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 68 angle 165"
-    }
-    else_if = {
-     limit = { helm43_bearing_69 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 170 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 69 angle 170"
-    }
-    else_if = {
-     limit = { helm43_bearing_70 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 175 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 70 angle 175"
-    }
-    else_if = {
-     limit = { helm43_bearing_71 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 180 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Port sector 71 angle 180"
-    }
-   }
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 185 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 185 [This.GetName]" }
   }
  }
 }
-helm43_Starboard = {
+helm43_Move_2 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_eligible = yes helm43_bound = yes has_fleet_flag = helm43_session OR = { AND = {  is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
+ allow = { helm43_ready = yes }
  effect = {
   if = {
-   limit = { helm43_eligible = yes helm43_bound = yes has_fleet_flag = helm43_session OR = { AND = {  is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
-   save_event_target_as = helm43_base
-   solar_system = { save_event_target_as = helm43_system }
-   if = {
-    limit = { solar_system = { NOT = { any_system_ambient_object = { has_ambient_object_flag = helm43_beacon } } } }
-    create_ambient_object = { type = "helm43_marker" location = this }
-    last_created_ambient_object = {
-     if = {
-      limit = { is_ambient_object_type = helm43_marker solar_system = { is_same_value = event_target:helm43_system } }
-      set_ambient_object_flag = helm43_beacon
-     }
-    }
-   }
-   solar_system = {
-    every_system_ambient_object = {
-     limit = { is_ambient_object_type = helm43_marker has_ambient_object_flag = helm43_beacon }
-     save_event_target_as = helm43_goal
-    }
-   }
-   if = {
-    limit = { has_fleet_flag = helm43_session exists = event_target:helm43_goal }
-    if = {
-     limit = { helm43_bearing_0 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 175 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 0 angle 175"
-    }
-    else_if = {
-     limit = { helm43_bearing_1 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 180 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 1 angle 180"
-    }
-    else_if = {
-     limit = { helm43_bearing_2 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 185 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 2 angle 185"
-    }
-    else_if = {
-     limit = { helm43_bearing_3 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 190 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 3 angle 190"
-    }
-    else_if = {
-     limit = { helm43_bearing_4 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 195 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 4 angle 195"
-    }
-    else_if = {
-     limit = { helm43_bearing_5 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 200 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 5 angle 200"
-    }
-    else_if = {
-     limit = { helm43_bearing_6 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 205 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 6 angle 205"
-    }
-    else_if = {
-     limit = { helm43_bearing_7 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 210 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 7 angle 210"
-    }
-    else_if = {
-     limit = { helm43_bearing_8 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 215 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 8 angle 215"
-    }
-    else_if = {
-     limit = { helm43_bearing_9 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 220 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 9 angle 220"
-    }
-    else_if = {
-     limit = { helm43_bearing_10 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 225 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 10 angle 225"
-    }
-    else_if = {
-     limit = { helm43_bearing_11 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 230 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 11 angle 230"
-    }
-    else_if = {
-     limit = { helm43_bearing_12 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 235 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 12 angle 235"
-    }
-    else_if = {
-     limit = { helm43_bearing_13 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 240 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 13 angle 240"
-    }
-    else_if = {
-     limit = { helm43_bearing_14 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 245 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 14 angle 245"
-    }
-    else_if = {
-     limit = { helm43_bearing_15 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 250 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 15 angle 250"
-    }
-    else_if = {
-     limit = { helm43_bearing_16 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 255 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 16 angle 255"
-    }
-    else_if = {
-     limit = { helm43_bearing_17 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 260 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 17 angle 260"
-    }
-    else_if = {
-     limit = { helm43_bearing_18 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 265 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 18 angle 265"
-    }
-    else_if = {
-     limit = { helm43_bearing_19 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 270 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 19 angle 270"
-    }
-    else_if = {
-     limit = { helm43_bearing_20 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 275 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 20 angle 275"
-    }
-    else_if = {
-     limit = { helm43_bearing_21 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 280 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 21 angle 280"
-    }
-    else_if = {
-     limit = { helm43_bearing_22 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 285 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 22 angle 285"
-    }
-    else_if = {
-     limit = { helm43_bearing_23 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 290 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 23 angle 290"
-    }
-    else_if = {
-     limit = { helm43_bearing_24 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 295 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 24 angle 295"
-    }
-    else_if = {
-     limit = { helm43_bearing_25 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 300 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 25 angle 300"
-    }
-    else_if = {
-     limit = { helm43_bearing_26 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 305 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 26 angle 305"
-    }
-    else_if = {
-     limit = { helm43_bearing_27 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 310 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 27 angle 310"
-    }
-    else_if = {
-     limit = { helm43_bearing_28 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 315 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 28 angle 315"
-    }
-    else_if = {
-     limit = { helm43_bearing_29 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 320 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 29 angle 320"
-    }
-    else_if = {
-     limit = { helm43_bearing_30 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 325 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 30 angle 325"
-    }
-    else_if = {
-     limit = { helm43_bearing_31 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 330 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 31 angle 330"
-    }
-    else_if = {
-     limit = { helm43_bearing_32 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 335 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 32 angle 335"
-    }
-    else_if = {
-     limit = { helm43_bearing_33 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 340 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 33 angle 340"
-    }
-    else_if = {
-     limit = { helm43_bearing_34 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 345 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 34 angle 345"
-    }
-    else_if = {
-     limit = { helm43_bearing_35 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 350 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 35 angle 350"
-    }
-    else_if = {
-     limit = { helm43_bearing_36 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 355 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 36 angle 355"
-    }
-    else_if = {
-     limit = { helm43_bearing_37 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 0 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 37 angle 0"
-    }
-    else_if = {
-     limit = { helm43_bearing_38 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 5 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 38 angle 5"
-    }
-    else_if = {
-     limit = { helm43_bearing_39 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 10 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 39 angle 10"
-    }
-    else_if = {
-     limit = { helm43_bearing_40 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 15 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 40 angle 15"
-    }
-    else_if = {
-     limit = { helm43_bearing_41 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 20 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 41 angle 20"
-    }
-    else_if = {
-     limit = { helm43_bearing_42 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 25 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 42 angle 25"
-    }
-    else_if = {
-     limit = { helm43_bearing_43 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 30 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 43 angle 30"
-    }
-    else_if = {
-     limit = { helm43_bearing_44 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 35 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 44 angle 35"
-    }
-    else_if = {
-     limit = { helm43_bearing_45 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 40 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 45 angle 40"
-    }
-    else_if = {
-     limit = { helm43_bearing_46 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 45 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 46 angle 45"
-    }
-    else_if = {
-     limit = { helm43_bearing_47 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 50 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 47 angle 50"
-    }
-    else_if = {
-     limit = { helm43_bearing_48 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 55 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 48 angle 55"
-    }
-    else_if = {
-     limit = { helm43_bearing_49 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 60 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 49 angle 60"
-    }
-    else_if = {
-     limit = { helm43_bearing_50 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 65 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 50 angle 65"
-    }
-    else_if = {
-     limit = { helm43_bearing_51 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 70 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 51 angle 70"
-    }
-    else_if = {
-     limit = { helm43_bearing_52 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 75 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 52 angle 75"
-    }
-    else_if = {
-     limit = { helm43_bearing_53 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 80 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 53 angle 80"
-    }
-    else_if = {
-     limit = { helm43_bearing_54 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 85 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 54 angle 85"
-    }
-    else_if = {
-     limit = { helm43_bearing_55 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 90 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 55 angle 90"
-    }
-    else_if = {
-     limit = { helm43_bearing_56 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 95 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 56 angle 95"
-    }
-    else_if = {
-     limit = { helm43_bearing_57 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 100 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 57 angle 100"
-    }
-    else_if = {
-     limit = { helm43_bearing_58 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 105 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 58 angle 105"
-    }
-    else_if = {
-     limit = { helm43_bearing_59 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 110 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 59 angle 110"
-    }
-    else_if = {
-     limit = { helm43_bearing_60 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 115 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 60 angle 115"
-    }
-    else_if = {
-     limit = { helm43_bearing_61 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 120 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 61 angle 120"
-    }
-    else_if = {
-     limit = { helm43_bearing_62 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 125 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 62 angle 125"
-    }
-    else_if = {
-     limit = { helm43_bearing_63 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 130 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 63 angle 130"
-    }
-    else_if = {
-     limit = { helm43_bearing_64 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 135 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 64 angle 135"
-    }
-    else_if = {
-     limit = { helm43_bearing_65 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 140 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 65 angle 140"
-    }
-    else_if = {
-     limit = { helm43_bearing_66 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 145 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 66 angle 145"
-    }
-    else_if = {
-     limit = { helm43_bearing_67 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 150 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 67 angle 150"
-    }
-    else_if = {
-     limit = { helm43_bearing_68 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 155 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 68 angle 155"
-    }
-    else_if = {
-     limit = { helm43_bearing_69 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 160 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 69 angle 160"
-    }
-    else_if = {
-     limit = { helm43_bearing_70 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 165 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 70 angle 165"
-    }
-    else_if = {
-     limit = { helm43_bearing_71 = yes }
-     if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-     event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = 170 } }
-     queue_actions = { move_to = event_target:helm43_goal }
-     helm43_record = yes
-     log = "H43 Starboard sector 71 angle 170"
-    }
-   }
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 190 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 190 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_3 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 195 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 195 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_4 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 200 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 200 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_5 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 205 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 205 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_6 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 210 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 210 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_7 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 215 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 215 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_8 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 220 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 220 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_9 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 225 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 225 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_10 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 230 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 230 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_11 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 235 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 235 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_12 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 240 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 240 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_13 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 245 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 245 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_14 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 250 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 250 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_15 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 255 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 255 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_16 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 260 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 260 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_17 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 265 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 265 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_18 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 270 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 270 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_19 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 275 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 275 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_20 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 280 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 280 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_21 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 285 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 285 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_22 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 290 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 290 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_23 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 295 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 295 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_24 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 300 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 300 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_25 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 305 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 305 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_26 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 310 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 310 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_27 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 315 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 315 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_28 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 320 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 320 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_29 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 325 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 325 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_30 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 330 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 330 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_31 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 335 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 335 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_32 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 340 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 340 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_33 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 345 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 345 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_34 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 350 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 350 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_35 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 355 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 355 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_36 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 0 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 0 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_37 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 5 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 5 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_38 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 10 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 10 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_39 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 15 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 15 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_40 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 20 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 20 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_41 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 25 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 25 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_42 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 30 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 30 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_43 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 35 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 35 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_44 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 40 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 40 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_45 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 45 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 45 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_46 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 50 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 50 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_47 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 55 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 55 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_48 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 60 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 60 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_49 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 65 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 65 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_50 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 70 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 70 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_51 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 75 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 75 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_52 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 80 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 80 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_53 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 85 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 85 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_54 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 90 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 90 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_55 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 95 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 95 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_56 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 100 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 100 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_57 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 105 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 105 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_58 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 110 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 110 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_59 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 115 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 115 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_60 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 120 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 120 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_61 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 125 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 125 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_62 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 130 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 130 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_63 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 135 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 135 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_64 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 140 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 140 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_65 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 145 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 145 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_66 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 150 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 150 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_67 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 155 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 155 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_68 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 160 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 160 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_69 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 165 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 165 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_70 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 170 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 170 [This.GetName]" }
+  }
+ }
+}
+helm43_Move_71 = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   helm43_move = { ANGLE = 175 }
+   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 175 [This.GetName]" }
   }
  }
 }
 helm43_Slow = {
  potential = { is_scope_type = fleet }
- allow = { helm43_eligible = yes helm43_bound = yes has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order helm43_owned = yes NOT = { has_modifier = helm43_slow } }
+ allow = { helm43_eligible = yes has_fleet_flag = helm43_seated has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order NOT = { has_modifier = helm43_slow } }
  effect = {
   if = {
-   limit = { helm43_eligible = yes helm43_bound = yes has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order helm43_owned = yes NOT = { has_modifier = helm43_slow } }
+   limit = { helm43_eligible = yes has_fleet_flag = helm43_seated has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order NOT = { has_modifier = helm43_slow } }
    add_modifier = { modifier = helm43_slow days = 6 } log = "H43 Slow [This.GetName]"
   }
  }
 }
 helm43_Leave = {
  potential = { is_scope_type = fleet }
- allow = { helm43_eligible = yes helm43_bound = yes }
+ allow = { helm43_eligible = yes has_fleet_flag = helm43_seated }
  effect = {
   if = {
-   limit = { helm43_eligible = yes helm43_bound = yes }
+   limit = { helm43_eligible = yes has_fleet_flag = helm43_seated }
    if = { limit = { has_modifier = helm43_slow } remove_modifier = helm43_slow }
    remove_fleet_flag = helm43_session
+   remove_fleet_flag = helm43_seated
    helm43_release = yes
    log = "H43 Leave [This.GetName]"
   }
  }
 }
-lane49_Go = {
+lane49_First = {
  potential = { is_scope_type = fleet }
- allow = { helm43_eligible = yes helm43_bound = yes }
+ allow = { helm43_ready = yes }
  effect = {
   if = {
-   limit = { helm43_eligible = yes helm43_bound = yes OR = { AND = { is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } } AND = { has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order helm43_owned = yes } } }
-   save_event_target_as = lane49_fleet
-   solar_system = {
-    save_event_target_as = lane49_source
-    every_neighbor_system = {
-     limit = { has_hyperlane_to = event_target:lane49_source from = { intel_level = { level > none system = prev } } star = { lane49_chosen = yes } }
-     save_event_target_as = lane49_dest
-     star = { save_event_target_as = lane49_star }
-     event_target:lane49_fleet = {
-      if = {
-       limit = { can_access_system = event_target:lane49_dest }
-       if = { limit = { has_fleet_order = move_to_system_point_order helm43_owned = yes } clear_orders = yes clear_fleet_actions = this }
-       queue_actions = { move_to = event_target:lane49_star }
-       lane49_sent = yes
-       log = "L49 native [This.GetName] -> [event_target:lane49_dest.GetName]"
-      }
-     }
-    }
-   }
+   limit = { helm43_ready = yes }
+   from = { set_variable = { which = lane49_index value = 1 } }
+   lane49_walk = { START = 1 VISIT = lane49_preview }
+  }
+ }
+}
+lane49_Next = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   from = { change_variable = { which = lane49_index value = 1 } }
+   lane49_walk = { START = lane49_index VISIT = lane49_preview }
+  }
+ }
+}
+lane49_Go = {
+ potential = { is_scope_type = fleet }
+ allow = { helm43_ready = yes }
+ effect = {
+  if = {
+   limit = { helm43_ready = yes }
+   lane49_walk = { START = lane49_index VISIT = lane49_commit }
   }
   lane49_done = yes
  }
 }
 lane49_Scan = {
  potential = { is_scope_type = fleet }
- allow = { helm43_eligible = yes helm43_bound = yes }
+ allow = { helm43_eligible = yes has_fleet_flag = helm43_seated }
  effect = {
   if = {
-   limit = { helm43_eligible = yes helm43_bound = yes }
+   limit = { helm43_eligible = yes has_fleet_flag = helm43_seated }
+   lane49_begin = yes
    save_event_target_as = lane49_fleet
    solar_system = {
     save_event_target_as = lane49_source

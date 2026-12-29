@@ -711,3 +711,7 @@ Manifest SHA-256 008b022140238b17e3608f337206fed64d59165433aa627d0377361af0e9a41
 M-075 R1: Open sample decisions and event entry points to multiplayer. Base c2e0a818b241957d1398bdcb74491654ed9354cc. M-075 product.patch, Keel generator with MIT header, Harbour and signals source overlays, plus separate Beacon and Meridian author scripts. Author patch 12e5966baa4c18684d3d1d62c5e7de7f11b60d04709380327e4a7f0e20a1252b. 614 manifest entries.
 Input SHA-256 065a72cc6f3cddc5b1bcaf1423343764339e1ff38f56fdf35f4777a93a749a9d
 Manifest SHA-256 eb6e895b8220100d6f6c4d53f0aba97359b6f060d4143fb93f0039fba2687bc0
+
+M-038 R24 public changes on ddf35adfb0f86f544f8c35416a11cdbc87e2426f. Includes M-077 through M-080, M-038 R21 startup, M-082, M-084 R2 and R3, and M-085 R3. The packaged native provider and helm module are separate builds. 620 manifest entries.
+Input SHA-256 87f1e36bc80af327a3c22bd71374844c0fa230cb6ad924997c962b25f86a65a2
+Manifest SHA-256 34039d6e0197370cd65f7397e6b917a5371b50004d5cecd4d540d50ed3332850

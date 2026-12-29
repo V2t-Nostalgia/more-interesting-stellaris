@@ -1,11 +1,15 @@
 deck_drive = {
  potential = { is_scope_type = fleet helm43_can_take = yes }
- allow = { helm43_can_take = yes helm43_selection = yes }
+ allow = { helm43_can_take = yes }
  effect = {
   if = {
    limit = { helm43_can_take = yes }
    log = "Deck Take [This.GetName]"
+   from = { set_variable = { which = lane49_index value = 1 } }
+   set_fleet_flag = helm43_seated
+   remove_fleet_flag = helm43_session
    every_owned_ship = { helm43_take = yes }
+   lane49_begin = yes
    save_event_target_as = lane49_fleet
    solar_system = {
     save_event_target_as = lane49_source

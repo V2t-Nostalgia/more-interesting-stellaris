@@ -200,7 +200,12 @@ bool dispatch(Instance& item,const Scope* scope,Invoke invoke) {
             if(scope->kind!=2 && scope->kind!=4)return false;
             refs::Callback mask;
             script::LocalOnly local;
-            mis_call c{{static_cast<uint32_t>(scope->kind),scope->id},item.args};
+            auto id=scope->id;
+            if(scope->kind==4 && item.word->test && refs::source.sites.country_trigger_id) {
+                id=refs::source.sites.country_trigger_id(scope);
+                if(id==UINT32_MAX)return false;
+            }
+            mis_call c{{static_cast<uint32_t>(scope->kind),id},item.args};
             return invoke(c);
         }
         auto world=life::current();

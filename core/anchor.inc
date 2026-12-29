@@ -14,6 +14,7 @@ static std::vector<fs::path> mods;
 static std::vector<HMODULE> images;
 static std::atomic<bool> waiting{}, published{};
 static unsigned generation;
+static bool installed;
 static std::mutex boundary;
 static std::string line;
 static constexpr char key[]="common/mis/anchor.txt";
@@ -81,17 +82,22 @@ static void publish(){
         material+="simulation "+digest+"\n";
     }
     line="# "+hash(material)+"\n";
-    std::ofstream out(tree/key,std::ios::binary|std::ios::trunc);
+    auto temp=tree/"anchor.tmp";
+    std::ofstream out(temp,std::ios::binary|std::ios::trunc);
     out.write(line.data(),line.size());
     out.close();
     if(!out)throw std::runtime_error("write");
+    fs::rename(temp,tree/key);
+    auto dir=origin(key);
+    if(!dir || !fs::equivalent(tree,fs::u8path(dir)))
+        throw std::runtime_error("anchor missing or shadowed");
     note("written bytes="+std::to_string(line.size())+" "+line.substr(0,line.size()-1));
     published=true;
 }
 
 static bool mounted(){
     std::unique_ptr<char*,decltype(release)> list(search(),release);
-    if(!list)return false;
+    if(!list)throw std::runtime_error("search path unavailable");
     for(auto& path:mods){
         bool found=false;
         for(auto p=list.get();*p;++p){
@@ -104,17 +110,32 @@ static bool mounted(){
     for(auto p=list.get();*p;++p)note("search "+std::string(*p));
     return true;
 }
+// PhysFS can call from a worker. Close the shared gate there, never
+// tear down owner-thread providers or register words from that thread.
+static void fail(const char* reason) noexcept {
+    services::close_admission();
+    waiting=false;
+    diagnostic("MIS disabled: anchor failed");
+    diagnostic(reason);
+}
+bool accept() noexcept {
+    std::lock_guard lock(boundary);
+    if(services::closed())return false;
+    if(!published)fail("anchor unavailable at template registration");
+    return published;
+}
 // Run synchronously before the engine can enumerate the new common subtree.
-// Calls made while publishing use the original functions, not the observers.
 static void ready(const char* where,const char* name) noexcept {
     if(!waiting)return;
+    std::lock_guard lock(boundary);
+    if(!waiting||services::closed())return;
     try{
-        std::lock_guard lock(boundary);
-        if(!waiting||!mounted())return;
+        if(!mounted())return;
         waiting=false;
         note("all mounted count="+std::to_string(mods.size())+" before "+where+" "+(name?name:""));
         publish();
-    }catch(const std::exception& e){waiting=false;note(e.what());}
+    }catch(const std::exception& e){fail(e.what());}
+    catch(...){fail("anchor publication failed");}
 }
 static int onEnum(const char* dir,Visit visit,void* ctx){
     ready("enumerate",dir);
@@ -135,13 +156,14 @@ static long long onRead(void* file,void* data,unsigned long long size){
 }
 static int onInit(const char* argv){
     auto ok=init(argv);
-    if(ok)try{
-        ++generation;
-        auto result=mount(mountName.c_str(),nullptr,1);
-        note("init="+std::to_string(generation)+" success mount="+std::to_string(result)+" "+mountName);
-        // The first search tree is discarded by the engine.
-        waiting=result&&generation>=2&&!images.empty()&&!published;
-    }catch(...){diagnostic("anchor init error");}
+    if(!installed||services::closed())return ok;
+    try{
+        if(!ok)throw std::runtime_error("PhysFS init failed");
+        if(!mount(mountName.c_str(),nullptr,1))throw std::runtime_error("mount failed");
+        note("init="+std::to_string(++generation)+" success mount=1 "+mountName);
+        waiting=generation>=2&&!images.empty()&&!published;
+    }catch(const std::exception& e){fail(e.what());}
+    catch(...){fail("anchor initialization failed");}
     return ok;
 }
 template<class T> static T lookup(const char* name){
@@ -179,7 +201,7 @@ static bool observe(T& fn,T callback,const unsigned char (&prefix)[N]){
     FlushInstructionCache(GetCurrentProcess(),entry,5);
     return true;
 }
-static void install(const fs::path& dir) noexcept try{
+static bool install(const fs::path& dir) noexcept try{
     tree=dir/"anchor";
     fs::create_directories((tree/key).parent_path());
     fs::remove(tree/key);
@@ -196,17 +218,20 @@ static void install(const fs::path& dir) noexcept try{
     close=lookup<decltype(close)>("?PHYSFS_close@@YAHPEAUPHYSFS_File@@@Z");
     enumerate=lookup<decltype(enumerate)>("?PHYSFS_enumerate@@YAHPEBDP6A?AW4PHYSFS_EnumerateCallbackResult@@PEAX00W4PHYSFS_FileType@@@Z1@Z");
     if(!init||!mount||!search||!release||!origin||!open||!read||!length||!close||!enumerate){
-        note("missing PhysFS export, skipped");return;
+        note("MIS disabled: missing PhysFS export");return false;
     }
     if(!observe(init,onInit,{0x48,0x89,0x5c,0x24,8})){
-        note("PHYSFS_init unexpected prologue or unavailable, skipped");return;
+        note("MIS disabled: PHYSFS_init unexpected prologue or unavailable");return false;
     }
-    if(!observe(enumerate,onEnum,{0x4c,0x89,0x44,0x24,0x18}))note("enumerate skipped");
-    if(!observe(open,onOpen,{0x40,0x55,0x56,0x57,0x41,0x54}))note("open skipped");
-    if(!observe(read,onRead,{0x40,0x53,0x56,0x41,0x56}))note("read skipped");
-    note("installed");
-}catch(...){diagnostic("anchor directory unavailable");}
-static void loaded(HMODULE h){
+    if(!observe(enumerate,onEnum,{0x4c,0x89,0x44,0x24,0x18}))throw std::runtime_error("enumerate observer unavailable");
+    if(!observe(open,onOpen,{0x40,0x55,0x56,0x57,0x41,0x54}))throw std::runtime_error("open observer unavailable");
+    if(!observe(read,onRead,{0x40,0x53,0x56,0x41,0x56}))throw std::runtime_error("read observer unavailable");
+    note("installed; MIS pending mounts");
+    installed=true;
+    return true;
+}catch(const std::exception& e){note("MIS disabled: "s+e.what());return false;}
+catch(...){diagnostic("anchor MIS disabled: installation failed");return false;}
+void loaded(HMODULE h){
     if(images.empty()){
         HMODULE self{};
         if(!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,

@@ -18,6 +18,13 @@ float shift{};
 camera::Pose last{};
 }
 namespace camera::spatial::native {
+const char* root = "A";
+uint32_t observer = 1;
+const char* request(mis_call*, uint32_t& audience) noexcept {
+    audience = observer;
+    return root;
+}
+bool local(uint32_t audience) noexcept { return audience == observer; }
 bool from_scope(mis_ref r, Subject& out) noexcept {
     out = {3, r.id};
     return r.kind == 2 && visible;
@@ -67,7 +74,7 @@ int main() {
     c.args["anchor"]="selected";
     c.args["seconds"]="99.25";
     shot(&c); p.frame(200);
-    p.stop(); shot(&c); p.frame(201);
+    script::stop(&c); shot(&c); p.frame(201);
     assert(acquired == 3 && released == 2);
     visible = false; p.frame(202);
     assert(!p.busy() && released == 3);
@@ -127,4 +134,43 @@ int main() {
     assert(last.centre.x > 11 && last.centre.x < 37);
     visible = false; p.frame(603.5);
     assert(!p.busy() && released == 6);
+
+    using namespace camera::spatial::native;
+    visible = true;
+    c.args = {{"anchor","saved"},{"target","saved"},{"yaw","0"},{"pitch",".4"},
+              {"distance","40"},{"seconds","1"}};
+    auto remember = [&](const char* name, unsigned id) {
+        root = name;
+        c.ref.id = id;
+        words.at("mis_camera_anchor")(&c);
+        c.ref.id = id + 1;
+        words.at("mis_camera_target")(&c);
+    };
+    remember("A",10);
+    remember("B",20);
+    root = "A"; shot(&c); shot(&c);
+    root = "B"; shot(&c);
+    p.frame(700);
+    c.args["seconds"] = "-1"; shot(&c);
+    root = "A"; shot(&c);
+    assert(rejected == 4);
+    root = nullptr; script::stop(&c); shot(&c);
+    assert(rejected == 4);
+    root = "B"; script::stop(&c);
+    p.frame(701);
+    assert(p.busy() && last.centre.x == 12 && released == 6);
+    p.frame(702);
+    assert(!p.busy() && last.centre.x == 12 && released == 7);
+    c.args["seconds"]="1";
+    remember("A",30); shot(&c);
+    remember("B",40); shot(&c); shot(&c);
+    p.frame(800);
+    root = "A"; script::stop(&c);
+    p.frame(801);
+    assert(p.busy() && released == 8);
+    p.frame(802); p.frame(804);
+    assert(!p.busy() && released == 9 && last.centre.x == 42);
+    remember("A",50); shot(&c); p.frame(900);
+    ++observer; p.frame(901);
+    assert(!p.busy() && discarded == 2);
 }

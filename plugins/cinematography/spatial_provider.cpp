@@ -18,6 +18,10 @@ bool accept(Subject s, Subject& out) noexcept {
     return true;
 }
 }
+const char* request(mis_call* call, uint32_t& audience) noexcept {
+    return provider::request(call, audience);
+}
+bool local(uint32_t audience) noexcept { return provider::local(audience); }
 bool selected(Subject& out) noexcept {
     Subject s{};
     return source().current() && source().selection(s) && accept(s,out);
