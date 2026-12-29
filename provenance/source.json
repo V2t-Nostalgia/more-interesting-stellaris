@@ -392,7 +392,7 @@
   "examples/hello/mod/descriptor.mod": "7a08eb9663119cc55a401b275d66498e26b018c430ec537d6d3ef1ffbee2c550",
   "examples/hello/mod/events/hello.txt": "ee33683ae4a86ca9a61e260841dab4b797a7b8e2da49c8188ee56253306a8ae3",
   "examples/hello/mod/localisation/simp_chinese/hello_l_simp_chinese.yml": "f46de5bd6d5e86160aa1304bc7b3d455683859c411db4f0eccd4e2f4611e3829",
-  "examples/helm/README.md": "324c5a15a76a0a7b95c266e5701269c820ea0539d1f7f42538f9666a3342b5e8",
+  "examples/helm/README.md": "75721a11b07c3ca6da24af9e045daafbdf30c6b9366eeb7689ae0113f52bb90b",
   "examples/helm/bearing.h": "fc192161925dc94aa05ce565997f5d86f5abb815df75ffab43213974d89fb99f",
   "examples/helm/buttons.gui.inc": "9176e856e39a547d1fe76e984e2da403a16c729cacd9e38a4c41d73ca66e1409",
   "examples/helm/chase.h": "56b125c33a09a635281a936faca5945633358163a614d71bd9d52ef9ca1e72ff",

@@ -715,3 +715,7 @@ Manifest SHA-256 eb6e895b8220100d6f6c4d53f0aba97359b6f060d4143fb93f0039fba2687bc
 M-038 R24 public changes on ddf35adfb0f86f544f8c35416a11cdbc87e2426f. Includes M-077 through M-080, M-038 R21 startup, M-082, M-084 R2 and R3, and M-085 R3. The packaged native provider and helm module are separate builds. 620 manifest entries.
 Input SHA-256 87f1e36bc80af327a3c22bd71374844c0fa230cb6ad924997c962b25f86a65a2
 Manifest SHA-256 34039d6e0197370cd65f7397e6b917a5371b50004d5cecd4d540d50ed3332850
+
+M-088 R1 documents the packaged helm module and the public button example on M-038 R24. 620 manifest entries.
+Input SHA-256 cebf3c2c30e9b842cd863a517ba86e0f268fd91fb68c5d601aa18b30ca2cc0c2
+Manifest SHA-256 456e3675a8cf1a294f70b70ccfca94b33df05f4d9bf8d031084b2309c760f575
