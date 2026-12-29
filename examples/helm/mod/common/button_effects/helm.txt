@@ -5,6 +5,13 @@ helm43_Take = {
   if = {
    limit = { helm43_can_take = yes }
    from = { set_variable = { which = lane49_index value = 1 } }
+   from = {
+    every_owned_fleet = {
+     limit = { has_fleet_flag = helm43_return }
+     remove_fleet_flag = helm43_return
+    }
+   }
+   set_fleet_flag = helm43_return
    set_fleet_flag = helm43_seated
    set_fleet_flag = helm43_session
    every_owned_ship = { helm43_take = yes }
@@ -829,7 +836,7 @@ helm43_Move_71 = {
 }
 helm43_Slow = {
  potential = { is_scope_type = fleet }
- allow = { helm43_eligible = yes has_fleet_flag = helm43_seated has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order NOT = { has_modifier = helm43_slow } }
+ allow = { helm43_eligible = yes has_fleet_flag = helm43_seated has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order }
  effect = {
   if = {
    limit = { helm43_eligible = yes has_fleet_flag = helm43_seated has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order NOT = { has_modifier = helm43_slow } }
@@ -837,17 +844,53 @@ helm43_Slow = {
   }
  }
 }
-helm43_Leave = {
+helm43_Resume = {
  potential = { is_scope_type = fleet }
- allow = { helm43_eligible = yes has_fleet_flag = helm43_seated }
+ allow = { helm43_ready = yes has_fleet_flag = helm43_session }
  effect = {
   if = {
-   limit = { helm43_eligible = yes has_fleet_flag = helm43_seated }
-   if = { limit = { has_modifier = helm43_slow } remove_modifier = helm43_slow }
-   remove_fleet_flag = helm43_session
-   remove_fleet_flag = helm43_seated
-   helm43_release = yes
-   log = "H43 Leave [This.GetName]"
+   limit = { helm43_ready = yes has_fleet_flag = helm43_session }
+   if = {
+    limit = { has_modifier = helm43_slow }
+    remove_modifier = helm43_slow
+    log = "H43 Resume [This.GetName]"
+   }
+   else = { log = "H43 NoSlow [This.GetName]" }
+  }
+ }
+}
+helm43_Leave = {
+ # This can be the country after Esc. Only the issuing country's last
+ # successful Take designates a return fleet. Never use a local UI trigger.
+ potential = { always = yes }
+ allow = { from = { is_ai = no any_owned_fleet = { has_fleet_flag = helm43_return } } }
+ effect = {
+  from = {
+   every_owned_fleet = {
+    limit = { has_fleet_flag = helm43_return }
+    if = {
+     limit = { exists = event_target:helm43_return_candidate }
+     save_event_target_as = helm43_return_ambiguous
+    }
+    save_event_target_as = helm43_return_candidate
+   }
+  }
+  if = {
+   limit = {
+    exists = event_target:helm43_return_candidate
+    NOT = { exists = event_target:helm43_return_ambiguous }
+   }
+   event_target:helm43_return_candidate = {
+    if = {
+     limit = { helm43_eligible = yes has_fleet_flag = helm43_seated }
+     if = { limit = { has_modifier = helm43_slow } remove_modifier = helm43_slow }
+     remove_fleet_flag = helm43_session
+     remove_fleet_flag = helm43_seated
+     remove_fleet_flag = helm43_return
+     helm43_release = yes
+     log = "H43 Leave [This.GetName]"
+    }
+   }
   }
  }
 }

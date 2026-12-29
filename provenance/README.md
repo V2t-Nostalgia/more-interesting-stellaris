@@ -719,3 +719,7 @@ Manifest SHA-256 34039d6e0197370cd65f7397e6b917a5371b50004d5cecd4d540d50ed333285
 M-088 R1 documents the packaged helm module and the public button example on M-038 R24. 620 manifest entries.
 Input SHA-256 cebf3c2c30e9b842cd863a517ba86e0f268fd91fb68c5d601aa18b30ca2cc0c2
 Manifest SHA-256 456e3675a8cf1a294f70b70ccfca94b33df05f4d9bf8d031084b2309c760f575
+
+M-038 R25 helm controls and author notes from the R24 delta by M-085 R4, M-089 R1 and M-090 R1, retaining M-088 R1 on 6c0d21b. Four public files. Native implementation separate. Offline integration candidate. 620 manifest entries.
+Input SHA-256 6d9d876e8f3faefd914399960c29806b19de6fb5c3dd6eb77e0a3ec645824a03
+Manifest SHA-256 8f79c03d5b0694200977a6c7836859b6aba5052c10030e63530fcfe04deefa8c

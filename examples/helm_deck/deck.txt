@@ -6,6 +6,13 @@ deck_drive = {
    limit = { helm43_can_take = yes }
    log = "Deck Take [This.GetName]"
    from = { set_variable = { which = lane49_index value = 1 } }
+   from = {
+    every_owned_fleet = {
+     limit = { has_fleet_flag = helm43_return }
+     remove_fleet_flag = helm43_return
+    }
+   }
+   set_fleet_flag = helm43_return
    set_fleet_flag = helm43_seated
    remove_fleet_flag = helm43_session
    every_owned_ship = { helm43_take = yes }
