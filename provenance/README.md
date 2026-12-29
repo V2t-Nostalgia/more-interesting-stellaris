@@ -723,3 +723,7 @@ Manifest SHA-256 456e3675a8cf1a294f70b70ccfca94b33df05f4d9bf8d031084b2309c760f57
 M-038 R25 helm controls and author notes from the R24 delta by M-085 R4, M-089 R1 and M-090 R1, retaining M-088 R1 on 6c0d21b. Four public files. Native implementation separate. Offline integration candidate. 620 manifest entries.
 Input SHA-256 6d9d876e8f3faefd914399960c29806b19de6fb5c3dd6eb77e0a3ec645824a03
 Manifest SHA-256 8f79c03d5b0694200977a6c7836859b6aba5052c10030e63530fcfe04deefa8c
+
+M-038 R26 and M-090 R3 on 86e4e7e. Helm author notes for F8 takeover with overlapping windows. Single-player test of the packaged adapter. Native implementation separate. 620 manifest entries.
+Input SHA-256 54cd928f809f45cf63ba1fe4cd3da741badf019375f29362e8a694a57bacd708
+Manifest SHA-256 27b374f127aadfe45567606885dfca96a30d626fa18e35794685d1c35f0e9516
