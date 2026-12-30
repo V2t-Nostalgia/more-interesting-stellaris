@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 # 离线制作 MIS Alpha 玩家包
 
-适用于 Windows x64 的 Steam《群星》4.6.2。生成的包供本地使用，尚未正式发布。打包只用 Python 标准库，不访问网络，不运行安装器或游戏。
+适用于 Windows x64 的 Steam《群星》4.6.2。预发行版可从 [GitHub Releases](https://github.com/V2t-Nostalgia/more-interesting-stellaris/releases) 下载。本页说明如何自行构建和校验玩家包。打包只用 Python 标准库，不访问网络，不运行安装器或游戏。
 
 ## 准备输入
 

@@ -34,7 +34,7 @@ MIS 仍在开发中。即使是经过测试的功能，在不同的 Mod 组合�
 
 ## 安装
 
-已发布版本的 `Player.zip` 可从仓库的 **Releases** 页面获取。GitHub 自动生成的源码压缩包不含安装程序。自行制作玩家包请参阅[从源码构建](#从源码构建)。
+从 [Releases 页面](https://github.com/V2t-Nostalgia/more-interesting-stellaris/releases) 下载 [Player.zip](https://github.com/V2t-Nostalgia/more-interesting-stellaris/releases/download/v0.1.0-alpha.1/Player.zip)。GitHub 自动生成的源码压缩包不含安装程序。自行制作玩家包请参阅[从源码构建](#从源码构建)。
 
 1. 退出游戏和 Paradox 启动器。解压 `Player.zip`，运行 `MIS-Setup.exe`。
 2. 核对游戏目录。如果游戏使用了 `-userdir`，请在安装器中填写相同的绝对路径。

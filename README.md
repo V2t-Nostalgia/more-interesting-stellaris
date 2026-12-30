@@ -34,7 +34,7 @@ MIS is under active development. Even tested features may behave unexpectedly wi
 
 ## Installation
 
-For a published build, download `Player.zip` from its **Releases** entry. GitHub’s automatic source archives contain no installer. To build a local package, follow [Building from source](#building-from-source).
+Download [Player.zip](https://github.com/V2t-Nostalgia/more-interesting-stellaris/releases/download/v0.1.0-alpha.1/Player.zip) from [Releases](https://github.com/V2t-Nostalgia/more-interesting-stellaris/releases). GitHub’s automatic source archives contain no installer. To build a local package, follow [Building from source](#building-from-source).
 
 1. Close Stellaris and the Paradox Launcher. Extract `Player.zip` and run `MIS-Setup.exe`.
 2. Verify the game directory. If the game uses `-userdir`, enter the same absolute path in the installer.

@@ -1,5 +1,5 @@
 MIS Alpha  |  Windows x64 · Steam Stellaris 4.6.2
-本地构建，尚未正式发布。  Local build. No official release.
+Alpha 预发行版，请先备份存档。  Alpha pre-release. Back up your saves before playing.
 
 安装与升级
 
