@@ -1,0 +1,2 @@
+effect orbit_set_beacon planet|
+trigger orbit_has_beacon planet|

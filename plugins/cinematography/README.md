@@ -1,5 +1,7 @@
 # 给事件作者的分镜说明
 
+使用 R30 的 `01-MIS`。在每个使用镜头的解包 Mod 根目录的 `mis/requires.txt` 中单独写一行 `camera`。按[运行声明](../../docs/MOD_RESOURCES.md)在播放集启用并重启，确认 `mis.log` 中有 `committed camera`。随包提供 `mis_camera_anchor`、`mis_camera_target`、`mis_camera_shot` 和 `mis_camera_stop` 四个动作，均可在 planet、country、fleet、ship 上调用。旧版导演台的推进和舰尾动作不在这份词表内。
+
 用 `mis_camera_shot` 拍行星、舰船或舰队前，先让观看演出的玩家打开目标所在的恒星系，并确认他在自己的画面中能看见目标。房主能看到一艘船，并不代表来客也能看到。银河地图不能代替星系内部视图。镜头不会自动跳星系，也不会替玩家揭开战争迷雾。
 
 请在观看者的国家事件中安排镜头。可以在事件内切换到行星、舰队或舰船取景，受众仍是事件的根国家。若找不到根国家，或该国家不是本机正在观察的国家，平台会记下 `camera: no local country event root` 并跳过请求。
@@ -16,6 +18,8 @@ home_planet = {
     }
 }
 ```
+
+距离使用场景单位，yaw 和 pitch 使用弧度，seconds 使用现实秒。把相机动作放在不影响剧情结果的表现分支。另见[离线导出和可选试镜](../../tools/cinematography/README.md)。
 
 ## 镜头没有开始，或中途还镜
 

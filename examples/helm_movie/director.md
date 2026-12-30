@@ -1,5 +1,7 @@
 # 从原生导演台调用连续镜头
 
+以下为旧版行星镜头示例，只适用于另配的 `plugins/camera` 插件、词表与测试宿主。R30 的 `camera` 不提供下文的推进、舰尾动作。随包用法见[分镜说明](../../plugins/cinematography/README.md)。
+
 依赖游戏内导演 Mod、camera 插件和可信的本地相机提供方。在玩家的单船舰队作用域调用 owner = { home_planet = { movie_home_open = yes } }。锁定己方可见单船，使用原生右键安排出港方向。导演台选净屏拍摄、离港选角、6 秒和跟距 78。确认后由普通事件在同一母星作用域依次执行以下声明。
 
 ```pdx
@@ -13,8 +15,8 @@ home_planet = {
 
 ## 装配
 
-1. 从受信工程预先定义 CMake 目标 `mis_camera_provider`，实现 plugins/camera/port.h。根工程复用插件原有目标及宿主的 planet 分派。启用 life。世界与逐帧订阅由独立平台实现提供，核心从安装索引选取组件。与已有世界所有者合装时保留一个完整订阅，不重复安装。此路径采用基础 planet 作用域，不能把借用模式的临时令牌当游戏对象号。
-2. 将 camera.dll 放在 mis/plugins，运行时按三条 planet 词及参数表整批校验。提供方与同一观察者的驾驶共享 Viewer。按下例在提供方生命周期内持有适配器，转发 port 的 cast、begin、sample、compose、finish、discard。普通推进和切镜仍须接自己的 pose 和 track。
+1. 从受信工程预先定义 CMake 目标 `mis_camera_provider`，实现 plugins/camera/port.h。在独立练习工程中使用旧插件目标和 planet 分派。启用 life。世界与逐帧订阅由独立平台实现提供，核心从安装索引选取组件。与已有世界所有者合装时保留一个完整订阅，不重复安装。此路径采用基础 planet 作用域，不能把借用模式的临时令牌当游戏对象号。
+2. 按[登记步骤](../../docs/L3.md#registration)配套安装旧版 camera.dll 和词表，运行时按三条 planet 词及参数表整批校验。提供方与同一观察者的驾驶共享 Viewer。按下例在提供方生命周期内持有适配器，转发 port 的 cast、begin、sample、compose、finish、discard。普通推进和切镜仍须接自己的 pose 和 track。
 
 ```cpp
 helm_movie::Director<Snapshot, Native> director{viewer, native};

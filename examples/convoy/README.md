@@ -2,14 +2,21 @@
 
 联机时原版不派发单人读档事件。让时间跨月，`on_monthly_pulse` 为符合条件的玩家国家启动示例。下文的延迟从触发日算起。同一存档中已触发的国家不会每月重跑。
 
-随包宿主支持本例。插件在入口通过 compile 声明下列固定文本，游戏数据库就绪后由宿主编译。舰队回调内 test 为真才执行 run。
+R30 不含 Convoy。可离线编译本例。游戏内演示需另配插件与支持舰队脚本的测试宿主，脚本没有 `convoy_resupply` 的同名退路。插件在入口通过 compile 声明下列固定文本，游戏数据库就绪后由宿主编译。舰队回调内 test 为真才执行 run。
 
 | 作用域 | 种类 | 完整文本 |
 |---|---|---|
 | fleet | MIS_TRIGGER | convoy_eligible = yes |
 | fleet | MIS_EFFECT | convoy_grant = yes |
 
-在已有的 x64 MSVC 构建目录执行 `cmake --build build --target convoy --config Release`。也可在开发者命令行从源码根执行 `cl /EHsc /std:c++20 /O2 /LD /Icore/include examples/convoy/convoy.cpp /Fe:convoy.dll`。将 DLL 和 convoy.dll.words 放入 mis/plugins，在 plugins.json 的 providers 增加 `{"capability":"convoy","plugin":"convoy.dll"}`，在示例 Mod 的 mis/requires.txt 写一行 convoy，并在同一隔离实例启用 mod 子目录。用一份至少有两支可移动舰队的测试档副本。不要在已有同名脚本的环境叠加本例。
+在 VS 2022 x64 开发者命令提示符中，从仓库根执行。
+
+~~~bat
+if not exist out\examples mkdir out\examples
+cl /nologo /std:c++20 /EHsc /utf-8 /O2 /LD /Icore\include examples\convoy\convoy.cpp /Foout\examples\convoy.obj /Feout\examples\convoy.dll /link /IMPLIB:out\examples\convoy.lib
+~~~
+
+按[登记说明](../../docs/L3.md#registration)配套安装 DLL 和 [词表](convoy.dll.words)，在测试 Mod 副本中请求该宿主分配的能力。只启用本例的 `mod` 子目录。使用至少有两支可移动舰队的测试档副本。
 
 ## 宿主接入
 

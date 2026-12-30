@@ -1,0 +1,3 @@
+02-Helm    MIS · Helm
+建议开新局，旧档的驾驶状态不会迁移。等开场镜头结束，单选己方空闲的单舰舰队，退出文字输入并解除暂停。按一次 F8，核对接管提示和船号。按 W 前进，A、D 转向。在航段内松开 W 后按 S 减速，再按 W 恢复。按 F8 交还控制权，等游戏确认。必要时重选舰队，再用右键移动。
+Start a new game. Piloting state does not carry over from older saves. After the opening shot, select one idle fleet with a single ship of your own. Leave text input and unpause. Press F8 once and check the takeover message and ship number. Use W to advance and A or D to turn. During a leg, release W and press S to slow down. Press W to resume. Press F8 to hand control back. Wait for confirmation, then reselect the fleet if needed before using right-click orders.

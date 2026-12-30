@@ -1,12 +1,14 @@
 # 用同一事件收下一封信
 
+R30 没有提供 notice 插件和配套的图文信件服务。这里可以离线编译、生成作品和检查原版退路。动态版另需[装配条件](#装配条件)中的测试宿主。随包 `posttext` 使用另一种协议，不能代替 notice。
+
 这里的 Mod 决定故事走向。外部程序只提供一段正文和一张 RGBA 图。港湾快讯采用 16×12。每次开窗各自申请一封。程序和 DLL 都不接收选项编号。
 
 先试[灯塔值班室](first_letter/README.md)，只换文字和像素图就能生成一封带原版奖励选项的信。
 
 ## 独立作品
 
-用本目录的 build_letter.py --export kit/build_letter.py 导出单文件工具，先建立 kit 目录，再复制 wind_archive 到其中。按 [作者说明](AUTHOR.md) 生成独立 Mod。导出后可移走旧示例。具名声明增加第三行 name，原两行及下列旧例仍可使用。
+若要单独带走工具，在仓库根新建 `out/kit/`，运行 `python -B examples/mailbox/build_letter.py --export out/kit/build_letter.py`，再把 `wind_archive/` 复制到该目录。按 [作者说明](AUTHOR.md) 生成独立 Mod。导出后可移走旧示例。具名声明增加第三行 name，原两行及下列旧例仍可使用。
 
 ## 作者改哪里
 
@@ -17,16 +19,23 @@
 
 ## 单独编译和运行
 
-在 Windows x64 的 VS 开发环境，从本目录运行
+在 VS 2022 x64 开发者命令提示符从仓库根运行。
 
-```
-cmake -S . -B out -G Ninja -DCMAKE_BUILD_TYPE=Release -DMIS_INCLUDE=C:/sdk/include
-cmake --build out --parallel 1
-python -B -X utf8 responder.py D:/PrivateSession/game/mis/mailbox
-```
+~~~bat
+if not exist out\examples mkdir out\examples
+cl /nologo /std:c++20 /EHsc /utf-8 /O2 /LD /Icore\include examples\mailbox\notice.cpp bcrypt.lib /Foout\examples\notice.obj /Feout\examples\notice.dll /link /IMPLIB:out\examples\notice.lib
+~~~
 
-最后一行使用本场隔离游戏可执行文件旁预先建立的空私有目录。单独运行时只启动这一个应答程序。多作者同局请用[按频道分配](../../demos/galaxyinternet/playset/README.md#同一目录里的信件和帖子)，显式传入获准频道。每封由插件生成随机请求号，写完才发布 .request。应答程序收到后生成内容，写完才发布同名 .sent。留存两份文件供核对，结束游戏后用 Ctrl+C 停止服务。下一局用新目录。勿与不可信进程共享目录，随机号仅供关联。
+[两行声明的词表](notice.dll.words)适用于基础例和第一封信。具名信件会改变登记名，见[具名说明](AUTHOR.md)。接入自备宿主时使用它提供的实际能力名，按[登记步骤](../../docs/L3.md#registration)使用匹配的词表。
+
+仅当已具备下述服务时，在 PowerShell 中把 `SESSION_GAME` 设为隔离实例的程序目录。先准备本场私有空信箱，在仓库根运行，改过频道也要同步改参数。
+
+~~~powershell
+python -B -X utf8 examples/mailbox/responder.py "$env:SESSION_GAME/mis/mailbox" --channel=harbor_news
+~~~
+
+每封由插件生成随机请求号，写完才发布 .request。应答程序收到后生成内容，写完才发布同名 .sent。留存两份文件供核对，结束游戏后用 Ctrl+C 停止服务。下一局用新目录。勿与不可信进程共享目录，随机号仅供关联。
 
 ## 装配条件
 
-独立编译依赖安装头 mis/mis.h 和系统库。运行需要同一受检宿主提供声明读取、世界生命周期、帧、文字、媒体，并在唯一有效页面打开和撤回时分别同步调用 notice_begin 和 notice_retire。两者是本示例的配套入口，未新增 SDK 槽。仅有默认五项或只有脚本标记都不会发信。宿主须保留模块直至异步工作结束。缺失提供方时保留原版文字、静态图和两个选项。此目录不含游戏加载器、授权、系统配置或实验记录器。
+独立编译依赖 SDK 头 mis/mis.h 和系统库。运行需要同一受检宿主提供声明读取、世界生命周期、帧、文字、媒体，并在唯一有效页面打开和撤回时分别同步调用 notice_begin 和 notice_retire。两者是本示例的配套入口，未新增 SDK 槽。仅有默认五项或只有脚本标记都不会发信。宿主须保留模块直至异步工作结束。缺失提供方时保留原版文字、静态图和两个选项。此目录不含游戏加载器、授权、系统配置或实验记录器。

@@ -1,0 +1,6 @@
+{
+  "core": "mis_core.dll",
+  "platform": {
+    "file": "mis_native.dll"
+  }
+}

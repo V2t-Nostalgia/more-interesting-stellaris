@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MIT -->
 # 行星信标 · 写一个动作和一个条件
 
+这是独立的 C 插件练习。R30 未提供 Beacon。下面可离线编译，游戏内的点灯分支需要另配插件，只有脚本时走暂缓启航分支。
+
 联机时原版不派发单人读档事件。让时间跨月，`on_monthly_pulse` 为符合条件的玩家国家启动示例。下文的延迟从触发日算起。同一存档中已触发的国家不会每月重跑。
 
 先把信标放在 A，检查 A 亮、B 暗，再移到 B，检查 A 暗、B 亮。四次判断都发生在同一个隐藏事件 orbit36.1 内。下一天的窗口只报告结果。
@@ -14,16 +16,17 @@
 
 **只示范同一同步事件内先写后查。** 这里的静态变量可能一直留在 DLL 中，不随事件自动清空，也不写入存档。每次事件必须重新写入。不要跨事件、跨档或重开后沿用它，不要保存 mis_call。行星号只在本次回调内有效。事件用 orbit36_beacon_here 标出当前位置，移动时清除旧标志，最后一次查询后清除新标志。单独调用条件只能查开关，判断位置必须同时查 has_planet_flag。
 
-## 1. 用安装头编译
+## 1. 用 SDK 头文件编译
 
-在空目录放入本例的 beacon.c 和 SDK 安装目录下的 include\mis\mis.h，保留 include\mis 两层目录。若按仓库根 README 构建，安装头在 out\install\include\mis\mis.h。打开 VS 2022 的 x64 Native Tools 命令提示符，切到该空目录运行以下命令。
+用 VS 2022 x64 Native Tools 命令提示符从仓库根运行。
 
 ~~~bat
-cl /nologo /std:c17 /W4 /WX /O2 /MT /LD /Iinclude /sourceDependencies deps.json beacon.c /link /OUT:beacon.dll
-dumpbin /imports /exports beacon.dll
+if not exist out\examples mkdir out\examples
+cl /nologo /std:c17 /W4 /WX /O2 /MT /LD /Icore\include /sourceDependencies out\examples\deps.json examples\beacon\beacon.c /Foout\examples\beacon.obj /Feout\examples\beacon.dll /link /IMPLIB:out\examples\beacon.lib
+dumpbin /imports /exports out\examples\beacon.dll
 ~~~
 
-应得到 beacon.dll，导出 mis_plugin。deps.json 中唯一的 MIS 头应为刚复制的 mis.h。无需链接 Hello 或宿主导入库。此示例独立编译，默认安装不会替你部署它。
+核对导出名 `mis_plugin` 和 `out\examples\deps.json` 中的 `core\include\mis\mis.h`。无需 Hello 或宿主导入库。
 
 ## 2. 先为自己的测试选两颗星
 
@@ -51,18 +54,18 @@ every_country = {
 
 1. 用已有的兼容 MIS 测试环境和一份可丢弃的测试存档。编出 DLL 本身不会加载宿主。只运行自己构建或信任的插件。
 2. 在启动器创建一个独立本地 Mod，例如 Orbital Beacon。把本例 [mod](mod/) 下的内容复制到这个 Mod 根目录，descriptor.mod、common、events 和 localisation 应在同一层。保留启动器在目录外创建的 .mod 登记文件，让它指向实际目录。启用此 Mod，检查没有同名词冲突。不要多套一层 mod。
-3. 在宿主支持的独立测试实例中，将 beacon.dll 放在 mis/plugins/beacon.dll。无需 Hello。不要把 DLL 放到 Mod 目录。使用默认五槽和支持该示例的配置。
+3. 走原生分支时，由测试宿主配套安装 `beacon.dll` 和 [beacon.dll.words](beacon.dll.words)，按[登记步骤](../../docs/L3.md#registration)在测试副本中请求该宿主分配的能力。无需 Hello。
 4. 启动新进程，读取测试档。[读档入口](mod/common/on_actions/beacon.txt) 触发隐藏事件。让游戏时间前进一天，再看原版窗口。新开游戏本身不等于触发了读档入口。
 
 ## 4. 判断结果并做缺插件对照
 
-先查宿主 mis.log 中是否同时登记 orbit_set_beacon 和 orbit_has_beacon，再查游戏 logs/game.log 中当次 BEACON 记录。事件先后向 A、B 写入。以下顺序对应 A1、B1、A2、B2。
+先在 mis.log 确认能力已提交，并核对词表中的 orbit_set_beacon 和 orbit_has_beacon，再查游戏 logs/game.log 中当次 BEACON 记录。事件先后向 A、B 写入。以下顺序对应 A1、B1、A2、B2。
 
 |配置|四次查询|动作退路次数|排队后下一天|
 |---|---|---|---|
 |已登记两词|yes / no / no / yes|0|orbit36.2，BEACON OPEN linked，选项“向安全港出发”|
 |同一 Mod，缺 DLL|no / no / no / no|2|orbit36.3，BEACON OPEN lost，选项“暂缓启航”|
 
-两条路径都有 BEACON QUEUED。第二次测试前退出进程，使用同一份初始存档和相同 Mod，只让该实例不加载 beacon.dll，再启动读档。若无其他插件，宿主日志应有 no active registrations。单看失败窗不足以断定插件缺失，还要核对两次 BEACON fallback、四次判断与目标日志。只登记一个词也不算成功。
+两条路径都有 BEACON QUEUED。第二次测试前退出进程，使用同一份初始存档和相同 Mod，只让该实例不加载 beacon.dll，再启动读档。若没有请求能力，R30 可记录 `no capabilities requested`。单看失败窗不足以断定插件缺失，还要核对两次 BEACON fallback、四次判断与目标日志。只登记一个词也不算成功。
 
 临时标志只供该事件汇总，排队后立即移除。选项只关闭窗口，不改变舰队航线。示例采用 4.6 系列的原版事件和简中资源。换目标后的片段需要在自己的测试档复核。

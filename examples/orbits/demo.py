@@ -19,6 +19,7 @@ def build(game, scene, mod):
         (mod/sub).mkdir(parents=True,exist_ok=True)
     (mod/'descriptor.mod').write_bytes(b'name="Dialogue Signals"\nsupported_version="4.6.*"\n')
     (mod/'common/on_actions/signals.txt').write_bytes(b'on_single_player_save_game_load = { events = { signals.1 } }\non_monthly_pulse = { events = { signals.975 } }\non_signals_dispatch = { events = { signals.1 } }\n')
+    (mod/'mis/requires.txt').write_bytes(b'eventfilm\n')
     event='tidal.1' if scene=='tidal' else 'graygoo.403'
     (mod/'events/signals.txt').write_text('''namespace = signals
 event = {

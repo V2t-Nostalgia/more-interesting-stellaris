@@ -1,0 +1,10 @@
+gir4_p0body=lin.departure
+gir4_r0post=lin.departure
+gir4_p1body=shen.watch
+gir4_r1post=shen.watch
+gir4_newstext=news.contact
+gir4_p4body=news.contact
+gir4_r4post=news.contact
+gir4_heat0=local.hot0
+gir4_heat1=local.hot1
+gir4_heat2=local.hot2

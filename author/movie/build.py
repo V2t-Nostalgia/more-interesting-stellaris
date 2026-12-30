@@ -2,15 +2,19 @@
 """Build a standalone story Mod from a saved v1 project and its author's event."""
 import argparse
 import json
+import sys
 from pathlib import Path
 from textwrap import indent
 from zipfile import ZipFile, ZIP_DEFLATED
 
-from src.tools.movie_project import load_project, sequence_export
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from movie_project import load_project, sequence_export
 
 
-def build(name):
-    base = Path("work", name)
+def build(name, destination=ROOT / "out" / "movie"):
+    base = HERE / "work" / name
     doc = load_project(base.with_suffix(".json"))
     scopes = json.loads(base.with_suffix(".scopes.json").read_bytes())
     result = sequence_export(doc["shots"], scopes)
@@ -21,7 +25,8 @@ def build(name):
         raise ValueError("Expected one @EFFECT@ in the event")
     script = result["script"]
     event = template.replace("@EFFECT@", indent(script.rstrip(), "        "))
-    base.with_suffix(".txt").write_bytes(script.encode())
+    destination.mkdir(parents=True, exist_ok=True)
+    (destination / (name + ".txt")).write_text(script, encoding="utf-8", newline="\n")
     slug = "ms_" + name
     descriptor = f'name="Movie Stellaris - {name.title()}"\nsupported_version="4.6.*"\n'
     files = {
@@ -32,7 +37,7 @@ def build(name):
         f"mod/{slug}/common/on_actions/{slug}.txt":
             f"on_game_start_country = {{ events = {{ {slug}.1 }} }}\n",
     }
-    output = Path("player", name)
+    output = destination / name
     output.mkdir(parents=True, exist_ok=True)
     with ZipFile(output.with_suffix(".zip"), "w", ZIP_DEFLATED) as z:
         for key, value in files.items():
@@ -45,5 +50,7 @@ def build(name):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("name", choices=["crossing", "transit"])
-    build(parser.parse_args().name)
+    parser.add_argument("--output", type=Path, default=ROOT / "out" / "movie")
+    args = parser.parse_args()
+    build(args.name, args.output)
 

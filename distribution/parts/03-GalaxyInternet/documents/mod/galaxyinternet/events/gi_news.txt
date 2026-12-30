@@ -1,0 +1,36 @@
+namespace = gi_news
+
+country_event = {
+    id = gi_news.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_ai = no
+        last_changed_policy = first_contact_protocol
+    }
+    immediate = {
+        if = {
+            limit = { has_policy_flag = first_contact_cautious }
+            gi_news_fact = { value = "cautious" }
+        }
+        else_if = {
+            limit = { has_policy_flag = first_contact_proactive }
+            gi_news_fact = { value = "proactive" }
+        }
+        else_if = {
+            limit = { has_policy_flag = first_contact_attack_allowed }
+            gi_news_fact = { value = "attack_allowed" }
+        }
+    }
+}
+
+country_event = {
+    id = gi_news.2
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_ai = no
+        from = { attacker = { is_same_value = root } }
+    }
+    immediate = { gi_news_fact = { value = "declared" } }
+}

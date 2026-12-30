@@ -1,50 +1,39 @@
-MIS foundation licensing
-========================
+More Interesting Stellaris
+=========================
 
-Copyright (c) 2026 more-interesting-stellaris contributors
+Copyright (c) 2026 Nostalgia and more-interesting-stellaris contributors
 
-Each project file has one license. The following rules are relative to the
-repository root. They also apply to copies of the files in an installation.
+This project uses per-file licensing. Keep the notices in the files you
+redistribute. The same terms apply to copies in the player and source packages.
 
-MIT (LICENSES/MIT.txt)
-----------------------
-* The plugins/lua example project, guides and scripts are MIT. Keep
-  its Lua notice for the external VM (plugins/lua/LUA-LICENSE.txt).
-* The local news sample in demos/galaxyinternet/news, including its
-  scripts, Mod fragments and guide.
-* The plugins/camera example, tests, sample Mod and guide, excluding
-  any external game assets referenced by name.
-* The Movie Stellaris example in demos/movie and its author guide.
-* Every .h header, including core/include/mis/mis.h, internal core headers
-  and include/mis/*.h. The license does not change which headers are public.
-* Everything under examples/, including Hello and Beacon code, guides
-  and all Mod resources. The six files under examples/beacon/mod/ retain
-  their original bytes and are covered here without inline notices.
-* The Last Lighthouse tutorial (examples/orbitpost/) and its six original
-  Mod files are MIT, including files without inline notices.
-* Harbor Letters (examples/harbor/) includes the guide and all eleven
-  original Mod files under MIT, including those without inline notices.
-* Cove Dispatch (examples/eventfilm/) covers the guide and Mod text
-  under MIT. Bring your own media. The importer and plugin under
-  eventfilm/ remain subject to the rules below.
-* Harbor Dispatch (examples/mailbox/) includes its CMakeLists.txt,
-  plugin, local responder, guide and Mod files under MIT, including
-  files without inline notices.
-* Post text (examples/posttext/) includes its CMakeLists.txt, plugin,
-  sample, responder and guide under MIT, including files without notices.
-* core/tests/hello.c, the standalone C caller for Hello.
-* README.md, docs/L3.md, docs/MOD_RESOURCES.md, .gitattributes, .gitignore and provenance/, including the
-  machine-readable digest manifest.
+Project code
+------------
 
-MPL-2.0 (LICENSES/MPL-2.0.txt)
--------------------------------
-* Implementation files under core/ and src/ (.cpp and .inc).
-* The eventfilm/ plugin and player implementations (.cpp) and the
-  eventfilm/import.py authoring tool. Their .h headers are MIT.
-* CMakeLists.txt and the .cmake files under core/.
+An explicit SPDX identifier or license in a file takes precedence. The
+following rules cover project files without a separate notice.
 
-This index identifies the terms for this revision. The two license texts
-are reproduced in full in LICENSES/. Preserve the MIT copyright and notice
-for material received under MIT, including earlier versions. Retain all
-third-party notices. External dependencies, including nlohmann/json and
-the Windows SDK, remain under their own terms and are not bundled here.
+* MPL-2.0 (LICENSES/MPL-2.0.txt) covers the runtime implementation, native
+  game integration, camera and flight implementation, event film importer,
+  loader, build system and other implementation files.
+* MIT (LICENSES/MIT.txt) covers the SDK, the existing headers in core/ and
+  include/, eventfilm/*.h, authoring examples in author/, examples/, demos/,
+  dialogue/ and plugins/lua/, the plugins/camera/ example, and Mod scripts,
+  declarations and original project artwork in distribution/. Documentation,
+  provenance records and repository metadata are MIT unless marked otherwise.
+* The Windows integration contains runtime code and fixed Stellaris 4.6.2
+  data derived from work by Nostalgia and Imperial Auto Governor contributors.
+  The rights holder has authorized their inclusion under the project terms
+  above. Existing per-file notices are preserved.
+
+Third-party materials
+---------------------
+
+* third_party/json/include/ contains nlohmann/json 3.12.0, including Hedley.
+  See LICENSES/nlohmann-json.txt and the notices in the headers.
+* The Lua examples use an external interpreter. Its notice is in
+  plugins/lua/LUA-LICENSE.txt.
+* The player package includes an embedded Python runtime for GalaxyInternet.
+  Its license is supplied alongside that runtime. Microsoft runtime files
+  and the Visual C++ Redistributable retain their own terms.
+* Stellaris and its game assets are not distributed with this project.
+  References to game assets do not grant rights to redistribute them.

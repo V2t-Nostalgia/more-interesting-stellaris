@@ -1,5 +1,13 @@
 <!-- SPDX-License-Identifier: MIT -->
-# Source snapshots
+# Source manifest
+
+[source.json](source.json) maps each tracked file outside this directory to the SHA-256 of its Git blob contents. Paths are relative to the repository root. The build and the game do not consult this inventory.
+
+The Alpha tree includes the [Windows runtime sources](../platform/windows/) and fixed data for the supported game build. See [Source layout](../docs/SOURCE.md), [artwork credits](../distribution/ART.md) and [licensing](../LICENSE).
+
+## Earlier source snapshots
+
+These notes describe the contents of earlier revisions. Each manifest digest refers to the revision that introduced it.
 
 M-029 R25 d2, derived from R23 d1 and the M-037 R2 integration. The 56-file source manifest is pinned by this commit. Its parent input was a 53-file candidate. Only the candidate sources were imported.
 

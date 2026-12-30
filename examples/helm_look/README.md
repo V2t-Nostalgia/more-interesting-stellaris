@@ -51,4 +51,4 @@ bool onView(DriverView& view, UINT msg, WPARAM w, LPARAM l, std::uint64_t ms) {
 
 中键松开后保留相对偏航和俯角。每像素 0.006 弧度，向下增加俯角。默认舰尾俯角 0.30，范围 0.10 到 1.40。每格滚轮向前将距离乘以 exp(-0.2)，默认 87，范围 60 到 800。Home 使用同一单调毫秒时钟，750 毫秒内沿短弧平滑回正，新拖动或滚动可打断。观察不发送航行输入，也不创建相机快照。
 
-在开发者命令行进入本目录，运行 `cl /std:c++17 /EHsc test.cpp && test.exe`。
+这是离线测试。用 x64 MSVC 在仓库根先建好 `out/examples/`，再运行 `cl /nologo /std:c++20 /EHsc /utf-8 /Icore\include examples\helm_look\test.cpp /Foout\examples\helm_look.obj /Feout\examples\helm_look.exe && out\examples\helm_look.exe`。

@@ -1,0 +1,2 @@
+posttext
+local-news

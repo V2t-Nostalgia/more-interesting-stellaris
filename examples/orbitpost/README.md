@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MIT -->
 # 最后一班引航船
 
+R30 未提供这两个教学插件。可先看脚本退路，下文三种原生组合均需另配测试宿主。
+
 联机时原版不派发单人读档事件。让时间跨月，`on_monthly_pulse` 为符合条件的玩家国家启动示例。下文的延迟从触发日算起。同一存档中已触发的国家不会每月重跑。
 
 耶尔的引航灯转交给了安全港。值班员在原星输入「平安抵达」，终端却拒绝了。灯已经走了，那句「等我回家」还在吗？
@@ -38,30 +40,20 @@ event_target:post37_a = { remove_planet_flag = post37_mail }
 event_target:post37_b = { remove_planet_flag = post37_light }
 ~~~
 
-四个词都要求 planet 作用域。进入 event_target 块，就在那颗行星上写或查。最后一个 limit 要求两项同时成立。要证明灯到了 B，还要像原事件那样进入 B，确认灯亮且 B 没有收信旗标。
+四个词都要求 planet 作用域。进入 event_target 块，就在那颗行星上写或查。最后一个 limit 同时检查收信旗标、原话和原星已无灯。要证明灯到了 B，还要像原事件那样进入 B，确认灯亮且 B 没有收信旗标。
 
 - [Hello](../hello/hello.cpp) 的 mis_hello 保存最近一句非空 message。mis_is_hello 比较完整字符串，事件用 post37_mail 定位收信行星。先故意查「平安抵达」，再查原话。查错不会清除留言。在 B 再写一句会覆盖 A 的记录。
 - [Beacon](../beacon/beacon.c) 的 orbit_set_beacon 开启信标，orbit_has_beacon 查询开关。事件移动 post37_light，并在最后一次检查后清除两个行星旗标。两词都不带参数，用 yes 调用。移灯不会改动 Hello 的记录。
 
 在每次隐藏事件 post37.1 内先写后查。两个 DLL 各自只记最后一次写入，不能当作每颗星一份的信箱，也不要依赖跨事件或跨档的旧值。事件把判断结果汇总给玩家国家，选定明天要显示的事件后立即清掉临时标志。第二天不再查询插件。
 
-## 从干净仓库构建已有插件
+## 离线构建
 
-有可信的配套 DLL 可直接进入下一步。从源码构建时，打开 VS 2022 x64 Native Tools 命令提示符，切到仓库根目录。按[构建说明](../../README.md)准备 Windows SDK、CMake、Ninja 和 nlohmann/json 3.12.0。将 JSON_ROOT 改成直接包含 nlohmann\json.hpp 的目录。
-
-~~~bat
-set "JSON_ROOT=C:\deps\json-3.12.0\include"
-cmake -S . -B out/default -G Ninja -DCMAKE_BUILD_TYPE=Release "-DJSON_INCLUDE=%JSON_ROOT%"
-cmake --build out/default --parallel 1
-cmake --install out/default --prefix out/install
-cl /nologo /std:c17 /W4 /WX /O2 /MT /LD /Iout\install\include examples\beacon\beacon.c /Foout\beacon.obj /Feout\beacon.dll /link /IMPLIB:out\beacon.lib
-~~~
-
-默认安装得到 out\install\mis\plugins\hello.dll。最后一行用安装头另编出 out\beacon.dll。两个文件各导出 mis_plugin。编译成功只说明得到了插件，运行还需要已配好兼容版本的 MIS 默认五槽宿主。
+从仓库根分别按 [Hello 的 C++ 编译与 C 测试](../../docs/L3.md#build)和 [Beacon 的 C 编译](../beacon/README.md)生成 `out/examples/hello.dll` 与 `out/examples/beacon.dll`。两个文件各导出 `mis_plugin`。
 
 ## 两个插件，一份普通 Mod
 
-1. 在独立的测试环境中，将要测试的 DLL 放在宿主的 mis/plugins/，保留 hello.dll 和 beacon.dll 原名。只加载自己编译或信任的文件。
+1. 在独立的测试环境中，按[登记步骤](../../docs/L3.md#registration)配套安装要测试的 DLL 与对应的 [Hello](../hello/hello.dll.words)、[Beacon](../beacon/beacon.dll.words) 词表。在组合 Mod 副本中逐行请求测试宿主实际分配的能力。只加载可信插件。
 2. 用启动器创建本地 Mod，例如 orbitpost。把[六件文件](mod/)复制到它的根目录。让 descriptor.mod 和 common、events、localisation 在同一层，保留启动器在目录外生成的 .mod 登记文件。启用 The Last Lighthouse。**不要再启用 Hello 或 Beacon 自己的示例 Mod**，本故事已包含四个同名脚本退路和自己的读档入口。
 3. 先确认选星条件适合自己的测试档。原事件第 7–20 行遍历国家，要求同一国家拥有大小 18 和 16 的高山星各一颗。实测 A 为耶尔，B 为安全港，两颗星同属耶尔委治国，玩家地球联合国只收窗口。筛选不会自动保证唯一。若没有这样的组合，请先按下一节换目标。
 4. 启动新进程，读一份测试存档，使用简中并让时间前进一天。[读档入口](mod/common/on_actions/post.txt) 触发隐藏事件。对照其他组合时退出进程再换 DLL，保持同一份 Mod 与同一初始存档。无需运行时卸载插件。
@@ -90,7 +82,7 @@ every_country = {
 
 窗口标题都是「最后一班引航船」，按钮都是「记入航海日志」。正文由脚本选择预写译文。下表中四个灯值依次是移交前的 A、B 和移交后的 A、B。
 
-|放进 mis/plugins 的示例 DLL|灯值|玩家读到的故事|次日事件和 game.log|
+|已登记的示例插件|灯值|玩家读到的故事|次日事件和 game.log|
 |---|---|---|---|
 |Hello 和 Beacon|亮、暗、暗、亮|耶尔拒绝「平安抵达」，仍认得「等我回家」。安全港亮灯，收件箱为空。|post37.2 · POST OPEN both|
 |只有 Hello|暗、暗、暗、暗|信还在耶尔，安全港没收到。两地都没亮灯，引航船留在原地等候。|post37.3 · POST OPEN hello|
@@ -107,7 +99,7 @@ every_country = {
 
 ## 没看到预期结果时
 
-1. 先看宿主 mis.log。Hello 应有 mis_hello 和 mis_is_hello，Beacon 应有 orbit_set_beacon 和 orbit_has_beacon。少一个词就先检查插件目录、宿主版本与登记日志。两者齐全时不应出现上述退路日志。
+1. 先看宿主 mis.log 中提交的能力，再查对应词表。Hello 应有 mis_hello 和 mis_is_hello，Beacon 应有 orbit_set_beacon 和 orbit_has_beacon。少一个词就先检查插件目录、宿主版本与登记日志。两者齐全时不应出现上述退路日志。
 2. 在游戏 logs/game.log 搜 POST。没有 A、B 星名时检查是否真正读档、只启用了这一份 Mod，以及目标是否存在。名字重复或选错时先修选择器。日志星名比窗口的固定译文更适合确认目标。
 3. 顺序查 A1、B1、A2、wrong、A 的信、B 的信、B2。三组均应有 POST wrong no 与 POST B no letter。只有 Beacon 时是 POST A no letter alone，另两组是 POST A letter without light。若不符，核对 event_target、message 和两个脚本退路文件，再查 logs/error.log。
 4. 已有 POST QUEUED 却没有 POST OPEN 时，让时间前进一天，核对玩家国家有母星。已开窗但字句不符，检查当前语言与译文键。窗口本身不能证明某个 DLL 已加载。

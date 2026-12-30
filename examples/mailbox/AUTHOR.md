@@ -2,11 +2,11 @@
 
 联机时原版不派发单人读档事件。让时间跨月，`on_monthly_pulse` 为符合条件的玩家国家启动示例。下文的延迟从触发日算起。生成器按月调用入口，作者在 story.txt 中按国家记录待处理和已归档状态，避免重复排窗。
 
-复制 kit 目录。需要 Python 3 和支持具名信箱的受信宿主。若只想看作品，可直接查看 package/mod。进入 kit 的上级目录，选一个尚不存在的输出目录。
+R30 不含 notice 与具名信箱服务。可用 Python 3 从仓库根离线生成下列作品，检查 `out/wind/mod/` 和原版退路。目标目录应尚不存在。动态版另需[配套测试宿主](README.md#装配条件)。
 
-```
-python -B -X utf8 kit/build_letter.py kit/wind_archive my-output
-```
+~~~bat
+python -B -X utf8 examples/mailbox/build_letter.py examples/mailbox/wind_archive out/wind
+~~~
 
 ## 换作品只改两个文件
 
@@ -18,15 +18,23 @@ python -B -X utf8 kit/build_letter.py kit/wind_archive my-output
 
 示例直接填写 GFX_galaxy_internet_news。改 letter.json 的 picture 即可，story.txt 用 @PICTURE@。生成后核对 mis/mailbox.txt 的 picture、interface 下精灵的 name、events 下国家事件的 picture 和装配方核准的图键，四处应大小写完全一致。请使用本作独占的图位，避免覆盖其他 Mod 或游戏公共资源。无需短名或别名。图键只用于本地资源定位，不计入回件正文和图像预算。
 
+## 具名登记
+
+[声明解析器](declaration.hpp)会用 `name` 派生两个词。基础例的 `notice.dll.words` 只适用于两行声明。以本作为例，提供方应按以下内容配套登记，改名时同步更新两行。
+
+~~~text
+page_effect wind_archive_notice country|point:string
+text wind_archive_desc country|
+~~~
+
 ## 运行
 
 将输出中 mod 下的目录和同名 .mod 一起放进隔离环境的 mod 目录，仅启用这一份信箱。将作品、可见事件完整编号（本例 wind_archive.41）、图键、名称和应答程序交给装配方核准。不要自行替换受信插件。生成的 mis/mailbox.txt 三行依次是 channel、picture、name，UTF-8 无 BOM。简中本地化的 [Root.wind_archive_desc] 调用原生 scripted_loc，默认返回 wind_archive_paper。
 
-启用动态内容时，由装配方准备当局专用的空信箱目录，在游戏启动前运行下列命令，路径换为实际的受信本地目录。
+启用动态内容时，由装配方准备当局专用的空信箱目录，在 PowerShell 中将 `SESSION_GAME` 设为隔离实例的程序目录，从仓库根在游戏启动前运行下列命令。
 
-```
-python -B -X utf8 my-output/responder.py D:/PrivateSession/game/mis/mailbox
+```powershell
+python -B -X utf8 out/wind/responder.py "$env:SESSION_GAME/mis/mailbox"
 ```
 
 载入正常存档，推进一天后打开事件。应答程序只为声明频道回送正文和像素，不读取按钮、不执行效果。关窗撤图。结束游戏后用 Ctrl+C 停止程序，另开进程时使用新的专用目录。无需采证工具。缺 notice 插件时，仍可读到“测风员送来了手绘的风向图，请决定是否归档。”、看到游戏静图并用同样两项完成事件。
-

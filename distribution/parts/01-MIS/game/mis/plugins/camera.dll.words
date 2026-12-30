@@ -1,0 +1,4 @@
+effect mis_camera_stop planet country fleet ship|
+effect mis_camera_anchor planet country fleet ship|
+effect mis_camera_target planet country fleet ship|
+effect mis_camera_shot planet country fleet ship|anchor:string target:string distance:float yaw:float pitch:float seconds:float

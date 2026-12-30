@@ -1,5 +1,7 @@
 # 给银河通讯社接一个写稿程序
 
+> 本文记录独立示例的制作流程。使用现有能力的普通 Mod 由官方播放集启用，无需重新登记。发行分件的维护流程见[打包说明](../../../docs/PACKAGE.md)。
+
 先装支持同号更新的 posttext 示例（源码含 examples/posttext/sample/publish.py，插件也要重编）。从本目录执行，OUT 选一个不存在的目录。
 
 ~~~powershell

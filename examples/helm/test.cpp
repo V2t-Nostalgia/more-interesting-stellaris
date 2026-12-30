@@ -4,6 +4,7 @@
 #include "course.h"
 #include "control.h"
 #include <cassert>
+#include <cstdio>
 #include <initializer_list>
 using namespace helm;
 
@@ -150,9 +151,31 @@ int main() {
     c.keys.edge(brake,false,false,true);
     assert(c.sample(false,true,true,2,19)==Button::none);
     c.keys.edge(forward,true,false,true);
-    assert(c.sample(false,true,true,2,20)==Button::launch && !c.slowed);
+    // S only requests a change. The host marks a submitted speed action pending.
+    assert(!c.slowed && !c.speedPending);
+    Course unsubmitted=c;
+    assert(unsubmitted.sample(false,true,true,2,20)==Button::none);
+    assert(unsubmitted.sample(false,true,true,2,51)==Button::none);
+    assert(unsubmitted.sample(false,true,true,2,52)==Button::launch && !unsubmitted.slowed);
+
+    c.speedPending=true;
+    Course waiting=c;
+    assert(waiting.sample(false,true,true,2,20)==Button::none);
+    assert(waiting.sample(false,true,true,2,52)==Button::none);
+    assert(waiting.speedPending && !waiting.slowed);
+
+    c.speedReceipt(true);
+    assert(c.slowed && !c.speedPending);
+    assert(c.sample(false,true,true,2,20)==Button::launch && c.slowed);
+    c.speedPending=true; // The host submits the separate resume action.
+    Course noResume=c;
+    assert(noResume.sample(false,true,true,3,56)==Button::none);
+    assert(noResume.slowed && noResume.speedPending && !noResume.pending);
+    c.speedReceipt(false);
+    assert(!c.slowed && !c.speedPending && c.pending);
     assert(c.sample(false,true,true,2,21)==Button::none);
     assert(c.sample(false,true,true,3,55)==Button::none);
     assert(c.sample(false,true,true,3,56)==Button::launch);
     assert(c.exit()==Button::leave && !c.keys.engaged);
+    std::puts("PASS helm: S/W with and without speed receipts, 36-tick renewal");
 }

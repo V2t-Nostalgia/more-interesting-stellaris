@@ -1,0 +1,5 @@
+effect mis_play_song planet country fleet ship|song:scalar
+effect mis_pause_music planet country fleet ship|
+effect mis_resume_music planet country fleet ship|
+effect mis_stop_music planet country fleet ship|
+effect mis_next_song planet country fleet ship|

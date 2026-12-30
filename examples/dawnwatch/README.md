@@ -2,7 +2,7 @@
 
 联机时原版不派发单人读档事件。让时间跨月，`on_monthly_pulse` 为符合条件的玩家国家启动示例。下文的延迟从触发日算起。同一存档中已触发的国家不会每月重跑。
 
-这是单独启用的本地文字样例。只装 dawnwatch 目录，供稿进程 supply.py 放在 Mod 之外。没有对其他站点包的依赖。示例需要能提供原生文本控件刷新和受检资源的宿主，使用 posttext.dll。仅安装默认五槽时仍使用预写文案。
+这是单独启用的本地文字样例。需要 R30 的 `01-MIS`。[声明](dawnwatch/mis/requires.txt)已请求 `posttext`。把内层 `dawnwatch/` 作为本地 Mod 根，让外层 .mod 的 path 指向它，在官方播放集启用并重启。无需银河网或 `local-news`。外部供稿进程 [supply.py](supply.py) 留在 Mod 之外。未收到内容时保留原版文案。
 
 ## 作者写什么
 
@@ -20,16 +20,14 @@ mis_refresh_text = { channel = "harbor.route" }
 country_event = { id = dawnwatch.1 }
 ```
 
-供稿人编辑 [supply.py](supply.py) 中的 feeds。每项是一段演示等待秒数和轮换的两行文案。要将航道换成 port.arrivals，请同时改控件声明右侧、按钮的 channel 和 feeds 字典键。控件名限制 1 到 15 位 ASCII 字母、数字或下划线。频道名限 1 到 48 位小写字母、数字、点、短横线或下划线。每行纯文字不超过 192 字节，第二行给演示标记留 8 字节。不要添加格式指令。后端只提供显示文本，脚本负责所有选项和跳转。
+供稿人编辑 [supply.py](supply.py) 中的 feeds。每项是一段演示等待秒数和轮换的两行文案。要将航道换成 port.arrivals，请同时改控件声明右侧、按钮的 channel 和 feeds 字典键。控件名用 ASCII 字母、数字或下划线，需与 GUI 同名。插件不设固定名称长度。本例的 Python 程序只读 256 字节以内的请求，频道限 1 到 48 位小写 ASCII 字母、数字、点、短横线或下划线。每次供应两行纯文字，第二行会追加两个空格和六位标记，排版时预留空间。文字规则见 [Posttext](../posttext/README.md)。后端只提供显示文本，脚本负责所有选项和跳转。
 
-## 提供方做什么
+## 启动供稿
 
-在受信安装中提供插件与配套声明。作品的 mis/requires.txt 逐行填写需要的能力名，使用官方播放集启用。修改内容后重启，不改游戏版本配置。
+将 `SESSION_GAME` 设为隔离测试实例中游戏程序所在目录。先为本场准备私有空目录 `mis/mailbox`。本例只识别上述两个频道，遇到其他请求可能退出，请勿与其他供稿作品混跑。在仓库根用 PowerShell 和 Python 3 执行。
 
-给本次游戏建立私有空信箱目录。在外部启动一个 Python 3 进程，参数是该实例程序目录下的 mis/mailbox。演示命令使用环境变量代入本场目录。
+~~~powershell
+python -B -X utf8 examples/dawnwatch/supply.py "$env:SESSION_GAME/mis/mailbox"
+~~~
 
-```powershell
-python -B -X utf8 supply.py "$env:SESSION_GAME/mis/mailbox"
-```
-
-单人读档或多人首次符合条件的月度脉冲触发。右栏先到，左栏随后出现。点更新航道，等待期间保留前一份通告，回包后只有左栏改变。退出后停止供稿进程。每场用新目录。宿主负责已登记文件核对、原生事件窗身份、切页撤回和本地受众核验。作者换站不重编 DLL。
+启动游戏后检查程序旁 `mis.log` 中的 `committed posttext`。单人读档或多人首次符合条件的月度脉冲触发。右栏先到，左栏随后出现。点更新航道，等待期间保留前一份通告，回包后只有左栏改变。退出后停止供稿进程。每场用新目录。宿主负责作品来源核对、原生事件窗身份、切页撤回和本地受众核验。作者换站不重编 DLL。

@@ -1,5 +1,7 @@
 # 同一观察者驾驶与拍摄
 
+这是旧版导演台接入练习。下文依赖 `plugins/camera` 的行星镜头与独立驾驶宿主。R30 的 `camera` 不提供 `mis_camera_push` 和 `mis_camera_stern`，随包驾驶也不安装这些面板。当前分镜用法见[事件镜头](../../plugins/cinematography/README.md)。
+
 此例组合 examples/helm、demos/movie 和 plugins/camera。需要提供方支持本地受众核验、原生按钮、驾驶回执、局部呈现更新和连续运镜。示例不提供游戏加载器。保留原例的版本、可见性、所有权、输入焦点和分辨率限制。
 
 ## 接入
@@ -25,4 +27,4 @@ viewer.update(view, {world, bound.ship}, 87.f, .30f);
 
 将 viewer.txt 放入合并 Mod 的 common/button_effects，按驾驶例的方式将 button.gui.inc 放进相同的主界面容器一次。合入两例的内容，保留一个描述文件。此按钮只从自己选中的舰队进入所属国的母星导演台。按原例单选空闲工程船、走时、F8、W、D、F8。用舰队面板锁定主体，点 Director，点空处收起舰队面板，选净屏拍摄和离港，按原例用 Ctrl+F9 和 Enter 开拍。还镜后恢复界面，返回并收起导演台，恢复走时，等原单完成再单选工程船、F8。使用前验证布局没有遮住其他按钮。
 
-独立检查可在仓库根目录的 MSVC x64 命令行运行 `cl /std:c++20 /EHsc /Icore/include examples/helm_movie/test.cpp && test.exe`。该测试使用本地假视图，不启动游戏。
+独立检查可在仓库根目录的 MSVC x64 命令行先建好 `out/examples/`，再运行 `cl /nologo /std:c++20 /EHsc /utf-8 /Icore\include examples\helm_movie\test.cpp /Foout\examples\helm_movie.obj /Feout\examples\helm_movie.exe && out\examples\helm_movie.exe`。该测试使用本地假视图，不启动游戏。

@@ -1,0 +1,18 @@
+namespace = mis_helm_speed
+
+# The modifier owns its lifetime. Report the transition once, after it is gone.
+fleet_event = {
+ id = mis_helm_speed.1
+ hide_window = yes
+ trigger = {
+  has_fleet_flag = mis_helm_speed_pending
+  has_fleet_flag = mis_helm_session
+  has_fleet_flag = mis_helm_seated
+  has_fleet_flag = mis_helm_return
+  NOT = { has_modifier = mis_helm_slow }
+ }
+ immediate = {
+  remove_fleet_flag = mis_helm_speed_pending
+  mis_helm_slow_off = yes
+ }
+}

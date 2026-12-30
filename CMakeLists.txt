@@ -16,9 +16,9 @@ if(MIS_LINE_ONLY)
     return()
 endif()
 
-set(JSON_INCLUDE "" CACHE PATH "External include root containing nlohmann/json.hpp")
+set(JSON_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/third_party/json/include" CACHE PATH "Include root containing nlohmann/json.hpp")
 if(NOT EXISTS "${JSON_INCLUDE}/nlohmann/json.hpp")
-    message(FATAL_ERROR "Missing explicit JSON_INCLUDE dependency")
+    message(FATAL_ERROR "Set JSON_INCLUDE to the include directory containing nlohmann/json.hpp")
 endif()
 
 add_library(mis_sdk INTERFACE)

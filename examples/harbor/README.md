@@ -1,9 +1,11 @@
 <!-- SPDX-License-Identifier: MIT -->
 # 港口来信 · 两位作者共用一套行星词
 
+R30 不含 Hello。公共包和故事可走原版备用剧情。原生分支和下表历史记录依赖另配的测试宿主。
+
 联机时原版不派发单人读档事件。让时间跨月，`on_monthly_pulse` 为符合条件的玩家国家启动示例。下文的延迟从触发日算起。同一存档中已触发的国家不会每月重跑。
 
-《退潮时分》的采集队想知道旧栈桥能不能走。《夜航归港》的船长等着灯塔亮起。两位作者各发一篇故事，都只依赖 **Harbor Letters**。玩家自己选篇目。公共包提供两个同名脚本退路，想让母星真的记住暗号，再装一份 [Hello](../hello/hello.cpp)。
+《退潮时分》的采集队想知道旧栈桥能不能走。《夜航归港》的船长等着灯塔亮起。两位作者各发一篇故事，都只依赖 **Harbor Letters**。玩家自己选篇目。公共包提供两个同名脚本退路，想让插件在事件内比对暗号，再装一份 [Hello](../hello/hello.cpp)。
 
 ## 玩家先选一行
 
@@ -20,7 +22,7 @@
 
 ### 装起来
 
-1. 在兼容的宿主环境，按[根目录构建说明](../../README.md)生成 Hello，或使用匹配的可信安装品。有插件的行只把 `out/install/mis/plugins/hello.dll` 装到宿主的 `mis/plugins/` 一次。缺件对照在退出后移走它。不要同时启用完整 Hello 示例 Mod 或《最后一班引航船》，它们也定义同名脚本。
+1. 需要原生分支时，按[离线指南](../../docs/L3.md#build)编译 Hello。由配套测试宿主按[登记步骤](../../docs/L3.md#registration)安装一次 `hello.dll` 和 [词表](../hello/hello.dll.words)，在公共包工作副本中声明该宿主提供的能力。不要同时启用完整 Hello 示例 Mod 或《最后一班引航船》，它们也定义同名脚本。
 2. 在自己的本地 Mod 开发环境创建独立目录。将 [letters](mods/letters/descriptor.mod)、[dawn](mods/dawn/descriptor.mod)、[dusk](mods/dusk/descriptor.mod) 中所选目录的内容分别原样放进 `mod/letters/`、`mod/dawn/`、`mod/dusk/`。每个目录内的 descriptor.mod 与 common 同层。不要把三份 common 合并，也不要把整个 mods 当作一个包。
 3. 外层 `mod/letters.mod`、`mod/dawn.mod`、`mod/dusk.mod` 各沿用对应 descriptor.mod 的名字、版本和依赖，再加一行指向自己目录的 path。下面用本地相对路径示范晨篇。夜篇换成 Dusk Watch 和 `mod/dusk`。公共包用 Harbor Letters 和 `mod/letters`，去掉 dependencies。实测外层使用各自目录的绝对路径。
 
@@ -51,7 +53,7 @@ path="mod/dawn"
 |19–20，原话命中|回 owner 排 watchdawn.2，等一天|回 owner 排 watchdusk.2，等两天|
 |23–24，两次都假|排 watchdawn.3，等一天|排 watchdusk.3，等两天|
 
-**先写后查要在自己的同一次事件里完成。** Hello 只记最后一条行星和消息，所有作者共用这一条。晨篇若今天写完、明天才查，夜篇可能已经覆盖了它。写和查之间也不要调用可能改写留言的事件。这里当场选好 .2 或 .3，延迟的只有开窗，窗口从本篇译文取字。错话用于检查串话，故事不引用对方的事件、文件或译文。结论只覆盖表中启用顺序。
+**先写后查要在自己的同一次事件里完成。** Hello 只记最后一句消息，所有行星和作者共用这一条。晨篇若今天写完、明天才查，夜篇可能已经覆盖了它。写和查之间也不要调用可能改写留言的事件。这里当场选好 .2 或 .3，延迟的只有开窗，窗口从本篇译文取字。错话用于检查串话，故事不引用对方的事件、文件或译文。结论只覆盖表中启用顺序。
 
 ### 再写一篇《午港》
 
@@ -78,6 +80,6 @@ else = {
 
 ### 按日志定位
 
-- 有 DLL 时 `mis.log` 应各有一次 `mis_hello`、`mis_is_hello`。在 `logs/game.log` 按篇名找 `WATCH dawn matched` 或 `WATCH dusk matched`，再看第 37 行的 `WATCH OPEN`。单篇场只应出现选中那篇。
-- 双篇缺 DLL 时 `mis.log` 为 `no active registrations`。两篇第 12 行各触发公共动作第 5 行一次，合计两条 `MIS Hello shell`。各篇随后是 `manual` 和第 46 行的 `WATCH OPEN`。双篇点晨窗还可看到 `WATCH ACK dawn`。
+- 接入 Hello 时在 `mis.log` 确认相应能力已提交，核对词表中的 `mis_hello`、`mis_is_hello`。在 `logs/game.log` 按篇名找 `WATCH dawn matched` 或 `WATCH dusk matched`，再看第 37 行的 `WATCH OPEN`。单篇场只应出现选中那篇。
+- 未请求任何能力时 R30 可记录 `no capabilities requested`。两篇第 12 行各触发公共动作第 5 行一次，合计两条 `MIS Hello shell`。各篇随后是 `manual` 和第 46 行的 `WATCH OPEN`。双篇点晨窗还可看到 `WATCH ACK dawn`。
 - 出现 `WRONG` 说明错话意外命中，该篇不会排窗。第 27 行的 `QUEUED` 在判断外，单看它不能证明已排窗。先检查重复定义和旗标。完全没有该篇记录时，先核启用清单、外层路径、读档入口和母星。

@@ -1,145 +1,132 @@
+<!-- SPDX-FileCopyrightText: 2026 more-interesting-stellaris contributors -->
 <!-- SPDX-License-Identifier: MIT -->
-# MIS foundation
 
-Private Windows x64 integration branch. These sources build the host, SDK, media libraries and the Hello example. No game installation or private build tooling is required to build. The default target builds the installed host. It reads plugin declarations at startup. Compiling optional groups does not supply a running game, a compatible profile, a trusted provider or permission to use it.
+# More Interesting Stellaris
 
-[插件作者手册 · 三个示例与 19 项 SDK 契约](docs/L3.md)
+**English** · [简体中文](README.zh-CN.md)
 
-## Clean build
+**More Interesting Stellaris (MIS) is a modding framework for Stellaris that extends PDXScript through native plugins.** Plugins register effects and triggers that mods can use alongside built-in script commands.
 
-Install the Visual Studio 2022 C++ x64 tools, a Windows SDK, CMake 3.20 or newer, Ninja and the headers from nlohmann/json v3.12.0. Use that release's complete include directory, with nlohmann/json.hpp immediately underneath it. No JSON library needs to be linked. Open an x64 Native Tools command prompt with CMake and Ninja on PATH. From the root of a fresh checkout, set JSON_ROOT to the absolute include directory and run the following commands.
+A mod declares its dependencies in `mis/requires.txt`. At startup, MIS reads those declarations from the active playset and loads the corresponding installed plugins. Multiple mods can share the same plugin. Authors can change scripts and assets without rebuilding MIS.
 
-~~~bat
-set "JSON_ROOT=C:\deps\json-3.12.0\include"
-cmake -S . -B out/default -G Ninja -DCMAKE_BUILD_TYPE=Release "-DJSON_INCLUDE=%JSON_ROOT%"
-cmake --build out/default --parallel 1
-cmake --install out/default --prefix out/install
-~~~
+**Supported game build** · Windows x64 · Stellaris 4.6.2 (Steam build 27144646)
 
-The host exports mis_start and the shared service functions used by the external engine provider. Hello installs with its own .dll.words file. Neither building an example nor installing its DLL activates it. See [runtime declarations](docs/MOD_RESOURCES.md).
+**Development status: Alpha**
 
-To check linkage of the six existing groups, use a separate build directory.
+MIS is under active development. Even tested features may behave unexpectedly with different mod combinations, save files, or multiplayer setups. See [Diagnostics and contributions](#diagnostics-and-contributions) for bug reports.
 
-~~~bat
-cmake -S . -B out/groups -G Ninja -DCMAKE_BUILD_TYPE=Release "-DJSON_INCLUDE=%JSON_ROOT%" "-DMIS_GROUPS=life;files;refs;script;text;media"
-cmake --build out/groups --parallel 1
-cmake --install out/groups --prefix out/groups-install
-~~~
+> [!WARNING]
+> MIS is an unofficial project and is not affiliated with or endorsed by Paradox Interactive.
+> MIS loads its native runtime and plugins into the Stellaris process. Install plugins only from trusted sources and back up your saves before use.
 
-## Check the installed Hello plugin from C
+[Capabilities](#capabilities) · [Installation](#installation) · [Example mods](#example-mods) · [Scripting](#scripting) · [Plugin development](#plugin-development) · [Building from source](#building-from-source) · [Compatibility](#compatibility)
 
-After the default install, run these commands from the repository root in
-the same x64 developer prompt. Use only a trusted Hello DLL.
+## Capabilities
 
-~~~bat
-cl /nologo /TC /std:c11 /W4 /WX /O2 /DNDEBUG /Iout\install\include core\tests\hello.c /Foout\hello_test.obj /Feout\hello_test.exe
-out\hello_test.exe out\install\mis\plugins\hello.dll
-~~~
+| Capability | Package | Function |
+| --- | --- | --- |
+| `eventfilm` | `01-MIS` | Play video with audio in [event windows](examples/eventfilm/README.md). The [dialogue tools](dialogue/README.md) also support per-option clips with a separate routing provider. |
+| `posttext` | `01-MIS` | Update [text in an open window](examples/posttext/README.md) with replies from a local program. |
+| `music` | `01-MIS` | Select a track from the in-game playlist by name or stop playback. |
+| `camera` | `01-MIS` | [Script camera shots](plugins/cinematography/README.md) using visible planets, stars, ships and fleets as reference points or targets. |
+| `helm` | `02-Helm` | Handle ship selection, flight controls, hyperlane travel and return to map controls for Helm. |
+| `local-news` | `03-GalaxyInternet` | Process [country events](distribution/parts/03-GalaxyInternet/documents/mod/galaxyinternet/events/gi_news.txt) locally and deliver reports through `posttext`. |
 
-Expect PASS hello_abi and exit code 0. The caller uses the installed
-header and loads the C++ DLL by path. No Hello import library, Python,
-game or running host is required. With a prebuilt installation you only
-need core/tests/hello.c, include/mis/mis.h and mis/plugins/hello.dll in
-the layout above, plus the C toolchain and the DLL's runtime dependencies.
+## Installation
 
-The caller supplies five baseline functions. It checks ABI rejection,
-both planet declarations, argument copying, object kind and id, missing
-and empty messages, diagnostics and replacement. It calls the condition
-directly with a country as a negative test. Game dispatch and registration
-approval are outside this check. Treat every optional slot independently
-and check all required functions before registering anything.
+For a published build, download `Player.zip` from its **Releases** entry. GitHub’s automatic source archives contain no installer. To build a local package, follow [Building from source](#building-from-source).
 
-## Write a planet effect and trigger in C
+1. Close Stellaris and the Paradox Launcher. Extract `Player.zip` and run `MIS-Setup.exe`.
+2. Verify the game directory. If the game uses `-userdir`, enter the same absolute path in the installer.
+3. Select **安装或升级…** (Install or upgrade), choose `01-MIS`, then repeat for each optional package.
+4. Start Stellaris from Steam. Add the installed mods to a playset in the Paradox Launcher and enable them.
 
-[Orbital Beacon](examples/beacon/README.md) uses only the installed SDK
-header and an independent C17 build. Follow the guide to choose two
-planets in your own game, mark each in turn in one synchronous event,
-and check the script fallback without the DLL. The example is source
-only and does not change the default installation.
+The player package requires no compiler or separate Python installation. If the Visual C++ runtime is missing, run the x64 installer in `Prerequisites`.
 
-## Combine two plugins in one story
+Close Stellaris and the launcher before upgrading or uninstalling. Use the same game and user directories. To uninstall one project, select **卸载作品…** and choose its extracted directory. **卸载全部** removes the packages listed in `MIS.install` and preserves files detected as modified. Keep the manifest and any renamed copy of a pre-existing `d3d9.dll` so the installer can restore it.
 
-[The Last Lighthouse · 最后一班引航船](examples/orbitpost/README.md) uses the
-existing Hello and Beacon plugins from one ordinary Mod. Follow the
-Chinese tutorial to move a light while keeping a message on its original
-planet, then compare what players see with either plugin absent. Enable
-only this story's Mod for the exercise.
+## Example mods
 
-## Share one plugin across independent stories
+The three projects provide four optional mods. Enable them separately or together. Helm does not migrate flight state from earlier versions. Use a new game to test flight controls and opening sequences.
 
-[Harbor Letters · 港口来信](examples/harbor/README.md) pairs a shared
-script fallback with two separately enabled story Mods. Try either or
-both, compare the branches without Hello and add your own story.
+| Project | Package | Activation |
+| --- | --- | --- |
+| Helm | `02-Helm` | After any opening camera sequence, select an idle single-ship fleet you own. Unpause and press **F8** to take control. Use **W** to advance or resume and **A/D** to steer. Release **W** and press **S** to slow down. Press **F8** again to return to the map. |
+| GalaxyInternet | `03-GalaxyInternet` | Open the planetary decisions on your capital and select **Open Galaxy Internet**. Change the first contact policy and reopen the news page to view the domestic report. |
+| Movie Stellaris | `05-Transit` | Enter the capital system before unpausing a new game. The camera focuses on the star on day three. |
+| Movie Stellaris | `04-Crossing` | In a new game, stay in the capital system view and give one of your single-ship fleets a long in-system move order. On day seven the fleet must still be moving in the capital system for the sequence to run. |
 
-## Receive illustrated letters from a local program
+Transit and Crossing are one-time opening events. Neither includes a replay control.
 
-[Harbor Dispatch · 港湾快讯](examples/mailbox/README.md) pairs an SDK
-plugin with a Python responder. Choose a channel and picture in the Mod.
-The responder supplies display content. Event options decide whether to
-request another letter. Running this example requires the page and
-presentation services described in its guide.
+## Scripting
 
-## Update text in an open window
+### Camera example
 
-[Post text](examples/posttext/README.md) maps two native text controls
-to one local reply. The original text stays visible until the reply arrives.
-The sample requires a host that supplies the control callbacks in the guide.
+Add the following line to `mis/requires.txt` in the mod root.
 
-## Refresh content before launch
+```text
+camera
+```
 
-[Enable an unpacked Mod](docs/MOD_RESOURCES.md) with the official playset and its capability declaration. Changing story content does not change the engine profile or require a build.
+Place this block in an option of a player country event. The player must be viewing the home system when the option runs.
 
-## Source record
+```pdxscript
+home_planet = {
+    mis_camera_anchor = yes
+    solar_system = { star = { mis_camera_target = yes } }
+    mis_camera_shot = {
+        anchor = saved
+        target = saved
+        distance = 220
+        yaw = 1
+        pitch = 0.45
+        seconds = 3
+    }
+}
+```
 
-The tracked source snapshot is listed in provenance/source.json. Paths are relative to this directory. Each value is a SHA-256 digest of the original bytes. The README, Git metadata files and provenance files are packaging additions. Verify them separately from the source snapshot. This branch contains no game executable, profile generator, game data, game harness or test DLL. Run build checks separately from in-game acceptance.
+`mis_camera_anchor` sets the homeworld as the reference point. `mis_camera_target` selects the system’s star. `mis_camera_shot` uses these saved references for a three-second shot. The event resolves both objects from the current country at runtime.
 
-## Licensing
+The two [example projects](docs/AUTHOR-GUIDE.md#从工程导出两套分镜) can be exported with Python alone. The [Movie Stellaris authoring tools](tools/cinematography/README.md) support local preview through the Model Context Protocol (MCP) and export to PDXScript. Playback of exported sequences requires the camera plugin. Players do not need an MCP client.
 
-See [LICENSE](LICENSE) for the file boundaries and the full texts in
-[LICENSES](LICENSES/). Include the applicable notices with distributions.
-The ten-file build check does not package license documents.
+### Combining plugins
 
-## Optional event film plugin
+List one capability per line in [the mod declaration](docs/MOD_RESOURCES.md). For example, an event using video and music declares both `eventfilm` and `music`. To select a track, use its playlist name in an effect such as `mis_play_song = "maintheme"`. Use `mis_stop_music = yes` to stop playback.
 
-From the same developer prompt, use a separate build directory.
+Keep event conditions, choices and gameplay consequences in the event script so that playback can fail without blocking a choice. See [The Last Lighthouse](examples/orbitpost/README.md) for a mod that uses two plugins and [Harbor Dispatch](examples/mailbox/README.md) for communication with a local process.
 
-~~~bat
-cmake -S . -B out/film -G Ninja -DCMAKE_BUILD_TYPE=Release "-DJSON_INCLUDE=%JSON_ROOT%" -DMIS_EVENT_FILM=ON
-cmake --build out/film --parallel 1
-cmake --install out/film --prefix out/film-install
-~~~
+## Plugin development
 
-[Cove Dispatch · 海湾来讯](examples/eventfilm/README.md) walks through
-importing your own clip, wiring an ordinary event, renaming the picture
-and checking the static fallback. The template contains only text.
+See the [author guide](docs/AUTHOR-GUIDE.md) and [example inventory](examples/README.md) for dependencies. Hello, Beacon and the mailbox example require separate builds and installation. They are not included in `01-MIS`.
 
-This adds mis/plugins/eventfilm.dll. The player uses Windows Imaging
-Component and WASAPI. The build includes no game binding or content.
-Playback requires a verified host with a mounted read-only view, a live
-dedicated picture and synchronous withdrawal. Without it the ordinary
-event keeps its static picture. Never use a shared sprite as a target.
+A native plugin uses the [C API](core/include/mis/mis.h) to register script names, parameter types, valid scopes and callbacks. The host dispatches calls to the registered implementation. The game adapter supplies access to the supported Stellaris build.
 
-To author a clip with an audio track, install Python 3.9+, Pillow 10+
-and FFmpeg on PATH. Run the following from the source root. Both outputs
-are overwritten. The 450 x 150 DDS is the ordinary event picture.
+- [SDK build and offline tests](docs/L3.md#build)
+- [Hello plugin](examples/hello/hello.cpp) and [its calling event](examples/hello/mod/events/hello.txt)
 
-~~~bat
-python -B eventfilm/import.py clip.webm mod/mis/event_videos/news.mjf mod/gfx/event_pictures/news.dds 640 240
-~~~
+## Building from source
 
-Use a dedicated sprite such as GFX_news for that DDS. In a direct child
-text file of mod/mis/event_media/ declare the mapping, for example
-~~~text
-GFX_news = "mis/event_videos/news.mjf"
-~~~
-For looping use GFX_news = { file = "mis/event_videos/news.mjf" loop = yes }.
-Keep movies directly under mis/event_videos/. The authoring tools are
-external dependencies and are not needed by the player.
+[Source layout and component map](docs/SOURCE.md)
 
-MJF1 stores four ASCII magic bytes followed by little-endian unsigned
-32-bit width, height and frame count. Each frame is a little-endian
-32-bit byte count followed by that many JPEG bytes. All images precede
-the interleaved stereo signed 16-bit little-endian PCM track at 48 kHz
-(1600 sample pairs per frame at 30 fps). Limit each dimension to 2-2048,
-the canvas to 2097152 pixels, the duration to 900 frames and the entire
-file to 16 MiB. The mounted snapshot has a combined limit of 64 MiB.
+This repository includes the MIS source for the entire player package, including the [Windows adapter and flight controls](platform/windows/), [host](core/), [plugins](plugins/), installer and [mod files](distribution/). The build uses the included Stellaris 4.6.2 data. It requires neither a game installation nor the tools used to produce that data.
+
+1. Set up the toolchain in the [Windows build guide](docs/BUILD-WINDOWS.md) and run `tools\build-windows.cmd`. The binaries go to `out/bin/`.
+2. Prepare embedded Python and the Visual C++ Redistributable as described in [Packaging](docs/PACKAGE.md). Run `python -B tools/package_release.py`.
+3. Find `Player.zip` and its checksums in `out/release/`. Run `python -B tools/package_release.py --check` to verify the package.
+
+Plugin developers can use the SDK’s separate CMake build without assembling a player package.
+
+## Compatibility
+
+- **Mod layout** — Use unpacked mods with a `path` descriptor. MIS skips archive-only descriptors.
+- **Plugin installation** — Each new native plugin needs an entry in the installation’s `mis/plugins.json`. Mods that use an installed capability only declare its name.
+- **Multiplayer** — Use the same game build, MIS package, playset and load order on all machines. Multiplayer verification is in progress.
+- **Cameras** — Shots use objects visible to the local player in the current system. Camera commands do not change systems or reveal hidden objects.
+
+## Diagnostics and contributions
+
+Check `mis.log` in the game directory for loading errors and `logs/error.log` in the Stellaris user directory for script errors. Issue reports should include the Stellaris version and MIS release tag or commit, active mods, minimal reproduction steps, expected behavior and observed behavior. For multiplayer issues, identify which player performed each action and what each player observed.
+
+## License
+
+MIS uses MPL-2.0 and MIT on a per-file basis. See [LICENSE](LICENSE) for file coverage and [LICENSES](LICENSES/) for the full terms.

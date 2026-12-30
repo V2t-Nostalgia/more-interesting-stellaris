@@ -1,0 +1,60 @@
+namespace = ms_transit
+country_event = {
+    id = ms_transit.1
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { is_ai = no }
+    immediate = { country_event = { id = ms_transit.2 days = 2 } }
+}
+country_event = {
+    id = ms_transit.2
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { is_ai = no }
+    immediate = {
+        capital_scope = { solar_system = { star = { save_event_target_as = ms_world log = "Transit world [This.GetName]" } } }
+        if = {
+            limit = {
+                exists = event_target:ms_world
+            }
+            # 1 world -> world
+            event_target:ms_world = { mis_camera_anchor = yes }
+            event_target:ms_world = { mis_camera_target = yes }
+            mis_camera_shot = {
+                anchor = saved target = saved
+                distance = 740
+                yaw = 1.15
+                pitch = 0.42
+                seconds = 3
+                transition = cut
+            }
+            # 2 world -> world
+            event_target:ms_world = { mis_camera_anchor = yes }
+            event_target:ms_world = { mis_camera_target = yes }
+            mis_camera_shot = {
+                anchor = saved target = saved
+                distance = 950
+                yaw = -0.9
+                pitch = 0.42
+                seconds = 3
+                transition = arc
+            }
+        }
+        if = {
+            limit = { NOT = { exists = event_target:ms_world } }
+            log = "Missing shot 1 anchor world event_target:ms_world"
+        }
+        if = {
+            limit = { NOT = { exists = event_target:ms_world } }
+            log = "Missing shot 1 target world event_target:ms_world"
+        }
+        if = {
+            limit = { NOT = { exists = event_target:ms_world } }
+            log = "Missing shot 2 anchor world event_target:ms_world"
+        }
+        if = {
+            limit = { NOT = { exists = event_target:ms_world } }
+            log = "Missing shot 2 target world event_target:ms_world"
+        }
+    }
+}

@@ -1,0 +1,104 @@
+mis_helm_button_take = {
+ potential = { is_scope_type = fleet }
+ allow = { is_scope_type = fleet mis_helm_selection = yes }
+ effect = {
+  if = {
+   limit = { mis_helm_can_take = yes }
+   mis_helm_start = yes
+   mis_helm_scan = { CAPTION = "mis_helm.caption:[This.GetName]" }
+   log = "mis_helm Take [This.GetName]"
+  }
+  else_if = {
+   limit = { mis_helm_eligible = yes }
+   mis_helm_busy = yes
+  }
+  else = { mis_helm_ineligible = yes }
+ }
+}
+mis_helm_button_slow = {
+ potential = { is_scope_type = fleet }
+ allow = { mis_helm_active = yes }
+ effect = {
+  if = {
+   limit = { mis_helm_active = yes }
+   if = {
+    limit = { mis_helm_can_slow = yes }
+    add_modifier = { modifier = mis_helm_slow days = 6 }
+   }
+   mis_helm_report_speed = yes
+  }
+ }
+}
+mis_helm_button_resume = {
+ potential = { is_scope_type = fleet }
+ allow = { mis_helm_active = yes }
+ effect = {
+  if = {
+   limit = { mis_helm_active = yes }
+   if = { limit = { has_modifier = mis_helm_slow } remove_modifier = mis_helm_slow }
+   mis_helm_report_speed = yes
+  }
+ }
+}
+mis_helm_button_leave = {
+ # The engine can supply a different selection after Esc. From is the issuer.
+ potential = { always = yes }
+ allow = { mis_helm_can_leave = yes }
+ effect = {
+  if = {
+   limit = { mis_helm_can_leave = yes }
+   from = {
+    every_owned_fleet = {
+     limit = { mis_helm_authorized = yes has_fleet_flag = mis_helm_return }
+     mis_helm_end = yes
+    }
+   }
+  }
+ }
+}
+mis_helm_lane_button_first = {
+ potential = { is_scope_type = fleet }
+ allow = { mis_helm_ready = yes }
+ effect = {
+  if = {
+   limit = { mis_helm_ready = yes }
+   mis_helm_forget_preview = yes
+   set_variable = { which = mis_helm_lane_index value = 1 }
+   mis_helm_lane_walk = { VISIT = mis_helm_lane_preview }
+  }
+ }
+}
+mis_helm_lane_button_next = {
+ potential = { is_scope_type = fleet }
+ allow = { mis_helm_ready = yes }
+ effect = {
+  if = {
+   limit = { mis_helm_ready = yes }
+   mis_helm_forget_preview = yes
+   change_variable = { which = mis_helm_lane_index value = 1 }
+   mis_helm_lane_walk = { VISIT = mis_helm_lane_preview }
+  }
+ }
+}
+mis_helm_lane_button_go = {
+ potential = { is_scope_type = fleet }
+ allow = { mis_helm_ready = yes }
+ effect = {
+  if = {
+   limit = { mis_helm_active = yes has_fleet_flag = mis_helm_preview mis_helm_can_take = yes }
+   mis_helm_lane_walk = { VISIT = mis_helm_lane_commit }
+  }
+  if = { limit = { mis_helm_active = yes } mis_helm_forget_preview = yes }
+  mis_helm_lane_done = yes
+ }
+}
+mis_helm_lane_button_scan = {
+ potential = { is_scope_type = fleet }
+ allow = { mis_helm_active = yes mis_helm_eligible = yes }
+ effect = {
+  if = {
+   limit = { mis_helm_active = yes mis_helm_eligible = yes }
+   mis_helm_scan = { CAPTION = "mis_helm.caption:[This.GetName]" }
+  }
+ }
+}

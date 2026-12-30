@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0.."
-if not defined JSON_INCLUDE set JSON_INCLUDE=vendor
+if not defined JSON_INCLUDE set JSON_INCLUDE=third_party\json\include
 if not exist "%JSON_INCLUDE%\nlohmann\json.hpp" exit /b 2
 set "flags=/nologo /std:c++20 /MD /EHsc /O2 /Ob2 /Gy /utf-8 /permissive- /DNDEBUG /DNOMINMAX /DWIN32_LEAN_AND_MEAN /DMIS_INSTALLED /DMIS_PLANET_START /DMIS_LANGUAGE_SOURCE /DMIS_FILM_SOURCE /DMIS_WITH_files /DMIS_WITH_life /DMIS_WITH_media /DMIS_WITH_refs /DMIS_WITH_script"
 set "inc=/Icore /Icore\include /Iinclude"

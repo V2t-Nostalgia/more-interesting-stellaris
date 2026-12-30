@@ -1,0 +1,3 @@
+on_policy_changed = { events = { gi_news.1 } }
+
+on_war_beginning = { events = { gi_news.2 } }

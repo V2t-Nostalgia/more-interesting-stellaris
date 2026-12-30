@@ -1,0 +1,118 @@
+namespace = ms_crossing
+country_event = {
+    id = ms_crossing.1
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { is_ai = no }
+    immediate = { country_event = { id = ms_crossing.2 days = 6 } }
+}
+country_event = {
+    id = ms_crossing.2
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { is_ai = no }
+    immediate = {
+        capital_scope = {
+            planet = { save_event_target_as = ms_world log = "Crossing world [This.GetName]" }
+        }
+        random_owned_fleet = {
+            limit = {
+                is_fleet_idle = no
+                count_owned_ship = { count = 1 }
+                solar_system = { is_same_value = event_target:ms_world.solar_system }
+            }
+            random_owned_ship = { save_event_target_as = ms_traveller log = "Crossing traveller [This.GetName]" }
+        }
+        if = {
+            limit = {
+                exists = event_target:ms_traveller
+                exists = event_target:ms_world
+            }
+            # 1 traveller -> traveller
+            event_target:ms_traveller = { mis_camera_anchor = yes }
+            event_target:ms_traveller = { mis_camera_target = yes }
+            mis_camera_shot = {
+                anchor = saved target = saved
+                distance = 104
+                yaw = 0.55
+                pitch = 0.3
+                seconds = 3
+                anchor_x = 4
+                anchor_y = 3
+                anchor_z = -2
+                target_x = -1
+                target_y = 2
+                target_z = 3
+                transition = cut
+                yaw_space = anchor
+            }
+            # 2 traveller -> world
+            event_target:ms_traveller = { mis_camera_anchor = yes }
+            event_target:ms_world = { mis_camera_target = yes }
+            mis_camera_shot = {
+                anchor = saved target = saved
+                distance = 190
+                yaw = -0.6
+                pitch = 0.38
+                seconds = 3
+                anchor_y = 6
+                target_z = 5
+                transition = arc
+            }
+            # 3 world -> world
+            event_target:ms_world = { mis_camera_anchor = yes }
+            event_target:ms_world = { mis_camera_target = yes }
+            mis_camera_shot = {
+                anchor = saved target = saved
+                distance = 265
+                yaw = 1.15
+                pitch = 0.42
+                seconds = 3
+                transition = arc
+            }
+            # 4 world -> world
+            event_target:ms_world = { mis_camera_anchor = yes }
+            event_target:ms_world = { mis_camera_target = yes }
+            mis_camera_shot = {
+                anchor = saved target = saved
+                distance = 265
+                yaw = 1.15
+                pitch = 0.42
+                seconds = 2
+                transition = cut
+            }
+        }
+        if = {
+            limit = { NOT = { exists = event_target:ms_traveller } }
+            log = "Missing shot 1 anchor traveller event_target:ms_traveller"
+        }
+        if = {
+            limit = { NOT = { exists = event_target:ms_traveller } }
+            log = "Missing shot 1 target traveller event_target:ms_traveller"
+        }
+        if = {
+            limit = { NOT = { exists = event_target:ms_traveller } }
+            log = "Missing shot 2 anchor traveller event_target:ms_traveller"
+        }
+        if = {
+            limit = { NOT = { exists = event_target:ms_world } }
+            log = "Missing shot 2 target world event_target:ms_world"
+        }
+        if = {
+            limit = { NOT = { exists = event_target:ms_world } }
+            log = "Missing shot 3 anchor world event_target:ms_world"
+        }
+        if = {
+            limit = { NOT = { exists = event_target:ms_world } }
+            log = "Missing shot 3 target world event_target:ms_world"
+        }
+        if = {
+            limit = { NOT = { exists = event_target:ms_world } }
+            log = "Missing shot 4 anchor world event_target:ms_world"
+        }
+        if = {
+            limit = { NOT = { exists = event_target:ms_world } }
+            log = "Missing shot 4 target world event_target:ms_world"
+        }
+    }
+}

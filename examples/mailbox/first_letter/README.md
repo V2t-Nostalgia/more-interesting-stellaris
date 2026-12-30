@@ -3,7 +3,7 @@
 
 联机时原版不派发单人读档事件。让时间跨月，`on_monthly_pulse` 为符合条件的玩家国家启动示例。下文的延迟从触发日算起。同一存档中已触发的国家不会每月重跑。
 
-巡逻船归港后，值班室发来一封信。正文和灯塔邮票由本地应答程序提供，签收奖励由原版国家事件决定。没有动态信件时，纸质回执也能签收。这个例子不需要 Lua、编译器或新 DLL。
+巡逻船归港后，值班室发来一封信。正文和灯塔邮票由本地应答程序提供，签收奖励由原版国家事件决定。没有动态信件时，纸质回执也能签收。离线生成和纸质退路不需要新 DLL。R30 未提供动态版所需的 notice 插件与配套页面服务。
 
 ## 先做自己的信
 
@@ -27,15 +27,15 @@ python -B -X utf8 examples/mailbox/first_letter/build.py out/lantern
 
 ## 使用自己的故事
 
-复制本目录的六份内容文件到自己的源目录，运行原命令并追加 --source 自己的源目录。若换掉起始事件，在源目录提供 common/on_actions/story.txt，将单人读档和 on_mis_external_story_dispatch 同时指向新入口，保留月度事件及其配套的国家标记。生成器默认把专图名写入基础静图定义，也可在源目录提供 interface/m23story.gfx。可在相同相对路径提供 common/scripted_effects/local.txt 和 common/scripted_loc/story.txt。保留 m23_desc 与 gi26_silent 的发布和退路约定。将可见国家事件 ID、专图名、生成的 Mod 及其应答程序一起交装配方核准。每次只启用一份信箱。
+复制本目录的六份内容文件到自己的源目录，运行原命令并追加 --source 自己的源目录。若换掉起始事件，在源目录提供 common/on_actions/story.txt，将单人读档和 on_mis_external_story_dispatch 同时指向新入口，保留月度事件及其配套的国家标记。换频道时同步修改下文的 `--channel` 参数。生成器默认把专图名写入基础静图定义，也可在源目录提供 interface/m23story.gfx。可在相同相对路径提供 common/scripted_effects/local.txt 和 common/scripted_loc/story.txt。保留 m23_desc 与 gi26_silent 的发布和退路约定。将可见国家事件 ID、专图名、生成的 Mod 及其应答程序一起交装配方核准。每次只启用一份信箱。
 
 ## 启用和签收
 
 1. 输出的 mod/inbox/ 与 mod/inbox.mod 配套。将它们放进自己的空白测试环境的 mod 目录，显式启用 Lantern Watch。只启用这一份，不要和基础信箱或另一个改名副本同装。它们共用名称空间、事件和专图。
-2. 动态版需要装配方事先审核新包与应答程序，提供[基础示例列出的能力](../README.md#装配条件)、匹配的信箱插件和本次专用空目录。若宿主已经代启应答程序，不要重复运行。自行启动时把下面路径替换成装配方给出的本场目录，在读档前执行，保持进程运行，游戏结束后用 Ctrl+C 停止。
+2. 动态版需要装配方事先审核新包与应答程序，提供[基础示例列出的能力](../README.md#装配条件)、匹配的信箱插件和本次专用空目录。若宿主已经代启应答程序，不要重复运行。自行启动时把下面路径替换成装配方给出的本场目录，在 PowerShell 中将 `SESSION_GAME` 设为隔离实例的程序目录，从仓库根在读档前执行，保持进程运行，游戏结束后用 Ctrl+C 停止。
 
-~~~bat
-python -B -X utf8 out/lantern/responder.py "D:/PrivateSession/game/mis/mailbox"
+~~~powershell
+python -B -X utf8 out/lantern/responder.py "$env:SESSION_GAME/mis/mailbox" --channel=lantern_watch
 ~~~
 
 3. 使用简体中文，读一份玩家有母星且还没收过此信的存档，推进一天。核对标题「灯塔值班室」、正文「灯塔已点亮。请签收一百能量的护航酬金。」和红白灯塔邮票。图文由同一个请求号关联。未装插件时不启动应答程序，检查[静图](../mod/interface/m23story.gfx)和「纸质回执已送达。护航酬金可在此签收。」。

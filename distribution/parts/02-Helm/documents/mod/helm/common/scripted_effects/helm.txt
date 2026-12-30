@@ -1,0 +1,144 @@
+mis_helm_start = {
+ from = {
+  every_owned_fleet = {
+   limit = { mis_helm_authorized = yes mis_helm_marked = yes }
+   mis_helm_reset = yes
+  }
+ }
+ set_variable = { which = mis_helm_lane_index value = 1 }
+ set_fleet_flag = mis_helm_return
+ set_fleet_flag = mis_helm_seated
+ set_fleet_flag = mis_helm_session
+ every_owned_ship = { mis_helm_take = yes }
+}
+mis_helm_reset = {
+ mis_helm_forget_preview = yes
+ clear_variable = mis_helm_lane_index
+ if = { limit = { has_modifier = mis_helm_slow } remove_modifier = mis_helm_slow }
+ remove_fleet_flag = mis_helm_speed_pending
+ remove_fleet_flag = mis_helm_session
+ remove_fleet_flag = mis_helm_seated
+ remove_fleet_flag = mis_helm_return
+}
+mis_helm_report_speed = {
+ if = {
+  limit = { has_modifier = mis_helm_slow }
+  set_fleet_flag = mis_helm_speed_pending
+  mis_helm_slow_on = yes
+  log = "mis_helm Slow"
+ }
+ else = {
+  remove_fleet_flag = mis_helm_speed_pending
+  mis_helm_slow_off = yes
+  log = "mis_helm Resume"
+ }
+}
+mis_helm_end = {
+ mis_helm_reset = yes
+ if = {
+  limit = { NOT = { mis_helm_marked = yes } }
+  mis_helm_release = yes
+  log = "mis_helm Leave"
+ }
+}
+mis_helm_scan = {
+ mis_helm_forget_preview = yes
+ mis_helm_lane_begin = yes
+ save_event_target_as = mis_helm_lane_fleet
+ solar_system = {
+  save_event_target_as = mis_helm_lane_source
+  log = "mis_helm.begin"
+  every_neighbor_system = {
+   limit = { has_hyperlane_to = event_target:mis_helm_lane_source from = { intel_level = { level > none system = prev } } }
+   save_event_target_as = mis_helm_lane_dest
+   if = {
+    limit = { event_target:mis_helm_lane_fleet = { can_access_system = event_target:mis_helm_lane_dest } }
+    star = { mis_helm_lane_open = yes }
+    log = $CAPTION$
+   }
+   else = { star = { mis_helm_lane_blocked = yes } }
+  }
+  log = "mis_helm.end"
+ }
+}
+mis_helm_lane_walk = {
+ mis_helm_lane_begin = yes
+ save_event_target_as = mis_helm_lane_fleet
+ set_variable = { which = mis_helm_lane_remaining value = mis_helm_lane_index }
+ solar_system = {
+  save_event_target_as = mis_helm_lane_source
+  every_neighbor_system = {
+   limit = { has_hyperlane_to = event_target:mis_helm_lane_source from = { intel_level = { level > none system = prev } } }
+   if = {
+    limit = { event_target:mis_helm_lane_fleet = { check_variable = { which = mis_helm_lane_remaining value = 1 } } }
+    $VISIT$ = yes
+   }
+   event_target:mis_helm_lane_fleet = { change_variable = { which = mis_helm_lane_remaining value = -1 } }
+  }
+ }
+ clear_variable = mis_helm_lane_remaining
+}
+mis_helm_lane_preview = {
+ event_target:mis_helm_lane_fleet = {
+  set_fleet_flag = mis_helm_preview
+  set_fleet_flag = mis_helm_to@prev
+  solar_system = { event_target:mis_helm_lane_fleet = { set_fleet_flag = mis_helm_from@prev } }
+ }
+ star = { mis_helm_lane_cursor = yes }
+}
+# Normally both keys can be retired within the current neighborhood.
+mis_helm_forget_preview = {
+ if = {
+  limit = { has_fleet_flag = mis_helm_preview }
+  save_event_target_as = mis_helm_preview_fleet
+  solar_system = {
+   event_target:mis_helm_preview_fleet = {
+    if = {
+     limit = { has_fleet_flag = mis_helm_from@prev }
+     remove_fleet_flag = mis_helm_from@prev
+     prev = {
+      every_neighbor_system = {
+       event_target:mis_helm_preview_fleet = {
+        if = {
+         limit = { has_fleet_flag = mis_helm_to@prev }
+         remove_fleet_flag = mis_helm_to@prev
+         remove_fleet_flag = mis_helm_preview
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+  # A fleet may have moved or a hyperlane may have disappeared.
+  if = {
+   limit = { has_fleet_flag = mis_helm_preview }
+   every_system = {
+    event_target:mis_helm_preview_fleet = {
+     if = { limit = { has_fleet_flag = mis_helm_to@prev } remove_fleet_flag = mis_helm_to@prev }
+     if = { limit = { has_fleet_flag = mis_helm_from@prev } remove_fleet_flag = mis_helm_from@prev }
+    }
+   }
+   remove_fleet_flag = mis_helm_preview
+  }
+ }
+}
+mis_helm_lane_commit = {
+ save_event_target_as = mis_helm_lane_dest
+ star = { save_event_target_as = mis_helm_lane_star }
+ event_target:mis_helm_lane_fleet = {
+  if = {
+   limit = {
+    mis_helm_active = yes
+    mis_helm_can_take = yes
+    has_fleet_flag = mis_helm_to@prev
+    solar_system = { event_target:mis_helm_lane_fleet = { has_fleet_flag = mis_helm_from@prev } }
+    exists = event_target:mis_helm_lane_star
+    can_access_system = event_target:mis_helm_lane_dest
+   }
+   queue_actions = { move_to = event_target:mis_helm_lane_star }
+   mis_helm_lane_sent = yes
+   log = "mis_helm_lane native"
+  }
+ }
+}

@@ -1,0 +1,39 @@
+mis_helm_eligible = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } num_ships > 0 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } }
+mis_helm_can_take = { mis_helm_eligible = yes is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } }
+mis_helm_authorized = {
+ is_scope_type = fleet
+ is_owned_by = from
+ is_controlled_by = from
+ from = { is_ai = no }
+}
+mis_helm_active = {
+ mis_helm_authorized = yes
+ has_fleet_flag = mis_helm_return
+ has_fleet_flag = mis_helm_seated
+ has_fleet_flag = mis_helm_session
+}
+mis_helm_ready = {
+ mis_helm_active = yes
+ mis_helm_eligible = yes
+ OR = { is_fleet_idle = yes has_fleet_order = move_to_system_point_order }
+}
+mis_helm_can_slow = {
+ mis_helm_eligible = yes
+ has_fleet_order = move_to_system_point_order
+ NOT = { has_modifier = mis_helm_slow }
+}
+mis_helm_marked = {
+ OR = {
+  has_fleet_flag = mis_helm_return
+  has_fleet_flag = mis_helm_seated
+  has_fleet_flag = mis_helm_session
+  has_modifier = mis_helm_slow
+ }
+}
+mis_helm_can_leave = {
+ from = {
+  is_ai = no
+  any_owned_fleet = { has_fleet_flag = mis_helm_return is_controlled_by = from }
+  NOT = { count_owned_fleet = { limit = { has_fleet_flag = mis_helm_return } count > 1 } }
+ }
+}
