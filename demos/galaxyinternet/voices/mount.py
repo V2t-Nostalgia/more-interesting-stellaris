@@ -6,6 +6,22 @@ from pathlib import Path
 HERE = Path(__file__).parent
 
 
+def feed_layout(gui):
+    # Leave a gutter between the rank and headline and keep profile text
+    # to the left of the follow button. Names share one column in both locales.
+    def resize(m):
+        key, line = m[1], m[0]
+        if key.startswith('heat'):
+            line = re.sub(r'position = \{[^}]+\}', 'position = { x = 928 y = %d }' % (133+60*int(key[-1])), line)
+            return re.sub(r'maxWidth = \d+ maxHeight = \d+', 'maxWidth = 194 maxHeight = 40', line)
+        if key.endswith('name'):
+            return re.sub(r'maxWidth = \d+ maxHeight = \d+', 'maxWidth = 156 maxHeight = 29', line)
+        if key.endswith('by'):
+            return re.sub(r'x = \d+', 'x = 448', line)
+        return re.sub(r'maxWidth = \d+', 'maxWidth = 106', line.replace('x = 936', 'x = 928'))
+    return re.sub(r'instantTextBoxType = \{ name = "gir4_(heat[012]|p\d+(?:name|by)|who[01]|bio[01])".*', resize, gui)
+
+
 def resource(name, data):
     if not name.startswith("galaxyinternet/"):
         return data
@@ -18,11 +34,7 @@ def resource(name, data):
         return data.rstrip() + b"\n" + b"".join(
             f"gir4_heat{i}=local.hot{i}\n".encode() for i in range(3))
     if path == "interface/gir4.gui":
-        def resize(m):
-            i = int(m[1])
-            line = re.sub(r'position = \{[^}]+\}', 'position = { x = 938 y = %d }' % (133+60*i), m[0])
-            return re.sub(r'maxWidth = \d+ maxHeight = \d+', 'maxWidth = 184 maxHeight = 46', line)
-        return re.sub(r'instantTextBoxType = \{ name = "gir4_heat([012])".*', resize, data.decode()).encode()
+        return feed_layout(data.decode()).encode()
     if path == "events/gir4.txt":
         data = data.replace(b'name = gir4_hot1 custom_gui = "gir4_open_', b'name = gir4_market custom_gui = "gir4_open_')
         # The old second and third buttons linked to unrelated pages.
@@ -62,6 +74,7 @@ def peer(text):
 class LocalDesk(Desk):
     def __init__(self, box):
         super().__init__(box)
+        self.history = []
         self.cards = bulletin([])
         self.routes = {}
 
@@ -72,13 +85,13 @@ class LocalDesk(Desk):
                     lines=['暂无本局通报。', '新消息将自动刊登。'])
 
     def read_changes(self):
-        if not self.log.is_file() or self.log.resolve() != self.log:
-            return []
-        from collections import deque
-        with self.log.open("rb") as stream:
-            history = list(deque(events(stream, ROW, self.country), maxlen=3))
-        self.cards = bulletin(history)
-        return history[-1:]
+        for fact in facts(self.box, self.country):
+            self.history.append(fact)
+            del self.history[:-3]
+        if not self.history or self.history[-1] == self.policy:
+            return self.history[-1:]
+        self.cards = bulletin(self.history)
+        return self.history[-1:]
 
     def edition(self, nonce, items):
         if items and items[0]['kind'] == 'war':
@@ -89,7 +102,6 @@ class LocalDesk(Desk):
 
 
 def run(box,stop):''')
-    insert('self.items = facts(self.log, self.country)', 'self.items = self.read_changes()')
     insert('    desk = Desk(box)', '''    desk = LocalDesk(box)
     feeds.update({key:(0,None) for key in desk.cards})''')
     insert('        update = desk.tick()', '''        update = desk.tick()
@@ -108,4 +120,3 @@ def run(box,stop):''')
                     desk.routes[ch] = nonce''')
     compile(text, 'responder.py', 'exec')
     return text
-

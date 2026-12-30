@@ -1,60 +1,60 @@
-helm43_move = {
-   save_event_target_as = helm43_base
-   solar_system = { save_event_target_as = helm43_system }
+mis_helm_move = {
+   save_event_target_as = mis_helm_base
+   solar_system = { save_event_target_as = mis_helm_system }
    if = {
-    limit = { solar_system = { NOT = { any_system_ambient_object = { has_ambient_object_flag = helm43_beacon } } } }
-    create_ambient_object = { type = "helm43_marker" location = this }
+    limit = { solar_system = { NOT = { any_system_ambient_object = { has_ambient_object_flag = mis_helm_beacon } } } }
+    create_ambient_object = { type = "mis_helm_marker" location = this }
     last_created_ambient_object = {
      if = {
-      limit = { is_ambient_object_type = helm43_marker solar_system = { is_same_value = event_target:helm43_system } }
-      set_ambient_object_flag = helm43_beacon
+      limit = { is_ambient_object_type = mis_helm_marker solar_system = { is_same_value = event_target:mis_helm_system } }
+      set_ambient_object_flag = mis_helm_beacon
      }
     }
    }
-   set_fleet_flag = helm43_session
-   if = { limit = { has_modifier = helm43_slow } remove_modifier = helm43_slow }
+   set_fleet_flag = mis_helm_session
+   if = { limit = { has_modifier = mis_helm_slow } remove_modifier = mis_helm_slow }
    solar_system = {
     every_system_ambient_object = {
-     limit = { is_ambient_object_type = helm43_marker has_ambient_object_flag = helm43_beacon }
-     save_event_target_as = helm43_goal
+     limit = { is_ambient_object_type = mis_helm_marker has_ambient_object_flag = mis_helm_beacon }
+     save_event_target_as = mis_helm_goal
     }
    }
    if = {
-    limit = { has_fleet_flag = helm43_session exists = event_target:helm43_goal }
+    limit = { has_fleet_flag = mis_helm_session exists = event_target:mis_helm_goal }
     if = { limit = { has_fleet_order = move_to_system_point_order } clear_orders = yes clear_fleet_actions = this }
-    event_target:helm43_goal = { set_location = { target = event_target:helm43_base distance = 36 angle = $ANGLE$ } }
-    queue_actions = { move_to = event_target:helm43_goal }
-    helm43_record = yes
+    event_target:mis_helm_goal = { set_location = { target = event_target:mis_helm_base distance = 36 angle = $ANGLE$ } }
+    queue_actions = { move_to = event_target:mis_helm_goal }
+    mis_helm_record = yes
    }
 }
 
-lane49_walk = {
- lane49_begin = yes
- save_event_target_as = lane49_fleet
- from = { set_variable = { which = lane49_remaining value = $START$ } }
+mis_helm_lane_walk = {
+ mis_helm_lane_begin = yes
+ save_event_target_as = mis_helm_lane_fleet
+ from = { set_variable = { which = mis_helm_lane_remaining value = $START$ } }
  solar_system = {
-  save_event_target_as = lane49_source
+  save_event_target_as = mis_helm_lane_source
   every_neighbor_system = {
-   limit = { has_hyperlane_to = event_target:lane49_source from = { intel_level = { level > none system = prev } } }
+   limit = { has_hyperlane_to = event_target:mis_helm_lane_source from = { intel_level = { level > none system = prev } } }
    if = {
-    limit = { from = { check_variable = { which = lane49_remaining value = 1 } } }
+    limit = { from = { check_variable = { which = mis_helm_lane_remaining value = 1 } } }
     $VISIT$ = yes
    }
-   from = { change_variable = { which = lane49_remaining value = -1 } }
+   from = { change_variable = { which = mis_helm_lane_remaining value = -1 } }
   }
  }
 }
-lane49_preview = { star = { lane49_cursor = yes } }
-lane49_commit = {
- save_event_target_as = lane49_dest
- star = { save_event_target_as = lane49_star }
- event_target:lane49_fleet = {
+mis_helm_lane_preview = { star = { mis_helm_lane_cursor = yes } }
+mis_helm_lane_commit = {
+ save_event_target_as = mis_helm_lane_dest
+ star = { save_event_target_as = mis_helm_lane_star }
+ event_target:mis_helm_lane_fleet = {
   if = {
-   limit = { can_access_system = event_target:lane49_dest }
+   limit = { can_access_system = event_target:mis_helm_lane_dest }
    if = { limit = { has_fleet_order = move_to_system_point_order } clear_orders = yes clear_fleet_actions = this }
-   queue_actions = { move_to = event_target:lane49_star }
-   lane49_sent = yes
-   log = "L49 native [This.GetName] -> [event_target:lane49_dest.GetName]"
+   queue_actions = { move_to = event_target:mis_helm_lane_star }
+   mis_helm_lane_sent = yes
+   log = "mis_helm_lane native [This.GetName] -> [event_target:mis_helm_lane_dest.GetName]"
   }
  }
 }

@@ -92,15 +92,23 @@ const char* exchange(Job& j){
     const auto& id=j.request;
     auto msg=R"({"type":"mis.mailbox.request","request_id":")"+id+
         R"(","channel":")"+j.channel+"\"}\n";
-    wchar_t file[MAX_PATH]{};
-    auto count=GetModuleFileNameW(nullptr,file,MAX_PATH);
-    if(!count || count>=MAX_PATH)return "missing-directory";
-    auto root=std::filesystem::path(file).parent_path();
+    std::wstring file(256,L'\0');
+    for(;;){
+        auto count=GetModuleFileNameW(nullptr,file.data(),static_cast<DWORD>(file.size()));
+        if(!count)return "missing-directory";
+        if(count<file.size()){file.resize(count);break;}
+        file.resize(file.size()*2);
+    }
+    namespace fs=std::filesystem;
+    std::error_code ec;
+    auto root=fs::canonical(fs::path(file).parent_path(),ec);
+    if(ec)return "bad-directory";
     for(auto part:{L"mis",L"mailbox"}){
-        root/=part;
-        auto attr=GetFileAttributesW(root.c_str());
-        if(attr==INVALID_FILE_ATTRIBUTES || (attr&FILE_ATTRIBUTE_REPARSE_POINT) ||
-           !(attr&FILE_ATTRIBUTE_DIRECTORY))return "bad-directory";
+        auto next=fs::canonical(root/part,ec);
+        if(ec || !fs::is_directory(next,ec))return "bad-directory";
+        auto rel=next.lexically_relative(root);
+        if(rel.empty() || rel==L"." || *rel.begin()==L"..")return "bad-directory";
+        root=next;
     }
     auto temp=root/(id+".writing"),request=root/(id+".request"),reply=root/(id+".sent");
     if(j.cancel.load())return "cancelled";

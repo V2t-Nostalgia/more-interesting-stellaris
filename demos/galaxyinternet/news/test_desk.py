@@ -5,17 +5,12 @@ import threading
 import unittest
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
-from enable import enable, decision, feed, agency, local_agency
+from enable import enable, feed, agency, local_agency
 from joint import combine
 from service import render
 
 HERE = Path(__file__).resolve().parent
 SAMPLE = HERE.parent / 'base/posts.py'
-ROW = b'[11:05:17][effect_impl.cpp:22746]: [2210.1.1] Log effect, file: '
-POLICY = ROW + b'events/gi_news.txt line: 15. GI_NEWS cautious country=00000000\r\n'
-OPEN = ROW + b'common/decisions/gi_open.txt line: 11. GI_LOCAL_OPEN country=00000000\r\n'
-
-
 class TestDesk(unittest.TestCase):
     def setUp(self):
         ns = {'__name__': 'local', 'args': SimpleNamespace(country=0)}
@@ -25,25 +20,18 @@ class TestDesk(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.box = Path(tmp.name).resolve() / 'game/mis/mailbox'
         self.desk = ns['Desk'](self.box)
-        self.log = self.desk.log
-        self.log.parent.mkdir(parents=True)
-        self.log.write_bytes(POLICY + OPEN)
+        self.box.mkdir(parents=True)
+        (self.box/'gi-0-1-cautious.fact').touch()
 
     def test_sources(self):
-        self.assertIn('GI_LOCAL_OPEN', decision((HERE/'gi_open.txt').read_text('utf8')))
         facts = self.ns['facts']
-        self.assertEqual([x['id'] for x in facts(self.log, 0)], [1, 2])
-        self.log.write_bytes(POLICY + OPEN.replace(b'00000000', b'00000001'))
-        self.assertEqual([x['id'] for x in facts(self.log, 0)], [1])
-        self.assertEqual(facts(self.log, 1), [])
-        self.log.write_bytes(OPEN + POLICY.replace(b'events/', b'other/') + POLICY[:-2])
-        self.assertEqual(facts(self.log, 0), [])
-        self.log.write_bytes(POLICY + OPEN + POLICY.replace(b'cautious', b'proactive'))
-        self.assertEqual([x['value'] for x in facts(self.log, 0)], ['proactive'])
+        self.assertFalse(list(facts(self.box, 1)))
+        self.assertEqual([x['id'] for x in facts(self.box, 0)], [1])
+        self.assertFalse(list(facts(self.box, 0)))
 
     def test_replies(self):
         checked = self.ns['checked']
-        r = dict(session=self.desk.session, request='a'*32, facts=self.ns['facts'](self.log, 0))
+        r = dict(session=self.desk.session, request='a'*32, facts=list(self.ns['facts'](self.box, 0)))
         ok = dict(session=r['session'], request=r['request'], lines=render(r, 'fixture', 'brief'))
         self.assertEqual(checked(r, ok), ok['lines'])
         for update in [dict(session=self.ns['Desk'](self.box).session), dict(request='b'*32),
@@ -59,7 +47,7 @@ class TestDesk(unittest.TestCase):
         return response['lines']
 
     def test_generation_has_no_read_deadline(self):
-        request = dict(session=self.desk.session, request='a' * 32, facts=self.ns['facts'](self.log, 0))
+        request = dict(session=self.desk.session, request='a' * 32, facts=list(self.ns['facts'](self.box, 0)))
         reply = dict(session=request['session'], request=request['request'],
                      lines=render(request, 'fixture', 'brief'))
         client = MagicMock()
@@ -78,7 +66,7 @@ class TestDesk(unittest.TestCase):
 
     def test_prompt_scope(self):
         import json
-        request = dict(session=self.desk.session, request='e' * 32, facts=self.ns['facts'](self.log, 0))
+        request = dict(session=self.desk.session, request='e' * 32, facts=list(self.ns['facts'](self.box, 0)))
         client = MagicMock()
         response = client.getresponse.return_value
         response.status = 200
@@ -96,7 +84,7 @@ class TestDesk(unittest.TestCase):
                 system, user = payload['messages']
                 self.assertNotIn(request['session'], system['content'])
                 self.assertEqual(json.loads(user['content']),
-                                 dict(date='2210年1月1日', first_contact_protocol='谨慎'))
+                                 dict(first_contact_protocol='谨慎'))
 
     def test_empty_and_runner(self):
         self.assertIn('自动', self.desk.poll('a' * 32, 'news.contact')['lines'][1])
@@ -115,14 +103,12 @@ class TestDesk(unittest.TestCase):
                         lines=render(request, 'fixture', 'brief'))
 
         self.ns['exchange'] = delayed
-        self.log.write_bytes(POLICY)
         now = 0
         self.ns['time'] = SimpleNamespace(monotonic=lambda: now)
         flash = self.refresh('a')
         self.assertTrue(started.wait(2))
         now += 86400
         self.assertIn('谨慎', flash[1])
-        self.log.write_bytes(POLICY + OPEN)
         self.assertEqual(self.refresh('b'), flash)
         self.assertEqual(self.refresh('c'), flash)
         finish.set()
@@ -152,7 +138,7 @@ class TestDesk(unittest.TestCase):
         self.ns['exchange'] = out_of_order
         self.assertIn('谨慎', self.refresh('a')[1])
         self.assertTrue(started.wait(2))
-        self.log.write_bytes(POLICY + OPEN + POLICY.replace(b'cautious', b'proactive'))
+        (self.box/'gi-0-2-proactive.fact').touch()
         self.assertIn('积极', self.refresh('b')[1])
         self.assertTrue(self.desk.slots.acquire(timeout=2))
         self.desk.slots.release()
@@ -163,7 +149,7 @@ class TestDesk(unittest.TestCase):
         self.wait_workers()
         self.assertEqual(self.refresh('d'), current)
         self.assertEqual(len(set(calls)), 2)
-        self.log.write_bytes(POLICY + OPEN + POLICY.replace(b'cautious', b'proactive') + POLICY)
+        (self.box/'gi-0-3-cautious.fact').touch()
         self.assertIn('谨慎', self.refresh('e')[1])
         self.wait_workers()
         self.assertIn(calls[2][:6], self.refresh('f')[1])
@@ -187,7 +173,7 @@ class TestDesk(unittest.TestCase):
         self.assertEqual(self.desk.poll('f'*32, 'news.contact')['lines'], story['lines'])
         self.assertEqual(len(calls), 1)
         self.assertEqual(calls[0]['facts'], [flash['fact']])
-        self.assertFalse(self.box.exists())
+        self.assertFalse(list(self.box.iterdir()))
 
     def test_bindings(self):
         controls = feed('gir4_newstext=news.contact\n')

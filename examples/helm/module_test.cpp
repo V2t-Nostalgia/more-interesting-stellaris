@@ -23,11 +23,11 @@ int main() {
     h.scope=[](mis_call*){return ticket;};
     h.effect=[](const mis_word* w,void(*fn)(mis_call*)){
         assert(names.emplace(w->name).second);
-        if(std::string(w->name)=="helm43_take")grant=fn;
+        if(std::string(w->name)=="mis_helm_take")grant=fn;
     };
     h.trigger=[](const mis_word* w,int(*fn)(mis_call*)){
         assert(names.emplace(w->name).second);
-        if(std::string(w->name)=="helm43_selection")observed=fn;
+        if(std::string(w->name)=="mis_helm_selection")observed=fn;
     };
     h.on_world=[](void(*a)(),void(*b)()){enter=a;leave=b;};
     using M=Module<Probe>;

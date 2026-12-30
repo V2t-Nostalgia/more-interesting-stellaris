@@ -9,7 +9,7 @@ int main(){
     auto port=[&](auto& trip,auto seat,unsigned to){
         assert(to==6 && seat.same(a));
         if(++calls==1)return false;
-        trip={seat,to,lane49::State::pending};
+        trip={seat,to,lane::State::pending};
         return true;
     };
     c.flight.seed(a,{-4,0},0,{{3,6,{0,0},{1,0},1,2}});
@@ -24,10 +24,10 @@ int main(){
     c.observe(a,{1,0},6,hint,true);
     assert(c.dispatch(a,port)&&!c.dispatch(a,port)&&calls==2);
     helm::Control k;k.course.keys.enter(true);k.action(helm::forward,true,false);
-    for(auto state:{lane49::State::pending,lane49::State::accepted,lane49::State::transit}){
+    for(auto state:{lane::State::pending,lane::State::accepted,lane::State::transit}){
         c.trip.state=state;assert(!c.arriving(b)&&!c.resume(k,b,true));
     }
-    c.trip.state=lane49::State::arrived;
+    c.trip.state=lane::State::arrived;
     assert(!c.arriving(a)&&!c.arriving({2,7,5,6})&&!c.arriving({3,7,4,6})&&!c.arriving({2,8,4,6}));
     assert(c.arriving(b)&&!c.resume(k,b,true));
     c.attachedAtDestination();c.trip.tail=true;

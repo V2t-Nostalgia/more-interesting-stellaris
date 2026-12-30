@@ -33,7 +33,7 @@ def edition(site, dest):
     (dest / "mis/controls.txt").write_bytes(b"gir4_p0body=news.contact\n")
     (dest / "common/scripted_effects/lin.txt").write_bytes(
         b'gir4_refresh_lin = { mis_refresh_text = { channel = "news.contact" } }\n')
-    for folder, name in (("common/scripted_loc", "gi_country.txt"), ("common/decisions", "gi_open.txt"),
+    for folder, name in ( ("common/decisions", "gi_open.txt"),
                          ("localisation/simp_chinese", "gi_open_l_simp_chinese.yml")):
         (dest / folder).mkdir(parents=True, exist_ok=True)
         shutil.copyfile(here / name, dest / folder / name)

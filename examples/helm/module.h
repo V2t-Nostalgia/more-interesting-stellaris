@@ -9,9 +9,9 @@ namespace helm::module {
 // Example port, linked by the verified delivery. No extra mis_host slots.
 // Subject tickets may only be used during the synchronous callback.
 enum Effect { take, busy, ineligible, record, release, lane_open, lane_blocked, lane_sent, lane_done, lane_begin, lane_cursor };
-inline constexpr const char* effects[]{"helm43_take","helm43_busy","helm43_ineligible",
-                                        "helm43_record","helm43_release","lane49_open","lane49_blocked","lane49_sent","lane49_done","lane49_begin","lane49_cursor"};
-inline constexpr const char* selection="helm43_selection";
+inline constexpr const char* effects[]{"mis_helm_take","mis_helm_busy","mis_helm_ineligible",
+                                        "mis_helm_record","mis_helm_release","mis_helm_lane_open","mis_helm_lane_blocked","mis_helm_lane_sent","mis_helm_lane_done","mis_helm_lane_begin","mis_helm_lane_cursor"};
+inline constexpr const char* selection="mis_helm_selection";
 struct Driver {
     Control control{};
     // A transient interruption must not turn an unfinished click into

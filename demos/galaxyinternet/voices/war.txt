@@ -6,5 +6,5 @@ country_event = {
         is_ai = no
         from = { attacker = { is_same_value = root } }
     }
-    immediate = { log = "GI_NEWS declared country=[Root.GiNews7][Root.GiNews6][Root.GiNews5][Root.GiNews4][Root.GiNews3][Root.GiNews2][Root.GiNews1][Root.GiNews0]" }
+    immediate = { gi_news_fact = { value = "declared" } }
 }

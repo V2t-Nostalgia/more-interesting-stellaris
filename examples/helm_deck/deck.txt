@@ -1,44 +1,44 @@
 deck_drive = {
- potential = { is_scope_type = fleet helm43_can_take = yes }
- allow = { helm43_can_take = yes }
+ potential = { is_scope_type = fleet mis_helm_can_take = yes }
+ allow = { mis_helm_can_take = yes }
  effect = {
   if = {
-   limit = { helm43_can_take = yes }
+   limit = { mis_helm_can_take = yes }
    log = "Deck Take [This.GetName]"
-   from = { set_variable = { which = lane49_index value = 1 } }
+   from = { set_variable = { which = mis_helm_lane_index value = 1 } }
    from = {
     every_owned_fleet = {
-     limit = { has_fleet_flag = helm43_return }
-     remove_fleet_flag = helm43_return
+     limit = { has_fleet_flag = mis_helm_return }
+     remove_fleet_flag = mis_helm_return
     }
    }
-   set_fleet_flag = helm43_return
-   set_fleet_flag = helm43_seated
-   remove_fleet_flag = helm43_session
-   every_owned_ship = { helm43_take = yes }
-   lane49_begin = yes
-   save_event_target_as = lane49_fleet
+   set_fleet_flag = mis_helm_return
+   set_fleet_flag = mis_helm_seated
+   set_fleet_flag = mis_helm_session
+   every_owned_ship = { mis_helm_take = yes }
+   mis_helm_lane_begin = yes
+   save_event_target_as = mis_helm_lane_fleet
    solar_system = {
-    save_event_target_as = lane49_source
-    log = "H11.begin"
+    save_event_target_as = mis_helm_lane_source
+    log = "mis_helm.begin"
     every_neighbor_system = {
-     limit = { has_hyperlane_to = event_target:lane49_source from = { intel_level = { level > none system = prev } } }
-     save_event_target_as = lane49_dest
+     limit = { has_hyperlane_to = event_target:mis_helm_lane_source from = { intel_level = { level > none system = prev } } }
+     save_event_target_as = mis_helm_lane_dest
      if = {
-      limit = { event_target:lane49_fleet = { can_access_system = event_target:lane49_dest } }
-      star = { lane49_open = yes }
-      log = "H11.caption [This.GetName]"
+      limit = { event_target:mis_helm_lane_fleet = { can_access_system = event_target:mis_helm_lane_dest } }
+      star = { mis_helm_lane_open = yes }
+      log = "mis_helm.caption [This.GetName]"
      }
-     else = { star = { lane49_blocked = yes } }
+     else = { star = { mis_helm_lane_blocked = yes } }
     }
-    log = "H11.end"
+    log = "mis_helm.end"
    }
   }
  }
 }
 deck_direct = {
- potential = { is_scope_type = fleet helm43_eligible = yes }
- allow = { helm43_eligible = yes }
+ potential = { is_scope_type = fleet mis_helm_eligible = yes }
+ allow = { mis_helm_eligible = yes }
  effect = {
   log = "Deck Director [This.GetName]"
   owner = { home_planet = { movie_home_open = yes } }

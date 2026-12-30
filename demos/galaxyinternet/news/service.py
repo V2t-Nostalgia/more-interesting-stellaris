@@ -10,7 +10,7 @@ import threading
 import time
 
 PROMPT = """你是银河通讯社记者。用两行简体中文报道本国的首次接触政策。
-第一行以不补零的年月日开头，使用“首次接触协议”和本次选择的中文名称。
+第一行使用“首次接触协议”和本次选择的中文名称。
 第二行报道一项新信息：政策生效后十年内不能再次调整此项政策。不要提及游戏、界面或提示框。
 第二行要写出“十年”，不要重复第一行，不得虚构实际接触、国名、动机或后果。
 每行不超过32个字。只用汉字、数字、空格及中文逗号句号，不用标题、引号、换行标记或代码块。
@@ -19,17 +19,16 @@ PROMPT = """你是银河通讯社记者。用两行简体中文报道本国的�
 
 def render(data, model, style, chat_port=None):
     fact = data['facts'][0]
-    y, m, d = map(int, fact['date'].split('.'))
-    title = {'cautious': '谨慎', 'proactive': '积极'}[fact['value']]
+    title = {'cautious': '谨慎', 'proactive': '积极', 'attack_allowed': '攻击性'}[fact['value']]
     if model == 'fixture':
         ref = data['request'][:6]
         if style == 'brief':
-            return [f'{y}年{m}月{d}日 本国改用{title}首次接触协议。', f'银河新闻快报 第{ref}号']
-        return [f'{y}年{m}月{d}日 外交电讯 {ref}',
+            return [f'本国改用{title}首次接触协议。', f'银河新闻快报 第{ref}号']
+        return [f'外交电讯 {ref}',
                 f'本国首次接触协议已改为“{title}”。']
     if fact['kind'] != 'first_contact_protocol':
         raise ValueError('unsupported topic')
-    prompt = json.dumps(dict(date=f'{y}年{m}月{d}日', first_contact_protocol=title),
+    prompt = json.dumps(dict(first_contact_protocol=title),
                         ensure_ascii=False)
     system = PROMPT + '\n文风为' + style
     if chat_port is None:

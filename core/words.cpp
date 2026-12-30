@@ -433,14 +433,15 @@ bool read(Object* self, void* reader, uint64_t scopes) {
           });
     }
 #ifdef MIS_LANGUAGE_SOURCE
-    if(item.args.valid && item.word->plan)
-        item.args.location=item.word->plugin+" / "+item.word->name+" at "+item.args.location;
-    mis_call loading{{},item.args};
-    if (item.args.valid && item.word->plan &&
-        !sources.record(self,&loading,item.word->plan,item.word->scopes,scopes)) {
-        item.args.valid=false;
-        mis_call call{{},item.args};
-        log_message(&call,(item.word->name + ": invalid synchronous block").c_str());
+    if(item.args.valid && item.word->plan) {
+        const language::RegisteredWord word{item.word,item.word->plugin,item.word->name};
+        item.args.location=word.label()+" at "+item.args.location;
+        mis_call loading{{},item.args};
+        if(!sources.record(self,word,&loading,item.word->plan,item.word->scopes,scopes)) {
+            item.args.valid=false;
+            mis_call call{{},item.args};
+            log_message(&call,(item.word->name + ": invalid synchronous block").c_str());
+        }
     }
 #endif
     // A complete block has been consumed. An invalid trigger must remain false,

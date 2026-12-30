@@ -47,15 +47,27 @@ inline std::filesystem::path game_root(){
 inline std::filesystem::path directory(){
     auto root=game_root();
     if(root.empty())return {};
-    for(auto part:{L"mis",L"mailbox"}){
-        root/=part;
-        auto attr=GetFileAttributesW(root.c_str());
-        if(attr==INVALID_FILE_ATTRIBUTES || (attr&FILE_ATTRIBUTE_REPARSE_POINT) ||
-           !(attr&FILE_ATTRIBUTE_DIRECTORY))return {};
+    namespace fs=std::filesystem;
+    auto box=root/L"mis/mailbox";
+    std::error_code ec;
+    if(!fs::is_directory(box,ec))return {};
+    auto base=fs::canonical(root,ec);
+    if(ec)return {};
+    auto inside=[&](const fs::path& path){
+        auto rel=path.lexically_relative(base);
+        return !rel.empty() && *rel.begin()!=L".." && rel!=L".";
+    };
+    auto install=fs::canonical(box.parent_path(),ec);
+    if(!ec && inside(install)){
+        base=install;
+        auto resolved=fs::canonical(box,ec);
+        if(!ec && inside(resolved))return resolved;
     }
-    return root;
+    std::ofstream(root/"mis.log",std::ios::app)
+        <<"posttext rejected "<<mis::session_input::utf8(box)<<": outside declared directory or unresolved\n";
+    return {};
 }
-enum class Status { missing, invalid, valid };
+enum class Status { missing, invalid, valid, retired };
 Status read_reply(const std::filesystem::path& path,const std::string& id,
                   const std::string& channel,std::string& result){
     HANDLE f=CreateFileW(path.c_str(),GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_DELETE,

@@ -1,1 +1,1 @@
-helm43_slow = { ship_speed_mult = -0.5 }
+mis_helm_slow = { ship_speed_mult = -0.5 }

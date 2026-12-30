@@ -1,1 +1,1 @@
-trigger gi_news_digit country|digit:string
+world_effect gi_news_fact country|value:string

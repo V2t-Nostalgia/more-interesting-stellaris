@@ -40,6 +40,6 @@ python -B demos/galaxyinternet/playset/check_news_feed.py out/plan PIN INSTALLED
 ## 改一篇稿或换一个站
 
 - 林、沈由 voices/voices.py 中的枚举决定发言，列表和引用各复用一个帖子键。更新文字后重建，走一遍滚动、关注、引用和返回。银河动态按本局事实倒排，无事件时保留日常帖。宣战只在本地处理。
-- 本局首次接触协议变动先发快讯。新闻、本地首帖与其引用共用 news.contact。单世界使用一套全新日志和信箱，先启动独立审核的本站新闻服务，再启动该站唯一供稿程序。若已订阅，成稿复用原请求号，保留首封回件。未收到政策通报时显示自动刊登提示。更换采编端见 ../news/AUTHOR.md。玩家阅读无需点击刷新。
+- 本局首次接触协议变动先发快讯。新闻、本地首帖与其引用共用 news.contact。单世界使用一套全新信箱，先启动独立审核的本站新闻服务，再启动该站唯一供稿程序。若已订阅，成稿复用原请求号，保留首封回件。未收到政策通报时显示自动刊登提示。更换采编端见 ../news/AUTHOR.md。玩家阅读无需点击刷新。
 - 夜航灯塔见 ../lantern/README.md。另两家独立作者作品放在 guests/aurora 和 guests/beacon。按 playset/build.py 的站点参数次序选取作者目录。更改本站组合只需改 rebuild.py 末尾列出的作品并重新审核，无需让宿主识别站名、事件或文案。
 - 只验证单站或只想做静图时，直接使用 base/pack.py 和 playset/build.py --static，见本目录 README.md。该路径无需影片、美术依赖、联合装配器或新闻服务。宿主与插件无需导入 demos 目录。

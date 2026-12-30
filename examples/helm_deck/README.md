@@ -5,7 +5,7 @@
 ## 安装
 
 1. 保留 helm 的同步按钮、脚本条件、选船校验和窗口驱动。把 deck.txt 放进 common/button_effects，两份本地化按语言放入 localisation。把 deck.gui.inc 插入宿主 main.gui 的 maingui_flag，与 helm 按钮同级。用这组入口替代 helm_movie 的单独 Director 入口，保留 movie_home_open。坐标按上述窗口舰队面板上沿标定，其他缩放请重新布局。
-2. 每名观察者只持有一个 helm_movie::Viewer 和一份 camera::Look。键盘沿用 viewer.toggle() 请求、原同步 Take、版本回执。原生按钮点击已触发同步 Take，不能再发一次。仅在本机合法上下文中，在原 helm43_take 处理器前调用下例，传入变更前的回执版本。不要用外来船号选船。
+2. 每名观察者只持有一个 helm_movie::Viewer 和一份 camera::Look。键盘沿用 viewer.toggle() 请求、原同步 Take、版本回执。原生按钮点击已触发同步 Take，不能再发一次。仅在本机合法上下文中，在原 mis_helm_take 处理器前调用下例，传入变更前的回执版本。不要用外来船号选船。
 
 ```cpp
 // viewer 是共享观察者。ready 沿用驾驶的地图输入检查。

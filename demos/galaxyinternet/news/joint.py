@@ -2,7 +2,7 @@
 from pathlib import Path
 import shutil,re
 def integrate(site,news):
-    for folder,name in [('common/scripted_loc','gi_country.txt'),('common/decisions','gi_open.txt'),('common/on_actions','contact.txt'),('events','gi_news.txt'),('localisation/simp_chinese','gi_open_l_simp_chinese.yml')]:
+    for folder,name in [('common/decisions','gi_open.txt'),('common/on_actions','contact.txt'),('events','gi_news.txt'),('localisation/simp_chinese','gi_open_l_simp_chinese.yml'),('localisation/english','gi_open_l_english.yml')]:
         dest=site/folder/name
         dest.parent.mkdir(exist_ok=True,parents=True)
         if dest.exists() and dest.read_bytes()!=(news/name).read_bytes():raise ValueError(name)
@@ -33,13 +33,9 @@ def integrate(site,news):
 def combine(peer,news):
     src=(news/'source.py').read_text('utf8')
     report=(news/'responder.py').read_text('utf8')
-    extra=src[src.index('ROW ='):src.index('if __name__')]+report[report.index('COPY ='):report.index('def run(')].replace('def generate(','def dispatch_news(')
+    extra=src+report[report.index('COPY ='):report.index('def run(')].replace('def generate(','def dispatch_news(')
     peer = peer.replace("    args=ap.parse_args()", "    ap.add_argument('--country',type=int)\n    args=ap.parse_args()")
     return peer.replace('from itertools import cycle',extra+'\nfrom itertools import cycle').replace('feeds={','feeds={\n    "news.contact": (0,None),').replace('msg=generate(nonce,ch)','''if ch=="news.contact":
-                log=box.parents[2]/"userdir/logs/game.log"
-                dest=box/"contact.fact"
-                if not dest.exists() and log.is_file() and log.resolve()==log:
-                    export(log,dest,args.country)
                 msg=dispatch_news(nonce,ch,box,args.country)
             else:
                 msg=generate(nonce,ch)''')

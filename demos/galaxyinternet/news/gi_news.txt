@@ -11,11 +11,15 @@ country_event = {
     immediate = {
         if = {
             limit = { has_policy_flag = first_contact_cautious }
-            log = "GI_NEWS cautious country=[Root.GiNews7][Root.GiNews6][Root.GiNews5][Root.GiNews4][Root.GiNews3][Root.GiNews2][Root.GiNews1][Root.GiNews0]"
+            gi_news_fact = { value = "cautious" }
         }
         else_if = {
             limit = { has_policy_flag = first_contact_proactive }
-            log = "GI_NEWS proactive country=[Root.GiNews7][Root.GiNews6][Root.GiNews5][Root.GiNews4][Root.GiNews3][Root.GiNews2][Root.GiNews1][Root.GiNews0]"
+            gi_news_fact = { value = "proactive" }
+        }
+        else_if = {
+            limit = { has_policy_flag = first_contact_attack_allowed }
+            gi_news_fact = { value = "attack_allowed" }
         }
     }
 }

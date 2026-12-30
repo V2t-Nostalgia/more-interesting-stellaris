@@ -18,9 +18,13 @@ using Task=std::shared_ptr<Job>;
 using Controls=std::vector<std::pair<std::string,std::string>>;
 using Audience=bool (*)(mis_ref) noexcept;
 Audience local{};
+using RequestLocal=void(*)(size_t,uint64_t) noexcept;
+RequestLocal retry{};
+uint64_t worldId{};
 std::map<size_t,Controls> works;
 const mis_host* api{};
 struct Item {
+    std::optional<size_t> work;
     std::vector<Task> waiting;
     std::string last, subscription;
     std::optional<mis_ref> audience;
@@ -73,7 +77,8 @@ Task request(const std::string& key){
     CloseHandle(thread);return job;
 }
 // Arm before publishing the request. A closed page needs no polling.
-void start(Item& item,const std::string& key){
+void start(Item& item,const std::string& key,bool explicit_request=false){
+    if(explicit_request && retry && item.work)retry(*item.work,worldId);
     auto root=directory();
     if(root.empty())return;
     if(item.changes==INVALID_HANDLE_VALUE)
@@ -115,15 +120,12 @@ void receive(Item& item,const std::string& key){
         std::string body,tag;
         auto status=read_reply(root/(id+".latest"),id,key,body);
         if(first && status!=Status::valid)status=read_reply(root/(id+".sent"),id,key,body);
-        if(first && status!=Status::valid)return status;
         auto path=root/(id+".audience");
         auto label=read_reply(path,id,key,tag);
+        if(label==Status::valid && tag=="retired")return Status::retired;
+        if(first && status!=Status::valid)return status;
         std::optional<mis_ref> scope;
         if(label==Status::valid){
-            if(tag=="retired"){
-                retired=true;
-                return Status::invalid;
-            }
             uint32_t country{};
             auto end=tag.data()+tag.size();
             auto parsed=std::from_chars(tag.data(),end,country);
@@ -143,7 +145,7 @@ void receive(Item& item,const std::string& key){
         item.audience=scope;
         return Status::valid;
     };
-    if(!item.subscription.empty() && read(item.subscription,false)==Status::invalid){
+    if(!item.subscription.empty() && read(item.subscription,false)!=Status::valid){
         clear_text(item);
         item.subscription.clear();
         item.audience.reset();
@@ -156,8 +158,14 @@ void receive(Item& item,const std::string& key){
         auto status=task->state.load(std::memory_order_acquire)==2
             ?Status::invalid:read(task->request,true);
         if(status==Status::missing)continue;
-        if(status==Status::valid){
-            item.subscription=task->request;
+        if(status==Status::valid || status==Status::retired){
+            // A retired refresh took over at the peer even if this page
+            // never read its first reply. No older route can still be live.
+            if(status==Status::retired){
+                retired=true;
+                item.subscription.clear();
+                item.audience.reset();
+            }else item.subscription=task->request;
             for(size_t i=0;i+1<n;++i)cancel(*item.waiting[i]);
             item.waiting.erase(item.waiting.begin(),item.waiting.begin()+n);
             break;
@@ -178,9 +186,14 @@ void refresh(mis_call* call) noexcept {
         if(found==posts.end())return; // no requests for unseen or undeclared content
         auto& item=found->second;
         receive(item,found->first);
-        start(item,found->first);
+        start(item,found->first,true);
     }catch(...){}
 }
+}
+extern "C" __declspec(dllexport) void control_service(uint64_t id,RequestLocal request_local) noexcept {
+    if(GetCurrentThreadId()!=owner||live)return;
+    worldId=id;
+    retry=request_local;
 }
 // Private companion callbacks. Never retain a window or an engine pointer.
 extern "C" __declspec(dllexport) bool control_load(size_t work,const void* data,size_t size,Audience check) noexcept try {
@@ -200,7 +213,13 @@ extern "C" __declspec(dllexport) const char* control_value(size_t work,unsigned 
         const auto& key=works.at(work)[i].second;
         auto [where,fresh]=posts.try_emplace(key);
         auto& item=where->second;
-        if(fresh)start(item,key);
+        if(fresh){
+            item.work=work;
+            start(item,key,true);
+        }else if(item.work!=work){
+            // A channel-only refresh cannot identify a work in this case.
+            item.work.reset();
+        }
         receive(item,key);
         if(item.placeholder)return "…";
         return item.last.empty()?nullptr:item.last.c_str();
@@ -215,3 +234,11 @@ extern "C" void mis_plugin(const mis_host* h){
     static constexpr mis_word word{"mis_refresh_text","country","channel:string","Refresh a visible local text channel."};
     h->effect(&word,refresh);
 }
+
+// Borrow the current local inbox only during this game-thread callback.
+extern "C" __declspec(dllexport) void control_inbox(mis_ref ref,
+        void (*send)(const wchar_t*, void*), void* data) noexcept try {
+    if(GetCurrentThreadId()!=owner || !live || !local || !local(ref) || !send)return;
+    auto box=mail::directory();
+    if(!box.empty())send(box.c_str(),data);
+}catch(...){}

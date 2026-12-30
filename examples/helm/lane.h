@@ -2,7 +2,7 @@
 #pragma once
 #include "seat.h"
 #include <vector>
-namespace lane49 {
+namespace lane {
 using Seat=helm::Seat;
 struct Exit {
  unsigned from,to;

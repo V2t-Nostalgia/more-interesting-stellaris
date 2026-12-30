@@ -20,36 +20,29 @@ def parse(path):
         raise ValueError("request does not match envelope")
     return nonce,ch
 
+from source import facts
+
 CHANNEL = "news.contact"
 COPY = {
+    "attack_allowed": ("攻击性", "允许攻击未知目标。"),
     "cautious": ("谨慎", "首次接触防御提高 2 点。"),
     "proactive": ("积极", "首次接触速度提高 10%。"),
 }
 
 def report(fact):
-    if fact is None:
+    if not fact:
         return ["银河新闻尚未收到本国政策变更通报。", "有新消息时，请刷新本页。"]
-    match = re.fullmatch(rb"(proactive|cautious) ([0-9]{4})\.([0-9]{1,2})\.([0-9]{1,2})\n", fact)
-    if not match:
-        raise ValueError("invalid contact fact")
-    key, y, m, day = match.groups()
-    if not (1 <= int(m) <= 12 and 1 <= int(day) <= 30):
-        raise ValueError("invalid game date")
-    title, detail = COPY[key.decode()]
-    return [f"{int(y)}年{int(m)}月{int(day)}日　本国调整首次接触协议。", f"即日起采用{title}协议，{detail}"]
+    title, detail = COPY[fact['value']]
+    return [f"本国首次接触协议改为{title}。", detail]
 
+
+first = {}
 def generate(nonce, ch, box, country):
-    path = box / "contact.fact"
-    fact = None
-    if path.exists():
-        meta = path.lstat()
-        if not stat.S_ISREG(meta.st_mode) or meta.st_size > 41 or meta.st_nlink != 1:
-            raise ValueError("unexpected fact file")
-        if type(country) is int and 0 <= country < 0xffffffff:
-            owner, _, body = path.read_bytes().partition(b" ")
-            if owner == f"{country:08x}".encode():
-                fact = body
-    return dict(type="mis.text.response", request_id=nonce, channel=ch, lines=report(fact))
+    for item in facts(box, country):
+        if item['value'] in COPY:
+            first.setdefault((box,country), item)
+    return dict(type="mis.text.response", request_id=nonce, channel=ch,
+                lines=report(first.get((box,country))))
 
 def run(box,stop):
     box=box.absolute()

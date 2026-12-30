@@ -63,7 +63,6 @@ def reader(assets, font, output):
         shutil.copyfile(GI / "firmament/skin.py", work / "skin.py")
         run(work / "skin.py", work / "stream.zip", work / "styled.zip", font, "--still")
         edits = {
-            "common/decisions/gi_open.txt": (enable.decision, "utf8"),
             "mis/controls.txt": (enable.feed, "utf8"),
             "interface/gir4.gui": (enable.local_agency, "utf8"),
             "localisation/simp_chinese/gir4_l_simp_chinese.yml": (enable.agency, "utf-8-sig"),
@@ -76,6 +75,8 @@ def reader(assets, font, output):
                     transform, encoding = edits.pop(rel)
                     data = transform(data.decode(encoding)).encode(encoding)
                 dst.writestr(name, resource(name, data))
+            dst.writestr("galaxyinternet/localisation/english/gir4_l_english.yml",
+                         (GI / "voices/gir4_l_english.yml").read_bytes())
             if edits:
                 raise ValueError(sorted(edits))
         finish(work / "feed.zip", work / "reader.zip")

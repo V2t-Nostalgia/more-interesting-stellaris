@@ -1,10 +1,10 @@
-helm43_eligible = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } num_ships > 0 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } }
-helm43_can_take = { helm43_eligible = yes is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } }
-helm43_ready = {
- helm43_eligible = yes
- has_fleet_flag = helm43_seated
+mis_helm_eligible = { is_scope_type = fleet is_owned_by = from is_controlled_by = from owner = { is_ai = no } num_ships > 0 is_in_combat = no NOT = { has_fleet_order = survey_planet_order } }
+mis_helm_can_take = { mis_helm_eligible = yes is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } }
+mis_helm_ready = {
+ mis_helm_eligible = yes
+ has_fleet_flag = mis_helm_seated
  OR = {
   AND = { is_fleet_idle = yes NOT = { has_fleet_order = move_to_system_point_order } }
-  AND = { has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order }
+  AND = { has_fleet_flag = mis_helm_session has_fleet_order = move_to_system_point_order }
  }
 }

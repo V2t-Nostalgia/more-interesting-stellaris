@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 #include "spatial_native.h"
+#include <algorithm>
 #include <charconv>
 #include <chrono>
 #include <optional>
@@ -179,6 +180,7 @@ class Player {
     movie::Timeline timeline;
     Pose origin{};
     double start{};
+    std::optional<double> playhead;
     bool owned{}, stopping{};
 
     void restore() noexcept {
@@ -199,26 +201,39 @@ public:
         queue.clear();
         index = 0;
         elapsed = 0;
+        playhead.reset();
         timeline.reset();
         stopping = owned;
     }
-    void leave() noexcept {
-        stop();
+    // A different observer must neither inherit nor restore this view.
+    // Keep the keys and the last sampled time until this audience returns.
+    void discard_view() noexcept {
         if (owned) native::discard();
         owned = stopping = false;
+    }
+    void leave() noexcept {
+        stop();
+        discard_view();
     }
     void frame(double now) noexcept {
         if (stopping) restore();
         if (queue.empty()) return;
         if (!owned) {
-            if (!native::acquire(origin)) { stop(); return; }
+            Pose current{};
+            if (!native::acquire(current)) { stop(); return; }
+            // The provider saves a fresh restore point on every acquisition.
+            // The first arc still interpolates from its original opening.
+            if (!playhead) origin = current;
             owned = true;
-            start = now;
+            start = now - playhead.value_or(0);
         }
         Pose pose{};
         bool done{};
         if (sample(now, pose, done) &&
-            native::apply(pose) && !done) return;
+            native::apply(pose) && !done) {
+            playhead = now - start;
+            return;
+        }
         stop();
         restore();
     }
@@ -235,8 +250,14 @@ class Playlist {
     struct Entry { Work work; Player shots; bool retiring{}; };
     std::list<Entry> pending;
     std::map<Work,Sources> saved;
+
+    auto first_local() const noexcept {
+        return std::find_if(pending.begin(), pending.end(), [](const Entry& entry) {
+            return native::local(entry.work.audience);
+        });
+    }
 public:
-    bool busy() const noexcept { return !pending.empty(); }
+    bool busy() const noexcept { return first_local() != pending.end(); }
     Sources& subjects(const Work& work) { return saved[work]; }
     const Sources& read(const Work& work) const noexcept {
         static const Sources empty{};
@@ -266,14 +287,22 @@ public:
         }
     }
     void leave() noexcept {
-        if (busy()) pending.front().shots.leave();
+        if (!pending.empty()) pending.front().shots.leave();
         pending.clear();
         saved.clear();
     }
     void frame(double now) noexcept {
-        if (!busy()) return;
+        if (pending.empty()) return;
+        auto next = first_local();
+        if (next != pending.begin()) {
+            auto& previous = pending.front();
+            previous.shots.discard_view();
+            if (previous.retiring) pending.pop_front();
+            if (next == pending.end()) return;
+            // Only the head can own the view. Preserve FIFO within each audience.
+            pending.splice(pending.begin(), pending, next);
+        }
         auto& head = pending.front();
-        if (!native::local(head.work.audience)) { leave(); return; }
         head.shots.frame(now);
         if (!head.shots.busy()) {
             if (!head.retiring) saved.erase(head.work);
@@ -302,9 +331,8 @@ inline void stop(mis_call* call) {
 }
 inline void remember(mis_call* call, Subject Sources::*field) {
     local_request(call, [&](const Work& work) {
-        Subject value{};
-        if (Sources::capture(*api, call, value)) player.subjects(work).*field = value;
-        else api->log(call, "camera: current scope is not a visible spatial subject");
+        if (!Sources::capture(*api, call, player.subjects(work).*field))
+            api->log(call, "camera: saved subject cleared because the current scope is unavailable or invisible");
     });
 }
 inline void enqueue(mis_call* call) {

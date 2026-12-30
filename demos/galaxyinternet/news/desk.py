@@ -1,35 +1,8 @@
 # SPDX-License-Identifier: MIT
-"""Included by enable.py in the trusted joint peer (ROW and report live there)."""
+"""Included by enable.py in the trusted joint peer (facts and report live there)."""
 import http.client
 import secrets
 from queue import Empty, Queue
-
-OPENED = re.compile(
-    rb"\[\d\d:\d\d:\d\d\]\[effect_impl\.cpp:\d+\]: "
-    rb"\[([0-9]{4}\.[0-9]{1,2}\.[0-9]{1,2})\] Log effect, file: "
-    rb"common/decisions/gi_open\.txt line: [0-9]+\. GI_LOCAL_OPEN country=([0-9a-f]{8})\r?\n"
-)
-
-
-def facts(log, country):
-    if not log.is_file() or log.resolve() != log:
-        return []
-    items = []
-    with log.open('rb') as stream:
-        for index, row in enumerate(stream, 1):
-            match = ROW.fullmatch(row)
-            if domestic(match, country):
-                items = [dict(id=index, date=match[1].decode(), source='on_policy_changed',
-                              kind='first_contact_protocol', value=match[2].decode())]
-            elif len(items) == 1 and domestic(opened := OPENED.fullmatch(row), country):
-                items.append(dict(id=index, date=opened[1].decode(), source='gi_open_network',
-                                  kind='owned_planet_decision', value='open'))
-    for item in items:
-        y, m, d = map(int, item['date'].split('.'))
-        if not (1 <= m <= 12 and 1 <= d <= 30):
-            raise ValueError('date')
-    return items
-
 
 def exchange(request):
     conn = http.client.HTTPConnection('127.0.0.1', 18748, timeout=.4)
@@ -63,9 +36,8 @@ def checked(request, reply):
     fact = request['facts'][0]
     title = COPY[fact['value']][0]
     other = '积极' if title == '谨慎' else '谨慎'
-    y, m, d = map(int, fact['date'].split('.'))
     text = ''.join(lines)
-    if f'{y}年{m}月{d}日' not in text or '首次接触' not in text or title not in text or other in text:
+    if '首次接触' not in text or title not in text or other in text:
         raise ValueError('policy')
     return lines
 
@@ -75,10 +47,9 @@ class Desk:
 
     def __init__(self, box):
         self.country = args.country
-        self.log = box.parents[2] / 'userdir/logs/game.log'
+        self.box = box
         self.session = secrets.token_hex(16)
         self.current = None
-        self.seen_size = None
         self.items = []
         self.policy = None
         self.result = None
@@ -113,18 +84,19 @@ class Desk:
                 pass
         if self.story:
             return self.story
-        y, m, d = map(int, policy['date'].split('.'))
         title = COPY[policy['value']][0]
-        return [f'快讯  {y}年{m}月{d}日', f'本国首次接触协议改为{title}。']
+        return [f'银河通讯社 · 快讯', f'本国首次接触协议改为{title}。']
+
+    def read_changes(self):
+        items = [f for f in facts(self.box, self.country) if f['value'] in COPY]
+        return items[-1:] or self.items
 
     def tick(self):
         """Call from the joint loop even when there are no visible controls."""
         try:
-            size = self.log.stat().st_size
-            if size != self.seen_size:
-                self.items = facts(self.log, self.country)
-                self.seen_size = size
-        except (OSError, ValueError):
+            self.items = self.read_changes()
+        except OSError as error:
+            print(error, file=sys.stderr)
             return None
         if not self.items:
             return None

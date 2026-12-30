@@ -77,10 +77,6 @@ def check(out, root):
         raise ValueError(controls)
     box = root / "GAME/mis/mailbox"
     box.mkdir(parents=True)
-    log = root / "userdir/logs/game.log"
-    log.parent.mkdir(parents=True)
-    row = b"[03:21:09][effect_impl.cpp:1]: [2242.2.30] Log effect, file: events/gi_news.txt line: 14. GI_NEWS cautious country=00000000\n"
-    log.write_bytes(row.replace(b"gi_news", b"other"))
     with ExitStack() as stack:
         main = stack.enter_context(peer(out / "responder.py", box))
         # Leave an unowned request present through every main-site poll.
@@ -88,18 +84,16 @@ def check(out, root):
             b'{"type":"mis.text.request","request_id":"' + b'0'*32 + b'","channel":"other"}\n')
         guest = stack.enter_context(peer(out / "tideport.py", box))
         cases = [(LIN, "到站啦"), (SHEN, "刚交班"), (NEWS, "尚未收到"), (PORT, "03 号"),
-                 (LIN, "回家了"), (NEWS, "2242年2月30日"), (PORT, "改停 07"),
+                 (LIN, "回家了"), (NEWS, "谨慎"), (PORT, "改停 07"),
                  (SHEN, "发芽"), (NEWS, "谨慎"), (PORT, "已靠泊")]
         for i, (channel, expected) in enumerate(cases, 1):
             if i == 6:
-                log.write_bytes(row)
+                (box/'gi-0-1-cautious.fact').touch()
             if i == 9:
-                log.write_bytes(row.replace(b"cautious", b"proactive"))
+                (box/'gi-0-2-proactive.fact').touch()
             lines = ask(box, i, channel)
             if expected not in "".join(lines):
                 raise ValueError(lines)
-    if (box / "contact.fact").read_bytes() != b"00000000 cautious 2242.2.30\n":
-        raise ValueError("wrong first fact")
     if len(list(box.glob("*.sent"))) != len(cases):
         raise ValueError("unexpected reply")
     for proc in (main, guest):

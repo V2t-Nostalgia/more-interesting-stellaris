@@ -5,7 +5,7 @@ import sys
 
 
 def enable(peer):
-    start = peer.index('                log=box.parents[2]')
+    start = peer.index('                msg=dispatch_news')
     end = peer.index('            else:\n                msg=generate(nonce,ch)', start)
     peer = peer[:start] + '''                msg = desk.poll(nonce, ch)
 ''' + peer[end:]
@@ -38,13 +38,6 @@ def enable(peer):
     result = peer.replace('def run(box,stop):', code + '\n\ndef run(box,stop):')
     compile(result, 'responder.py', 'exec')
     return result
-
-
-def decision(script):
-    anchor = '        owner = { country_event = { id = gir4.1 } }'
-    if script.count(anchor) != 1 or 'GI_LOCAL_OPEN' in script:
-        raise ValueError('expected original gi_open decision')
-    return script.replace(anchor, '        log = "GI_LOCAL_OPEN country=[Owner.GiNews7][Owner.GiNews6][Owner.GiNews5][Owner.GiNews4][Owner.GiNews3][Owner.GiNews2][Owner.GiNews1][Owner.GiNews0]"\n' + anchor)
 
 
 def feed(controls):
@@ -104,13 +97,10 @@ def agency(text):
 if __name__ == '__main__':
     root = Path(sys.argv[1])
     peer = root / 'responder.py'
-    event = root / 'site/common/decisions/gi_open.txt'
     controls = root / 'site/mis/controls.txt'
     bindings = feed(controls.read_text('utf8'))
     program = enable(peer.read_text('utf8'))
-    script = decision(event.read_text('utf8'))
     loc = root / 'site/localisation/simp_chinese/gir4_l_simp_chinese.yml'
     loc.write_bytes(agency(loc.read_text('utf-8-sig')).encode('utf-8-sig'))
     controls.write_bytes(bindings.encode())
     peer.write_bytes(program.encode())
-    event.write_bytes(script.encode())

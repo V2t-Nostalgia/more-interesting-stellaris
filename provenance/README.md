@@ -731,3 +731,7 @@ Manifest SHA-256 27b374f127aadfe45567606885dfca96a30d626fa18e35794685d1c35f0e951
 M-144 to M-149 R1 on 967ad00. R29 integration of package ownership, standalone movie exports, request ordering, media ownership, script dispatch and numbered ballots. Includes the corresponding R29 public dependencies and work from M-119, M-120 and M-126 R2. The native provider remains separate. 622 manifest entries.
 Input SHA-256 bdbb337cb9504502002d48c7fb59d2e59c74c7e2a4b9f20f36037cb51613e231
 Manifest SHA-256 6600bef8494055b4869bd0891d4040de4f9352733bcb441c63c9d8dc7c8bce44
+
+M-160 to M-165 R1, R30 on b01bd60. Integrated registered script identity, independent camera queues, per-work installation, news facts and mailbox recovery. Updated Helm examples and synchronized shared author sources. The two game-specific providers and adaptation materials remain outside this source snapshot. 623 manifest entries.
+Public input SHA-256 cefc5cefffc6b6e0ef82333516894081456346ae5452e3595749702f3f156a7d
+Manifest SHA-256 3367260c266bdf1791a7125c578f91b65a184aad9cd0970d3671a156304977c8

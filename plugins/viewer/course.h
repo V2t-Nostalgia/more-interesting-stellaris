@@ -31,6 +31,9 @@ struct Course {
     TurnRamp ramp;
     mis::input::Held keys;
     bool launched=false, pending=false, slowed=false;
+    // Only a synchronized effect confirms the modifier.
+    bool speedPending=false;
+    void speedReceipt(bool active) { slowed=active; speedPending=false; }
     unsigned previous=0;
     Button outstanding=Button::none;
     bool tapped=false;
@@ -81,6 +84,7 @@ struct Course {
             if (!point || serial==previous) return Button::none;
             pending=false;
         }
+        if (speedPending) return Button::none;
         const auto held=keys.down;
         const auto turn=held & (left|right);
         ramp.observe((held & brake) || turn==(left|right) ? 0u : turn);
@@ -89,12 +93,10 @@ struct Course {
             auto tap=pop();
             if (tap==brake) {
                 if (!point || slowed) continue;
-                slowed=true;
                 return Button::slow;
             }
             if (tap==forward) {
                 if (!idle && !slowed && tick-issued<36) continue;
-                slowed=false;
                 tapped=true;
                 return issue(Button::launch,0,serial,tick);
             }
@@ -105,7 +107,6 @@ struct Course {
         }
         if (held & brake) {
             if (point && !slowed && !(held & forward)) {
-                slowed=true;
                 return Button::slow;
             }
             return Button::none;
@@ -117,7 +118,6 @@ struct Course {
         const bool steer=turn && ramp.due(tick-issued);
         if (turn && !resume && !steer) return Button::none;
         if (!idle && !(point && (resume || renew || steer))) return Button::none;
-        if (resume) slowed=false;
         if (!launched || resume || !turn) return issue(Button::launch,0,serial,tick);
         return issue(turn==left ? Button::port : Button::starboard,turn,serial,tick);
     }

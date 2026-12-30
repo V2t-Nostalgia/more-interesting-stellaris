@@ -1,5 +1,5 @@
 ambient_object = {
- name = "helm43_marker"
+ name = "mis_helm_marker"
  entity = "empty_section_entity"
  selectable = no
  show_name = no

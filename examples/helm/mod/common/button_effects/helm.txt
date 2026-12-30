@@ -1,954 +1,954 @@
-helm43_Take = {
+mis_helm_button_take = {
  potential = { is_scope_type = fleet }
- allow = { is_scope_type = fleet helm43_selection = yes }
+ allow = { is_scope_type = fleet mis_helm_selection = yes }
  effect = {
   if = {
-   limit = { helm43_can_take = yes }
-   from = { set_variable = { which = lane49_index value = 1 } }
+   limit = { mis_helm_can_take = yes }
+   from = { set_variable = { which = mis_helm_lane_index value = 1 } }
    from = {
     every_owned_fleet = {
-     limit = { has_fleet_flag = helm43_return }
-     remove_fleet_flag = helm43_return
+     limit = { has_fleet_flag = mis_helm_return }
+     remove_fleet_flag = mis_helm_return
     }
    }
-   set_fleet_flag = helm43_return
-   set_fleet_flag = helm43_seated
-   set_fleet_flag = helm43_session
-   every_owned_ship = { helm43_take = yes }
-   lane49_begin = yes
-   save_event_target_as = lane49_fleet
+   set_fleet_flag = mis_helm_return
+   set_fleet_flag = mis_helm_seated
+   set_fleet_flag = mis_helm_session
+   every_owned_ship = { mis_helm_take = yes }
+   mis_helm_lane_begin = yes
+   save_event_target_as = mis_helm_lane_fleet
    solar_system = {
-    save_event_target_as = lane49_source
-    log = "H11.begin"
+    save_event_target_as = mis_helm_lane_source
+    log = "mis_helm.begin"
     every_neighbor_system = {
-     limit = { has_hyperlane_to = event_target:lane49_source from = { intel_level = { level > none system = prev } } }
-     save_event_target_as = lane49_dest
+     limit = { has_hyperlane_to = event_target:mis_helm_lane_source from = { intel_level = { level > none system = prev } } }
+     save_event_target_as = mis_helm_lane_dest
      if = {
-      limit = { event_target:lane49_fleet = { can_access_system = event_target:lane49_dest } }
-      star = { lane49_open = yes }
-      log = "H11.caption [This.GetName]"
+      limit = { event_target:mis_helm_lane_fleet = { can_access_system = event_target:mis_helm_lane_dest } }
+      star = { mis_helm_lane_open = yes }
+      log = "mis_helm.caption [This.GetName]"
      }
-     else = { star = { lane49_blocked = yes } }
+     else = { star = { mis_helm_lane_blocked = yes } }
     }
-    log = "H11.end"
+    log = "mis_helm.end"
    }
 
-   log = "H43 Take [This.GetName]"
+   log = "mis_helm Take [This.GetName]"
   }
   else_if = {
-   limit = { helm43_eligible = yes }
-   helm43_busy = yes
+   limit = { mis_helm_eligible = yes }
+   mis_helm_busy = yes
   }
-  else = { helm43_ineligible = yes }
+  else = { mis_helm_ineligible = yes }
  }
 }
-helm43_Move_0 = {
+mis_helm_button_move_0 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 180 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 180 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 180 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 180 [This.GetName]" }
   }
  }
 }
-helm43_Move_1 = {
+mis_helm_button_move_1 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 185 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 185 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 185 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 185 [This.GetName]" }
   }
  }
 }
-helm43_Move_2 = {
+mis_helm_button_move_2 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 190 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 190 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 190 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 190 [This.GetName]" }
   }
  }
 }
-helm43_Move_3 = {
+mis_helm_button_move_3 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 195 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 195 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 195 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 195 [This.GetName]" }
   }
  }
 }
-helm43_Move_4 = {
+mis_helm_button_move_4 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 200 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 200 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 200 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 200 [This.GetName]" }
   }
  }
 }
-helm43_Move_5 = {
+mis_helm_button_move_5 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 205 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 205 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 205 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 205 [This.GetName]" }
   }
  }
 }
-helm43_Move_6 = {
+mis_helm_button_move_6 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 210 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 210 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 210 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 210 [This.GetName]" }
   }
  }
 }
-helm43_Move_7 = {
+mis_helm_button_move_7 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 215 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 215 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 215 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 215 [This.GetName]" }
   }
  }
 }
-helm43_Move_8 = {
+mis_helm_button_move_8 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 220 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 220 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 220 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 220 [This.GetName]" }
   }
  }
 }
-helm43_Move_9 = {
+mis_helm_button_move_9 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 225 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 225 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 225 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 225 [This.GetName]" }
   }
  }
 }
-helm43_Move_10 = {
+mis_helm_button_move_10 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 230 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 230 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 230 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 230 [This.GetName]" }
   }
  }
 }
-helm43_Move_11 = {
+mis_helm_button_move_11 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 235 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 235 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 235 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 235 [This.GetName]" }
   }
  }
 }
-helm43_Move_12 = {
+mis_helm_button_move_12 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 240 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 240 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 240 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 240 [This.GetName]" }
   }
  }
 }
-helm43_Move_13 = {
+mis_helm_button_move_13 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 245 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 245 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 245 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 245 [This.GetName]" }
   }
  }
 }
-helm43_Move_14 = {
+mis_helm_button_move_14 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 250 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 250 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 250 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 250 [This.GetName]" }
   }
  }
 }
-helm43_Move_15 = {
+mis_helm_button_move_15 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 255 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 255 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 255 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 255 [This.GetName]" }
   }
  }
 }
-helm43_Move_16 = {
+mis_helm_button_move_16 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 260 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 260 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 260 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 260 [This.GetName]" }
   }
  }
 }
-helm43_Move_17 = {
+mis_helm_button_move_17 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 265 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 265 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 265 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 265 [This.GetName]" }
   }
  }
 }
-helm43_Move_18 = {
+mis_helm_button_move_18 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 270 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 270 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 270 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 270 [This.GetName]" }
   }
  }
 }
-helm43_Move_19 = {
+mis_helm_button_move_19 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 275 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 275 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 275 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 275 [This.GetName]" }
   }
  }
 }
-helm43_Move_20 = {
+mis_helm_button_move_20 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 280 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 280 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 280 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 280 [This.GetName]" }
   }
  }
 }
-helm43_Move_21 = {
+mis_helm_button_move_21 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 285 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 285 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 285 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 285 [This.GetName]" }
   }
  }
 }
-helm43_Move_22 = {
+mis_helm_button_move_22 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 290 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 290 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 290 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 290 [This.GetName]" }
   }
  }
 }
-helm43_Move_23 = {
+mis_helm_button_move_23 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 295 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 295 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 295 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 295 [This.GetName]" }
   }
  }
 }
-helm43_Move_24 = {
+mis_helm_button_move_24 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 300 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 300 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 300 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 300 [This.GetName]" }
   }
  }
 }
-helm43_Move_25 = {
+mis_helm_button_move_25 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 305 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 305 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 305 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 305 [This.GetName]" }
   }
  }
 }
-helm43_Move_26 = {
+mis_helm_button_move_26 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 310 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 310 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 310 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 310 [This.GetName]" }
   }
  }
 }
-helm43_Move_27 = {
+mis_helm_button_move_27 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 315 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 315 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 315 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 315 [This.GetName]" }
   }
  }
 }
-helm43_Move_28 = {
+mis_helm_button_move_28 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 320 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 320 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 320 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 320 [This.GetName]" }
   }
  }
 }
-helm43_Move_29 = {
+mis_helm_button_move_29 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 325 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 325 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 325 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 325 [This.GetName]" }
   }
  }
 }
-helm43_Move_30 = {
+mis_helm_button_move_30 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 330 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 330 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 330 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 330 [This.GetName]" }
   }
  }
 }
-helm43_Move_31 = {
+mis_helm_button_move_31 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 335 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 335 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 335 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 335 [This.GetName]" }
   }
  }
 }
-helm43_Move_32 = {
+mis_helm_button_move_32 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 340 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 340 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 340 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 340 [This.GetName]" }
   }
  }
 }
-helm43_Move_33 = {
+mis_helm_button_move_33 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 345 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 345 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 345 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 345 [This.GetName]" }
   }
  }
 }
-helm43_Move_34 = {
+mis_helm_button_move_34 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 350 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 350 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 350 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 350 [This.GetName]" }
   }
  }
 }
-helm43_Move_35 = {
+mis_helm_button_move_35 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 355 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 355 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 355 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 355 [This.GetName]" }
   }
  }
 }
-helm43_Move_36 = {
+mis_helm_button_move_36 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 0 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 0 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 0 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 0 [This.GetName]" }
   }
  }
 }
-helm43_Move_37 = {
+mis_helm_button_move_37 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 5 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 5 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 5 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 5 [This.GetName]" }
   }
  }
 }
-helm43_Move_38 = {
+mis_helm_button_move_38 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 10 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 10 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 10 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 10 [This.GetName]" }
   }
  }
 }
-helm43_Move_39 = {
+mis_helm_button_move_39 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 15 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 15 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 15 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 15 [This.GetName]" }
   }
  }
 }
-helm43_Move_40 = {
+mis_helm_button_move_40 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 20 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 20 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 20 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 20 [This.GetName]" }
   }
  }
 }
-helm43_Move_41 = {
+mis_helm_button_move_41 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 25 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 25 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 25 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 25 [This.GetName]" }
   }
  }
 }
-helm43_Move_42 = {
+mis_helm_button_move_42 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 30 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 30 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 30 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 30 [This.GetName]" }
   }
  }
 }
-helm43_Move_43 = {
+mis_helm_button_move_43 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 35 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 35 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 35 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 35 [This.GetName]" }
   }
  }
 }
-helm43_Move_44 = {
+mis_helm_button_move_44 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 40 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 40 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 40 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 40 [This.GetName]" }
   }
  }
 }
-helm43_Move_45 = {
+mis_helm_button_move_45 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 45 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 45 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 45 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 45 [This.GetName]" }
   }
  }
 }
-helm43_Move_46 = {
+mis_helm_button_move_46 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 50 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 50 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 50 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 50 [This.GetName]" }
   }
  }
 }
-helm43_Move_47 = {
+mis_helm_button_move_47 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 55 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 55 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 55 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 55 [This.GetName]" }
   }
  }
 }
-helm43_Move_48 = {
+mis_helm_button_move_48 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 60 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 60 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 60 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 60 [This.GetName]" }
   }
  }
 }
-helm43_Move_49 = {
+mis_helm_button_move_49 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 65 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 65 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 65 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 65 [This.GetName]" }
   }
  }
 }
-helm43_Move_50 = {
+mis_helm_button_move_50 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 70 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 70 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 70 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 70 [This.GetName]" }
   }
  }
 }
-helm43_Move_51 = {
+mis_helm_button_move_51 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 75 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 75 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 75 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 75 [This.GetName]" }
   }
  }
 }
-helm43_Move_52 = {
+mis_helm_button_move_52 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 80 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 80 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 80 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 80 [This.GetName]" }
   }
  }
 }
-helm43_Move_53 = {
+mis_helm_button_move_53 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 85 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 85 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 85 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 85 [This.GetName]" }
   }
  }
 }
-helm43_Move_54 = {
+mis_helm_button_move_54 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 90 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 90 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 90 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 90 [This.GetName]" }
   }
  }
 }
-helm43_Move_55 = {
+mis_helm_button_move_55 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 95 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 95 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 95 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 95 [This.GetName]" }
   }
  }
 }
-helm43_Move_56 = {
+mis_helm_button_move_56 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 100 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 100 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 100 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 100 [This.GetName]" }
   }
  }
 }
-helm43_Move_57 = {
+mis_helm_button_move_57 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 105 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 105 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 105 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 105 [This.GetName]" }
   }
  }
 }
-helm43_Move_58 = {
+mis_helm_button_move_58 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 110 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 110 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 110 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 110 [This.GetName]" }
   }
  }
 }
-helm43_Move_59 = {
+mis_helm_button_move_59 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 115 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 115 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 115 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 115 [This.GetName]" }
   }
  }
 }
-helm43_Move_60 = {
+mis_helm_button_move_60 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 120 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 120 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 120 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 120 [This.GetName]" }
   }
  }
 }
-helm43_Move_61 = {
+mis_helm_button_move_61 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 125 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 125 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 125 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 125 [This.GetName]" }
   }
  }
 }
-helm43_Move_62 = {
+mis_helm_button_move_62 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 130 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 130 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 130 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 130 [This.GetName]" }
   }
  }
 }
-helm43_Move_63 = {
+mis_helm_button_move_63 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 135 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 135 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 135 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 135 [This.GetName]" }
   }
  }
 }
-helm43_Move_64 = {
+mis_helm_button_move_64 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 140 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 140 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 140 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 140 [This.GetName]" }
   }
  }
 }
-helm43_Move_65 = {
+mis_helm_button_move_65 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 145 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 145 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 145 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 145 [This.GetName]" }
   }
  }
 }
-helm43_Move_66 = {
+mis_helm_button_move_66 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 150 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 150 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 150 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 150 [This.GetName]" }
   }
  }
 }
-helm43_Move_67 = {
+mis_helm_button_move_67 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 155 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 155 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 155 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 155 [This.GetName]" }
   }
  }
 }
-helm43_Move_68 = {
+mis_helm_button_move_68 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 160 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 160 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 160 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 160 [This.GetName]" }
   }
  }
 }
-helm43_Move_69 = {
+mis_helm_button_move_69 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 165 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 165 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 165 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 165 [This.GetName]" }
   }
  }
 }
-helm43_Move_70 = {
+mis_helm_button_move_70 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 170 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 170 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 170 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 170 [This.GetName]" }
   }
  }
 }
-helm43_Move_71 = {
+mis_helm_button_move_71 = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   helm43_move = { ANGLE = 175 }
-   if = { limit = { exists = event_target:helm43_goal } log = "H43 Launch angle 175 [This.GetName]" }
+   limit = { mis_helm_ready = yes }
+   mis_helm_move = { ANGLE = 175 }
+   if = { limit = { exists = event_target:mis_helm_goal } log = "mis_helm Launch angle 175 [This.GetName]" }
   }
  }
 }
-helm43_Slow = {
+mis_helm_button_slow = {
  potential = { is_scope_type = fleet }
- allow = { helm43_eligible = yes has_fleet_flag = helm43_seated has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order }
+ allow = { mis_helm_eligible = yes has_fleet_flag = mis_helm_seated has_fleet_flag = mis_helm_session has_fleet_order = move_to_system_point_order }
  effect = {
   if = {
-   limit = { helm43_eligible = yes has_fleet_flag = helm43_seated has_fleet_flag = helm43_session has_fleet_order = move_to_system_point_order NOT = { has_modifier = helm43_slow } }
-   add_modifier = { modifier = helm43_slow days = 6 } log = "H43 Slow [This.GetName]"
+   limit = { mis_helm_eligible = yes has_fleet_flag = mis_helm_seated has_fleet_flag = mis_helm_session has_fleet_order = move_to_system_point_order NOT = { has_modifier = mis_helm_slow } }
+   add_modifier = { modifier = mis_helm_slow days = 6 } log = "mis_helm Slow [This.GetName]"
   }
  }
 }
-helm43_Resume = {
+mis_helm_button_resume = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes has_fleet_flag = helm43_session }
+ allow = { mis_helm_ready = yes has_fleet_flag = mis_helm_session }
  effect = {
   if = {
-   limit = { helm43_ready = yes has_fleet_flag = helm43_session }
+   limit = { mis_helm_ready = yes has_fleet_flag = mis_helm_session }
    if = {
-    limit = { has_modifier = helm43_slow }
-    remove_modifier = helm43_slow
-    log = "H43 Resume [This.GetName]"
+    limit = { has_modifier = mis_helm_slow }
+    remove_modifier = mis_helm_slow
+    log = "mis_helm Resume [This.GetName]"
    }
-   else = { log = "H43 NoSlow [This.GetName]" }
+   else = { log = "mis_helm NoSlow [This.GetName]" }
   }
  }
 }
-helm43_Leave = {
+mis_helm_button_leave = {
  # This can be the country after Esc. Only the issuing country's last
  # successful Take designates a return fleet. Never use a local UI trigger.
  potential = { always = yes }
- allow = { from = { is_ai = no any_owned_fleet = { has_fleet_flag = helm43_return } } }
+ allow = { from = { is_ai = no any_owned_fleet = { has_fleet_flag = mis_helm_return } } }
  effect = {
   from = {
    every_owned_fleet = {
-    limit = { has_fleet_flag = helm43_return }
+    limit = { has_fleet_flag = mis_helm_return }
     if = {
-     limit = { exists = event_target:helm43_return_candidate }
-     save_event_target_as = helm43_return_ambiguous
+     limit = { exists = event_target:mis_helm_return_candidate }
+     save_event_target_as = mis_helm_return_ambiguous
     }
-    save_event_target_as = helm43_return_candidate
+    save_event_target_as = mis_helm_return_candidate
    }
   }
   if = {
    limit = {
-    exists = event_target:helm43_return_candidate
-    NOT = { exists = event_target:helm43_return_ambiguous }
+    exists = event_target:mis_helm_return_candidate
+    NOT = { exists = event_target:mis_helm_return_ambiguous }
    }
-   event_target:helm43_return_candidate = {
+   event_target:mis_helm_return_candidate = {
     if = {
-     limit = { helm43_eligible = yes has_fleet_flag = helm43_seated }
-     if = { limit = { has_modifier = helm43_slow } remove_modifier = helm43_slow }
-     remove_fleet_flag = helm43_session
-     remove_fleet_flag = helm43_seated
-     remove_fleet_flag = helm43_return
-     helm43_release = yes
-     log = "H43 Leave [This.GetName]"
+     limit = { mis_helm_eligible = yes has_fleet_flag = mis_helm_seated }
+     if = { limit = { has_modifier = mis_helm_slow } remove_modifier = mis_helm_slow }
+     remove_fleet_flag = mis_helm_session
+     remove_fleet_flag = mis_helm_seated
+     remove_fleet_flag = mis_helm_return
+     mis_helm_release = yes
+     log = "mis_helm Leave [This.GetName]"
     }
    }
   }
  }
 }
-lane49_First = {
+mis_helm_lane_button_first = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   from = { set_variable = { which = lane49_index value = 1 } }
-   lane49_walk = { START = 1 VISIT = lane49_preview }
+   limit = { mis_helm_ready = yes }
+   from = { set_variable = { which = mis_helm_lane_index value = 1 } }
+   mis_helm_lane_walk = { START = 1 VISIT = mis_helm_lane_preview }
   }
  }
 }
-lane49_Next = {
+mis_helm_lane_button_next = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   from = { change_variable = { which = lane49_index value = 1 } }
-   lane49_walk = { START = lane49_index VISIT = lane49_preview }
+   limit = { mis_helm_ready = yes }
+   from = { change_variable = { which = mis_helm_lane_index value = 1 } }
+   mis_helm_lane_walk = { START = mis_helm_lane_index VISIT = mis_helm_lane_preview }
   }
  }
 }
-lane49_Go = {
+mis_helm_lane_button_go = {
  potential = { is_scope_type = fleet }
- allow = { helm43_ready = yes }
+ allow = { mis_helm_ready = yes }
  effect = {
   if = {
-   limit = { helm43_ready = yes }
-   lane49_walk = { START = lane49_index VISIT = lane49_commit }
+   limit = { mis_helm_ready = yes }
+   mis_helm_lane_walk = { START = mis_helm_lane_index VISIT = mis_helm_lane_commit }
   }
-  lane49_done = yes
+  mis_helm_lane_done = yes
  }
 }
-lane49_Scan = {
+mis_helm_lane_button_scan = {
  potential = { is_scope_type = fleet }
- allow = { helm43_eligible = yes has_fleet_flag = helm43_seated }
+ allow = { mis_helm_eligible = yes has_fleet_flag = mis_helm_seated }
  effect = {
   if = {
-   limit = { helm43_eligible = yes has_fleet_flag = helm43_seated }
-   lane49_begin = yes
-   save_event_target_as = lane49_fleet
+   limit = { mis_helm_eligible = yes has_fleet_flag = mis_helm_seated }
+   mis_helm_lane_begin = yes
+   save_event_target_as = mis_helm_lane_fleet
    solar_system = {
-    save_event_target_as = lane49_source
-    log = "H11.begin"
+    save_event_target_as = mis_helm_lane_source
+    log = "mis_helm.begin"
     every_neighbor_system = {
-     limit = { has_hyperlane_to = event_target:lane49_source from = { intel_level = { level > none system = prev } } }
-     save_event_target_as = lane49_dest
+     limit = { has_hyperlane_to = event_target:mis_helm_lane_source from = { intel_level = { level > none system = prev } } }
+     save_event_target_as = mis_helm_lane_dest
      if = {
-      limit = { event_target:lane49_fleet = { can_access_system = event_target:lane49_dest } }
-      star = { lane49_open = yes }
-      log = "H11.caption [This.GetName]"
+      limit = { event_target:mis_helm_lane_fleet = { can_access_system = event_target:mis_helm_lane_dest } }
+      star = { mis_helm_lane_open = yes }
+      log = "mis_helm.caption [This.GetName]"
      }
-     else = { star = { lane49_blocked = yes } }
+     else = { star = { mis_helm_lane_blocked = yes } }
     }
-    log = "H11.end"
+    log = "mis_helm.end"
    }
   }
  }

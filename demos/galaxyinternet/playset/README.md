@@ -61,7 +61,7 @@
        python -I -B demos/galaxyinternet/playset/verify.py out/both HASH
        python -I -B demos/galaxyinternet/playset/verify.py out/both HASH --installed PRIVATE/mod
 
-3. 仅由可信启动器按玩家批准的条目使用固定 Python 解释器和独立参数，替换 {mailbox} 为本局新建的私有信箱绝对路径。沿用[主站的日志与信箱布局](../base/README.md)。每个程序单独持有标准输入，退出时关闭。撤掉一家后停止其供稿、撤掉其包和旧目录，再使用新配置冷启动。
+3. 仅由可信启动器按玩家批准的条目使用固定 Python 解释器和独立参数，替换 {mailbox} 为本局新建的私有信箱绝对路径。沿用[主站的信箱布局](../base/README.md)。每个程序单独持有标准输入，退出时关闭。撤掉一家后停止其供稿、撤掉其包和旧目录，再使用新配置冷启动。
 4. 纯离线自测可运行下行。测试用临时夹具，不运行作者程序。
 
        python -I -B demos/galaxyinternet/playset/test_build.py out/gi -v

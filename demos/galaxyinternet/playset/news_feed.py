@@ -18,7 +18,6 @@ def compose(source, joint, output):
     code = mount.peer(enable.enable(joint.read_text(encoding="utf8")))
     compile(code, "responder.py", "exec")
     edits = {
-        "common/decisions/gi_open.txt": (enable.decision, "utf8"),
         "mis/controls.txt": (enable.feed, "utf8"),
         "interface/gir4.gui": (enable.local_agency, "utf8"),
         "localisation/simp_chinese/gir4_l_simp_chinese.yml": (enable.agency, "utf-8-sig"),
@@ -40,6 +39,8 @@ def compose(source, joint, output):
                     transform, encoding = edits.pop(rel)
                     data = transform(data.decode(encoding)).encode(encoding)
                 out.writestr(name, mount.resource(name, data))
+            out.writestr("galaxyinternet/localisation/english/gir4_l_english.yml",
+                         (GI / "voices/gir4_l_english.yml").read_bytes())
             if edits:
                 raise ValueError(sorted(edits))
         finish(ready, stage / "base-media.zip")
