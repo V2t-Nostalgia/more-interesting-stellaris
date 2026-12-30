@@ -727,3 +727,7 @@ Manifest SHA-256 8f79c03d5b0694200977a6c7836859b6aba5052c10030e63530fcfe04deefa8
 M-038 R26 and M-090 R3 on 86e4e7e. Helm author notes for F8 takeover with overlapping windows. Single-player test of the packaged adapter. Native implementation separate. 620 manifest entries.
 Input SHA-256 54cd928f809f45cf63ba1fe4cd3da741badf019375f29362e8a694a57bacd708
 Manifest SHA-256 27b374f127aadfe45567606885dfca96a30d626fa18e35794685d1c35f0e9516
+
+M-144 to M-149 R1 on 967ad00. R29 integration of package ownership, standalone movie exports, request ordering, media ownership, script dispatch and numbered ballots. Includes the corresponding R29 public dependencies and work from M-119, M-120 and M-126 R2. The native provider remains separate. 622 manifest entries.
+Input SHA-256 bdbb337cb9504502002d48c7fb59d2e59c74c7e2a4b9f20f36037cb51613e231
+Manifest SHA-256 6600bef8494055b4869bd0891d4040de4f9352733bcb441c63c9d8dc7c8bce44

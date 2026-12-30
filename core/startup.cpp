@@ -7,6 +7,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "profile.h"
 #include "sources.h"
+#include "resources.h"
 #include "words.h"
 #include "services.h"
 #include <windows.h>
@@ -100,7 +101,7 @@ bool load_plugins(const Inputs& input) {
     for(const auto& p:input.packages){
         bool committed=false;
         if(!admit(p.entry,p.declarations,p.image,&committed) || !committed){
-            diagnostic(("disabled capability "+p.capability+": admission or binding failed").c_str());
+            diagnostic((session_input::utf8(p.path)+" disabled capability "+p.capability+": admission or binding failed").c_str());
             continue;
         }
         anchor::loaded(p.image);
@@ -116,7 +117,10 @@ bool retry_startup_stop() noexcept {
 }
 
 void diagnostic(const char* message) {
-    std::ofstream(root / "mis.log", std::ios::app) << message << '\n';
+    std::string line(message);
+    for(auto& c:line)if(c=='\n'||c=='\r')c=' ';
+    std::ofstream out(root / "mis.log", std::ios::app);
+    if(!(out << line << std::endl))OutputDebugStringA((line+"\n").c_str());
 }
 
 extern "C" __declspec(dllexport) void mis_start() noexcept {
@@ -124,24 +128,38 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
     static bool attempted=false;
     if(attempted)return;
     attempted=true;
-    wchar_t path[MAX_PATH];
-    DWORD size = GetModuleFileNameW(nullptr, path, MAX_PATH);
-    if (!size || size >= MAX_PATH) return;
+    fs::path path;
     try {
-        root = fs::path(path).parent_path();
-        engine = verify(path);
+        path=session_input::module_path(nullptr);
+        root=path.parent_path();
+        engine=verify(path);
+    } catch (const std::exception& e) {
+        if(path.empty()){
+            diagnostic(("MIS disabled: locate executable: "+std::string(e.what())).c_str());
+            return;
+        }
+        try {
+            auto sha=session_input::sha256(path);
+            diagnostic(("MIS disabled: "+session_input::utf8(path)+" SHA-256 "+sha+
+                " profile mis/profiles/"+sha+".json: "+e.what()+
+                ". This version of MIS does not support this game version.").c_str());
+        } catch (const std::exception& error) {
+            diagnostic(("MIS disabled: "+session_input::utf8(path)+" profile verification: "+
+                e.what()+"; "+error.what()).c_str());
+        }
+        return;
     } catch (...) {
-        diagnostic("MIS disabled: no matching profile");
+        diagnostic("MIS disabled: unexpected exception during profile verification");
         return;
     }
     try {
         auto selected=select_packages();
-        if(!selected){services::close_admission();diagnostic("MIS inactive: no valid selection");return;}
+        if(!selected){services::close_admission();return;}
         const auto& input=*selected;
         const bool scripts=std::any_of(input.packages.begin(),input.packages.end(),
             [](const Package& p){return !p.declarations.empty();});
         if(!sources.prepare(input)){abort_startup("MIS disabled: provider preparation failed");return;}
-        if(scripts && !planet_start::prepare()){abort_startup("MIS disabled: script source unavailable");return;}
+        if(!planet_start::prepare(scripts)){abort_startup("MIS disabled: session or word source unavailable");return;}
         (void)host();
         if(!load_plugins(input)){abort_startup("MIS disabled: no admitted capabilities");return;}
         script_words=finish_plugins();
@@ -153,9 +171,7 @@ extern "C" __declspec(dllexport) void mis_start() noexcept {
             swap_load(after_templates,engine.template_load);
             abort_startup("MIS disabled: provider subscription failed");return;
         }
-        // A surviving world-only plugin still uses the prepared shared source
-        // when every script publisher was rejected. Only register committed words.
-        planet_start::admitted=scripts;
+        planet_start::admitted=true;
     } catch (...) {
         abort_startup("MIS disabled: plugin initialization failed");
     }

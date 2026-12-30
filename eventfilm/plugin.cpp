@@ -5,28 +5,32 @@
 #include "player.h"
 #include <windows.h>
 #include <cstring>
-#include <string_view>
 #include <memory>
 #include <map>
 #include <utility>
 
 extern "C" __declspec(dllexport) const char* mis_film_catalog_path() noexcept { return "mis/event_media"; }
-extern "C" __declspec(dllexport) const char* mis_film_stream_path() noexcept { return "mis/event_videos"; }
-extern "C" __declspec(dllexport) const char* mis_film_extension() noexcept { return ".mjf"; }
 
 namespace {
 using namespace media39;
 mis_host api{};
 mis::files::OpenRange reader{};
 DWORD owner{};
-mis_event_media_catalog* catalog{};
+using WorkName=const char* (*)(size_t) noexcept;
+WorkName work_name{};
+using Catalog=std::unique_ptr<mis_event_media_catalog,decltype(&mis_event_media_release)>;
+std::map<size_t,Catalog> catalogs;
+std::string scoped(size_t work,const char* path){
+    return "mis/"+std::to_string(work)+"/"+path;
+}
 bool active{},busy{};
 uint64_t highest{};
 bool fetch(const char* path,Bytes& bytes){
     return api.read_file(path,[](const void* p,size_t n,void* dst){
+        if(!n)return;
         auto src=static_cast<const unsigned char*>(p);
         static_cast<Bytes*>(dst)->assign(src,src+n);
-    },&bytes) && !bytes.empty();
+    },&bytes);
 }
 mis_status list(void*,const char* dir,mis_resource_path_callback cb,void* ctx){
     return api.list(dir,cb,ctx)?MIS_STATUS_OK:MIS_STATUS_RESOURCE_ERROR;
@@ -48,6 +52,7 @@ struct Stream {
     uint64_t last{};
     uint32_t width{},height{};
     const char* selected{};
+    const char* resource{};
     void close_image(){
         if(surface)api.close_surface(std::exchange(surface,nullptr));
     }
@@ -56,19 +61,22 @@ struct Stream {
         close_image();
         selected=nullptr;
     }
-    void start(const char* key,float gain){
+    void start(const char* key,float gain,size_t work){
+        auto found=catalogs.find(work);
+        if(found==catalogs.end())return;
+        auto catalog=found->second.get();
         for(size_t i=0;i<mis_event_media_count(catalog);++i){
             mis_event_media_entry item{};
             if(mis_event_media_get(catalog,i,&item)!=MIS_STATUS_OK || strcmp(key,item.picture_key))continue;
-            std::string_view path(item.resource_path);
-            const std::string_view dir=mis_film_stream_path();
-            if(!path.starts_with(dir)||path.size()<=dir.size()||path[dir.size()]!='/'||
-               !path.ends_with(mis_film_extension()))return;
+            resource=item.resource_path;
             Range data{};
-            if(!reader || !reader(item.resource_path,&data))return;
+            if(!reader || !reader(scoped(work,resource).c_str(),&data)){
+                report("Mod {} {}:{} cannot open movie {} through the mounted reader",work_name(work),item.source_file,item.source_line,resource);
+                return;
+            }
 
             last=UINT64_MAX;
-            player=open(data,item.loop!=0,gain,width,height);
+            player=open(data,resource,item.loop!=0,gain,width,height);
             if(player)selected=item.picture_key;
             return;
         }
@@ -84,7 +92,10 @@ struct Stream {
         }
         if(last==f.pts_us)return;
         close_image();
-        if(!api.present(selected,width,height,f.rgba,&surface) || !surface){clear();return;}
+        if(!api.present(selected,width,height,f.rgba,&surface) || !surface){
+            report("{} {}x{}: host could not present surface for {}",resource,width,height,selected);
+            clear();return;
+        }
         last=f.pts_us;
         visible(player);
     }
@@ -93,7 +104,7 @@ std::map<uint64_t,Stream> streams;
 void end(){
     active=false;
     streams.clear();
-    if(catalog)mis_event_media_release(std::exchange(catalog,nullptr));
+    catalogs.clear();
     highest=0;
 }
 void begin(){
@@ -101,8 +112,16 @@ void begin(){
     mis_resource_provider provider{1,sizeof(provider),nullptr,list,read,release};
     mis_event_media_error error{};
     try {
-        active=mis_event_media_scan(&provider,mis_film_catalog_path(),&catalog,&error)==MIS_STATUS_OK;
-    }catch(...){end();}
+        for(size_t i=0;work_name && work_name(i);++i){
+            mis_event_media_catalog* catalog{};
+            auto dir=scoped(i,mis_film_catalog_path());
+            if(mis_event_media_scan(&provider,dir.c_str(),&catalog,&error)!=MIS_STATUS_OK)continue;
+            Catalog owned(catalog,mis_event_media_release);
+            catalogs.emplace(i,std::move(owned));
+        }
+        active=!catalogs.empty();
+        if(!active)report("{}: {}",mis_film_catalog_path(),error.message);
+    }catch(...){report("{}: catalog construction failed",mis_film_catalog_path());end();}
 }
 
 }
@@ -113,16 +132,19 @@ extern "C" void mis_plugin(const mis_host* h){
     api=*h;
     api.on_world(begin,end);
 }
-extern "C" __declspec(dllexport) void mis_film_reader(mis::files::OpenRange fn) noexcept {
-    if(!reader)reader=fn;
+extern "C" __declspec(dllexport) void mis_film_reader(mis::files::OpenRange fn,WorkName names) noexcept {
+    if(!reader){reader=fn;work_name=names;}
 }
 // Match only the definition of this native event_picture. Reject ambiguous aliases.
 // The returned catalog string is borrowed until the world ends.
 using Lookup=const void* (*)(const char*) noexcept;
-extern "C" __declspec(dllexport) const char* mis_film_match(const void* definition,Lookup lookup) noexcept {
+extern "C" __declspec(dllexport) const char* mis_film_match(const void* definition,Lookup lookup,size_t work) noexcept {
     if(owner!=GetCurrentThreadId() || busy || !active || !definition || !lookup)return nullptr;
     busy=true;
     struct Reset {~Reset(){busy=false;}} reset;
+    auto found=catalogs.find(work);
+    if(found==catalogs.end())return nullptr;
+    auto catalog=found->second.get();
     const char* result=nullptr;
     for(size_t i=0;i<mis_event_media_count(catalog);++i){
         mis_event_media_entry item{};
@@ -136,7 +158,7 @@ extern "C" __declspec(dllexport) const char* mis_film_match(const void* definiti
 }
 // Private delivery only. Null key withdraws synchronously before loss.
 // A serial belongs to one continuously visible, authorized sprite cohort.
-extern "C" __declspec(dllexport) bool mis_film_frame(const char* key,uint64_t serial,float gain) noexcept {
+extern "C" __declspec(dllexport) bool mis_film_frame(const char* key,uint64_t serial,float gain,size_t work) noexcept {
     if(owner!=GetCurrentThreadId() || busy)return false;
     busy=true;
     struct Reset {~Reset(){busy=false;}} reset;
@@ -146,7 +168,7 @@ extern "C" __declspec(dllexport) bool mis_film_frame(const char* key,uint64_t se
             else streams.clear();
             return true;
         }
-        if(!active || !*key || !serial || !(gain>=0 && gain<=1)){
+        if(!active || !*key || !serial){
             streams.erase(serial);
             return true;
         }
@@ -155,7 +177,7 @@ extern "C" __declspec(dllexport) bool mis_film_frame(const char* key,uint64_t se
             if(serial<=highest)return true;
             highest=serial;
             it=streams.try_emplace(serial).first;
-            it->second.start(key,gain);
+            it->second.start(key,gain,work);
         }
         auto& stream=it->second;
         if(!stream.selected || strcmp(key,stream.selected))streams.erase(it);

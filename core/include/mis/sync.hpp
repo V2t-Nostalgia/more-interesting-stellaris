@@ -15,6 +15,9 @@ struct mis_sync_v1_api {
     int (*play)(mis_call*);
     int (*arm)(mis_call*);
     int (*take)(mis_call*);
+    // Use the same synchronized occurrence id at both ends. Zero is the legacy slot.
+    int (*arm_instance)(mis_call*,uint64_t);
+    int (*take_instance)(mis_call*,uint64_t);
 };
 using mis_sync_entry = void (*)(const mis_host*,const mis_sync_v1_api*);
 namespace mis {

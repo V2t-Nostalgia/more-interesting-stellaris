@@ -3,22 +3,47 @@
 import argparse, json, os, re, stat, sys, threading, time
 from pathlib import Path
 
+def log(*args, **kwargs):
+    try:
+        print(*args, **kwargs)
+    except OSError:
+        pass  # A full log volume must not stop other channels.
+
+
+def skipped(path, error):
+    if isinstance(error, OSError):
+        reason = f"cannot access {error.filename!r}, errno {error.errno}"
+        if getattr(error, 'winerror', None):
+            reason += f", Windows error {error.winerror}"
+    else:
+        reason = " ".join(str(error).splitlines())
+    log(f"Local news: skipped {path.name} ({type(error).__name__}: {reason})",
+        file=sys.stderr, flush=True)
+
+
 def encode(obj):
     return (json.dumps(obj,ensure_ascii=False,separators=(',',':'))+'\n').encode()
 
+def request_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("ambiguous request fields")
+    return fields
+
+
 def parse(path):
-    meta=path.lstat()
-    if not stat.S_ISREG(meta.st_mode) or meta.st_size>256 or meta.st_nlink!=1:
+    meta = path.lstat()
+    if not stat.S_ISREG(meta.st_mode) or meta.st_nlink != 1:
         raise ValueError("unexpected request file")
-    raw=path.read_bytes()
-    req=json.loads(raw)
-    nonce=path.stem
-    ch=req['channel']
-    if not re.fullmatch('[0-9a-f]{32}',nonce) or not re.fullmatch('[a-z0-9_.-]{1,48}',ch):
+    req = json.loads(path.read_bytes(), object_pairs_hook=request_fields)
+    nonce = path.stem
+    ch = req['channel']
+    if not re.fullmatch('[0-9a-f]{32}', nonce) or not re.fullmatch('[a-z0-9_.-]+', ch):
         raise ValueError("invalid request fields")
-    if raw!=encode(dict(type="mis.text.request",request_id=nonce,channel=ch)):
+    if req != dict(type="mis.text.request", request_id=nonce, channel=ch):
         raise ValueError("request does not match envelope")
-    return nonce,ch
+    return nonce, ch
+
 
 ROW = re.compile(
     rb"\[\d\d:\d\d:\d\d\]\[effect_impl\.cpp:\d+\]: "
@@ -71,26 +96,31 @@ import json, os, re, tempfile
 from pathlib import Path
 
 def publish(box, nonce, channel, lines):
-    if not re.fullmatch('[0-9a-f]{32}', nonce) or not re.fullmatch('[a-z0-9_.-]{1,48}',channel):
+    try:
+        write_update(box, nonce, channel, lines)
+    except (OSError, ValueError, KeyError, TypeError, RecursionError) as error:
+        skipped(box / (nonce + '.latest'), error)
+
+
+def write_update(box, nonce, channel, lines, suffix=".latest"):
+    if not re.fullmatch('[0-9a-f]{32}', nonce):
         raise ValueError('route')
     if not isinstance(lines,list) or not 1 <= len(lines) <= 2:
         raise ValueError('lines')
     for line in lines:
-        if not isinstance(line,str) or not line.strip() or len(line.encode())>192 or any(
+        if not isinstance(line,str) or not line.strip() or any(
                 ord(c)<32 or ord(c)==127 or c in '"\\[]§$'+'{}|' for c in line):
             raise ValueError('line')
     box=Path(box)
-    req=dict(type='mis.text.request',request_id=nonce,channel=channel)
-    def packet(m):
-        return (json.dumps(m,ensure_ascii=False,separators=(',',':'))+'\n').encode()
-    path=box/(nonce+'.request')
-    if path.is_symlink() or path.read_bytes()!=packet(req):
-        raise ValueError('request')
+    path = box / (nonce + '.request')
+    if parse(path) != (nonce, channel):
+        raise ValueError("changed request")
+    reply = dict(type='mis.text.response', request_id=nonce, channel=channel, lines=lines)
     with tempfile.NamedTemporaryFile(dir=box,delete=False) as f:
         tmp=Path(f.name)
-        f.write(packet(dict(req,type='mis.text.response',lines=lines)))
+        f.write(encode(reply))
     try:
-        os.replace(tmp,box/(nonce+'.latest'))
+        os.replace(tmp,box/(nonce+suffix))
     finally:
         tmp.unlink(missing_ok=True)
 
@@ -115,7 +145,7 @@ def checked(request, reply):
     lines = reply['lines']
     if not isinstance(lines, list) or len(lines) != 2 or not all(
         isinstance(s, str) and s.strip() and re.fullmatch(
-            r'[\u4e00-\u9fff0-9A-Za-z ，。！？、：《》“”‘’（）·％%+.-]{1,32}', s)
+            r'[\u4e00-\u9fff0-9A-Za-z ，。！？、：《》“”‘’（）·％%+.-]+', s)
         for s in lines
     ):
         raise ValueError('plain text')
@@ -151,7 +181,7 @@ class Desk:
         try:
             result.put(checked(request, exchange(request)))
         except (OSError, ValueError, RecursionError) as error:
-            print('news fallback', type(error).__name__, file=sys.stderr, flush=True)
+            log('news fallback', type(error).__name__, file=sys.stderr, flush=True)
         finally:
             self.slots.release()
 
@@ -166,7 +196,7 @@ class Desk:
         if self.result is None and self.slots.acquire(False):
             self.result = Queue(1)
             request = dict(session=self.session, request=nonce, facts=[policy])
-            print(json.dumps(request), flush=True)
+            log(json.dumps(request), flush=True)
             threading.Thread(target=self.write, args=(request, self.result), daemon=True).start()
         elif self.result is not None and self.story is None:
             try:
@@ -229,8 +259,8 @@ DECLARATION = re.compile(
 )
 
 
-def events(stream, policy_row, country):
-    for index, row in enumerate(stream, 1):
+def events(stream, policy_row, country, offset=0):
+    for index, row in enumerate(stream, offset + 1):
         if match := policy_row.fullmatch(row):
             source, kind, value = 'on_policy_changed', 'first_contact_protocol', match[2].decode()
         elif match := DECLARATION.fullmatch(row):
@@ -263,6 +293,8 @@ def bulletin(history):
 class LocalDesk(Desk):
     def __init__(self, box):
         super().__init__(box)
+        self.history = []
+        self.row = 0
         self.cards = bulletin([])
         self.routes = {}
 
@@ -275,14 +307,25 @@ class LocalDesk(Desk):
     def read_changes(self):
         if not self.log.is_file() or self.log.resolve() != self.log:
             return []
-        from collections import deque
         with self.log.open("rb") as stream:
             if os.fstat(stream.fileno()).st_size < self.start:
-                self.start = 0
+                self.start = self.row = 0
+                self.history.clear()
+                self.policy = self.current = self.story = self.result = None
             stream.seek(self.start)
-            history = list(deque(events(stream, ROW, self.country), maxlen=3))
-        self.cards = bulletin(history)
-        return history[-1:]
+            def complete_rows():
+                for row in stream:
+                    if not row.endswith(b"\n"):
+                        break  # Retry the incomplete record on the next append.
+                    self.row += 1
+                    self.start += len(row)
+                    yield row
+
+            for fact in events(complete_rows(), ROW, self.country, self.row):
+                self.history.append(fact)
+                del self.history[:-3]
+        self.cards = bulletin(self.history)
+        return self.history[-1:]
 
     def edition(self, nonce, items):
         if items and items[0]['kind'] == 'war':
@@ -293,22 +336,22 @@ class LocalDesk(Desk):
 
 
 def reassign(box, desk, news_nonce, country, start):
-    # Keep the existing subscriptions. Replace their visible text and discard
-    # the entire old queue so late workers can never update the new desk.
-    args.country, args.start = country, start
-    fresh = LocalDesk(box)
-    fresh.routes = desk.routes.copy()
+    # Never reuse a route for another audience, even for its first edition.
     if news_nonce:
-        publish(box, news_nonce, 'news.contact', fresh.poll(news_nonce, 'news.contact')['lines'])
-    for key, nonce in fresh.routes.items():
-        publish(box, nonce, key, fresh.cards.get(key, ['暂无本局动态。']))
-    return fresh
+        desk.routes['news.contact'] = news_nonce
+    for key, nonce in desk.routes.items():
+        try:
+            write_update(box, nonce, key, ['retired'], '.audience')
+        except (OSError, ValueError, KeyError, TypeError, RecursionError) as error:
+            skipped(box / (nonce + '.audience'), error)
+    args.country, args.start = country, start
+    return LocalDesk(box)
 
 
 changes = Queue()
 
 
-def run(box,stop):
+def run(box,stop,prior=None):
     box=box.absolute()
     if not box.is_dir() or box.resolve()!=box:
         raise ValueError("expected a private local inbox")
@@ -316,10 +359,17 @@ def run(box,stop):
     feeds.update({key:(0,None) for key in desk.cards})
     news_nonce = None
     pending={}
+    rejected=set()
+    if prior is not None:
+        import msvcrt
+        with os.fdopen(msvcrt.open_osfhandle(prior, os.O_RDONLY), 'rb') as snapshot:
+            snapshot.seek(0)
+            rejected.update(box / (line.strip().decode('ascii') + '.request') for line in snapshot)
     while not stop.wait(.04):
         while not changes.empty():
             pending.clear()
             desk = reassign(box, desk, news_nonce, *changes.get_nowait())
+            news_nonce = None
         update = desk.tick()
         if stop.is_set() or not changes.empty():
             continue
@@ -328,42 +378,59 @@ def run(box,stop):
                 if key in desk.routes:
                     publish(box, desk.routes[key], key, lines)
         if update:
-            print(json.dumps(dict(source='local-template', edition=update, subscription=news_nonce,
+            log(json.dumps(dict(source='local-template', edition=update, subscription=news_nonce,
                                   at=time.perf_counter_ns()), ensure_ascii=False), flush=True)
             if news_nonce:
                 publish(box, news_nonce, update['channel'], update['lines'])
 
         for p in box.glob("*.request"):
-            out=p.with_suffix('.sent')
-            if out.exists() or p in pending:continue
+            if stop.is_set():
+                return
+            if p in pending or p in rejected:
+                continue
             try:
-                nonce,ch=parse(p)
-            except (OSError, ValueError, KeyError, TypeError):
-                continue
-            if ch not in feeds:
-                continue
-            received=time.monotonic_ns()
-            pending[p]=(received,nonce,ch)
+                if p.with_suffix('.sent').exists():
+                    continue
+                nonce, ch = parse(p)
+                if ch not in feeds:
+                    raise ValueError(f"unknown channel {ch}")
+                pending[p] = (time.monotonic_ns(), nonce, ch)
+            except (OSError, ValueError, KeyError, TypeError, RecursionError) as error:
+                rejected.add(p)
+                skipped(p, error)
         for p,(received,nonce,ch) in list(pending.items()):
+            if stop.is_set():
+                return
             if time.monotonic_ns()-received < feeds[ch][0]*1e9:continue
+            del pending[p]
             out=p.with_suffix('.sent')
-            if parse(p)!=(nonce,ch):raise ValueError("changed request")
-            if ch=="news.contact":
-                news_nonce = nonce
-                msg = desk.poll(nonce, ch)
-            else:
-                if ch in ('lin.departure','shen.watch') or ch in desk.cards:
-                    desk.routes[ch] = nonce
-                if ch in desk.cards:
+            try:
+                if parse(p)!=(nonce,ch):raise ValueError("changed request")
+                if ch=="news.contact":
+                    msg = desk.poll(nonce, ch)
+                elif ch in desk.cards:
                     msg = dict(type="mis.text.response", request_id=nonce, channel=ch, lines=desk.cards[ch])
                 else:
                     msg=generate(nonce,ch)
-            del pending[p]
-            tmp=p.with_suffix(".pending")
-            with tmp.open('xb') as f:f.write(encode(msg))
-            if out.exists():raise FileExistsError(out)
-            tmp.rename(out)
-            print(json.dumps(dict(pid=os.getpid(),received=received,published=time.monotonic_ns(),
+                if desk.country is not None:
+                    write_update(box, nonce, ch, [str(desk.country)], '.audience')
+                tmp=p.with_suffix(".pending")
+                with tmp.open('xb') as f:f.write(encode(msg))
+                if out.exists():raise FileExistsError(out)
+                tmp.rename(out)
+            except (OSError, ValueError, KeyError, TypeError, RecursionError) as error:
+                rejected.add(p)
+                skipped(p, error)
+                continue
+            # posttext assigns the low half on the owner thread before
+            # publication. Directory enumeration and reply order are unrelated.
+            if ch == 'news.contact':
+                if news_nonce is None or nonce[16:] > news_nonce[16:]:
+                    news_nonce = nonce
+            elif ch in ('lin.departure', 'shen.watch') or ch in desk.cards:
+                if ch not in desk.routes or nonce[16:] > desk.routes[ch][16:]:
+                    desk.routes[ch] = nonce
+            log(json.dumps(dict(pid=os.getpid(),received=received,published=time.monotonic_ns(),
                              id=nonce,channel=ch,lines=msg["lines"]),ensure_ascii=False),flush=True)
 
 if __name__=="__main__":
@@ -373,16 +440,21 @@ if __name__=="__main__":
     ap.add_argument('--log',type=Path,required=True)
     ap.add_argument('--country',type=int)
     ap.add_argument('--start',type=int)
+    ap.add_argument('--prior',type=int)
     args=ap.parse_args()
     stop=threading.Event()
     if args.until_eof:
         def watch():
             try:
                 for line in sys.stdin.buffer:
-                    country, start = map(int, line.split())
+                    try:
+                        country, start = map(int, line.split())
+                    except ValueError as error:
+                        skipped(Path("audience"), error)
+                        continue
                     changes.put((country, start))
             finally:
                 stop.set()
         threading.Thread(target=watch,daemon=True).start()
-    try:run(args.inbox,stop)
+    try:run(args.inbox,stop,args.prior)
     except KeyboardInterrupt:pass

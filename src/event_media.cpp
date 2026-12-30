@@ -1,5 +1,31 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "mis/event_media.h"
+#include "player.h"
+
+#include <windows.h>
+#include <filesystem>
+#include <fstream>
+#include <mutex>
+
+// The script logger requires a live mis_call. Film workers have none.
+void media39::log_line(std::string message) noexcept try {
+    static std::mutex lock;
+    std::lock_guard guard(lock);
+    std::wstring exe(MAX_PATH,L'\0');
+    for(;;){
+        DWORD n=GetModuleFileNameW(nullptr,exe.data(),DWORD(exe.size()));
+        if(!n)return;
+        if(n<exe.size()){exe.resize(n);break;}
+        exe.resize(exe.size()*2);
+    }
+    for(char& c:message)if(c=='\r'||c=='\n')c=' ';
+    auto path=std::filesystem::path(exe).parent_path()/L"mis.log";
+    if(!(std::ofstream(path,std::ios::app)<<"eventfilm "<<message<<'\n'))
+        OutputDebugStringA(("eventfilm "+message+"\n").c_str());
+}catch(...){}
+
+extern "C" __declspec(dllexport) const char* mis_film_stream_path() noexcept { return "mis/event_videos"; }
+extern "C" __declspec(dllexport) const char* mis_film_extension() noexcept { return ".mjf"; }
 
 #include <algorithm>
 #include <cctype>
@@ -157,13 +183,6 @@ ParsedEntry parse_line(std::string_view raw, const std::string& file, uint32_t l
     return entry;
 }
 
-std::string error_message(const ParseFailure& failure) {
-    char buffer[512]{};
-    std::snprintf(buffer, sizeof(buffer), "%s:%u: %s", failure.file.c_str(),
-                  failure.line, failure.what());
-    return buffer;
-}
-
 void set_error(mis_event_media_error* error, mis_status status, const std::string& message) {
     if (error == nullptr) {
         return;
@@ -220,10 +239,11 @@ extern "C" MIS_API mis_status mis_event_media_scan(
             const mis_status read_status = provider->read(
                 provider->context, path.c_str(), &data, &size, &allocation);
             if (read_status != MIS_STATUS_OK) {
-                set_error(out_error, read_status, path + ": resource read failed");
-                return read_status;
+                media39::report("{}: cannot read mapping file, skipping it",path);
+                continue;
             }
-            const std::string contents(reinterpret_cast<const char*>(data), size);
+            std::string contents;
+            if(size)contents.assign(reinterpret_cast<const char*>(data), size);
             provider->release(provider->context, allocation);
 
             uint32_t line_number = 1U;
@@ -231,10 +251,19 @@ extern "C" MIS_API mis_status mis_event_media_scan(
             while (cursor <= contents.size()) {
                 const size_t end = contents.find('\n', cursor);
                 const size_t length = end == std::string::npos ? contents.size() - cursor : end - cursor;
-                const ParsedEntry entry = parse_line(
-                    std::string_view(contents).substr(cursor, length), path, line_number);
-                if (!entry.picture_key.empty()) {
-                    merged[entry.picture_key] = entry;
+                try {
+                    const auto entry = parse_line(
+                        std::string_view(contents).substr(cursor, length), path, line_number);
+                    if (!entry.picture_key.empty()) {
+                        const std::string_view movie(entry.resource_path);
+                        const std::string_view dir(mis_film_stream_path());
+                        if (!movie.starts_with(dir) || movie.size() <= dir.size() ||
+                            movie[dir.size()] != '/' || !movie.ends_with(mis_film_extension()))
+                            throw ParseFailure(path, line_number, "expected mis/event_videos/*.mjf");
+                        merged[entry.picture_key] = entry;
+                    }
+                } catch (const ParseFailure& failure) {
+                    media39::report("{}:{} skipping mapping: {}",failure.file,failure.line,failure.what());
                 }
                 if (end == std::string::npos) {
                     break;
@@ -246,9 +275,6 @@ extern "C" MIS_API mis_status mis_event_media_scan(
     } catch (const std::bad_alloc&) {
         set_error(out_error, MIS_STATUS_OUT_OF_MEMORY, "event media catalog allocation failed");
         return MIS_STATUS_OUT_OF_MEMORY;
-    } catch (const ParseFailure& failure) {
-        set_error(out_error, MIS_STATUS_PARSE_ERROR, error_message(failure));
-        return MIS_STATUS_PARSE_ERROR;
     }
 
     auto catalog = std::make_unique<mis_event_media_catalog>();

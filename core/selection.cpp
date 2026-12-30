@@ -13,164 +13,209 @@ namespace {
 namespace fs=std::filesystem;
 Inputs input;
 auto& user=input.user;
-bool supply(const fs::path& dir,const nlohmann::json& platform){
- auto file=fs::u8path(platform.at("file").get<std::string>());
- if(file.native().find(L':')!=std::wstring::npos||file.has_parent_path()||file.extension()!=L".dll")return false;
- auto path=dir/file;
- auto hash=platform.at("sha").get<std::string>();
- if(!session_input::pinned(path,hash.c_str()))return false;
- auto h=LoadLibraryExW(path.c_str(),nullptr,LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR|LOAD_LIBRARY_SEARCH_SYSTEM32);
- wchar_t actual[MAX_PATH]{}; HMODULE owner{};
- if(!h||!GetModuleFileNameW(h,actual,MAX_PATH)||path!=actual)return false;
- anchor::loaded(h);
- auto fn=GetProcAddress(h,"mis_supply");
- return fn && GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-   reinterpret_cast<LPCWSTR>(fn),&owner) && owner==h &&
-   reinterpret_cast<Supply>(fn)(engine,sources) && sources;
-}
 using Json=nlohmann::json;
+using session_input::utf8;
+using session_input::module_path;
+void report(const fs::path& file,const std::string& reason){
+ diagnostic((utf8(file)+": "+reason).c_str());
+}
+fs::path dll_name(const std::string& name){
+ auto file=fs::u8path(name);
+ if(name.find_first_of("/\\:")!=name.npos||name.find('\0')!=name.npos||file.has_parent_path())
+  throw std::runtime_error("expected a single DLL filename: "+name);
+ if(_wcsicmp(file.extension().c_str(),L".dll"))
+  throw std::runtime_error("expected .dll extension: "+name);
+ return file;
+}
+std::string check_file(const fs::path& path,const Json& row,const char* field){
+ if(!session_input::regular(path))throw std::runtime_error(utf8(path)+" missing or not a regular file");
+ if(!row.contains(field))return {};
+ auto& value=row.at(field);
+ auto expected=value.is_string()?value.get<std::string>():std::string{};
+ try{
+  auto actual=session_input::sha256(path);
+  if(expected.size()!=actual.size()||_stricmp(expected.c_str(),actual.c_str()))
+   report(path,"SHA-256 differs from plugins.json; file may be damaged or replaced; continuing");
+ }catch(const std::exception& e){report(path,std::string(e.what())+"; continuing");}
+ return expected;
+}
+HMODULE load_entry(const fs::path& path,const char* name,FARPROC& entry){
+ auto h=LoadLibraryExW(path.c_str(),nullptr,LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR|LOAD_LIBRARY_SEARCH_SYSTEM32);
+ if(!h)throw std::system_error(GetLastError(),std::system_category(),"LoadLibraryExW");
+ try{
+  if(!fs::equivalent(path,module_path(h)))throw std::runtime_error("loaded image differs from requested file");
+  entry=GetProcAddress(h,name);
+  if(!entry)throw std::runtime_error(std::string("missing export ")+name);
+  HMODULE owner{};
+  if(!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+     reinterpret_cast<LPCWSTR>(entry),&owner)||owner!=h)
+   throw std::runtime_error(std::string("wrong module for export ")+name);
+  return h;
+ }catch(...){FreeLibrary(h);throw;}
+}
+void supply(const fs::path& dir,const Json& platform){
+ auto path=dir/dll_name(platform.at("file").get<std::string>());
+ check_file(path,platform,"sha");
+ FARPROC fn{};
+ try{
+  auto h=load_entry(path,"mis_supply",fn);
+  anchor::loaded(h);
+  if(!reinterpret_cast<Supply>(fn)(engine,sources)||!sources)
+   throw std::runtime_error("mis_supply failed or returned incomplete sources");
+ }catch(const std::exception& e){throw std::runtime_error(utf8(path)+": "+e.what());}
+}
 fs::path user_directory(){
  int count{};auto argv=CommandLineToArgvW(GetCommandLineW(),&count);
- if(!argv)return {};
+ if(!argv)throw std::system_error(GetLastError(),std::system_category(),"CommandLineToArgvW");
  struct Drop {LPWSTR* p;~Drop(){LocalFree(p);}} drop{argv};
- fs::path d;
- for(int i=1;i<count;i++){
-  std::wstring a=argv[i];
-  if(!a.starts_with(L"-userdir"))continue;
-  if(!d.empty()||!a.starts_with(L"-userdir="))return {};
-  d=a.substr(9);if(!d.is_absolute())return {};
+ for(int i=count-1;i>0;--i){
+  if(_wcsnicmp(argv[i],L"-userdir=",9))continue;
+  fs::path d=argv[i]+9;
+  if(d.empty())throw std::runtime_error("empty -userdir value");
+  return fs::absolute(d).lexically_normal();
  }
- if(!d.empty())return d;
  PWSTR docs{};
- if(FAILED(SHGetKnownFolderPath(FOLDERID_Documents,KF_FLAG_DONT_VERIFY,nullptr,&docs)))return {};
+ auto hr=SHGetKnownFolderPath(FOLDERID_Documents,KF_FLAG_DONT_VERIFY,nullptr,&docs);
+ if(FAILED(hr))throw std::runtime_error("cannot locate Documents, HRESULT "+std::to_string(hr));
  fs::path folder(docs);CoTaskMemFree(docs);
  return folder/L"Paradox Interactive"/L"Stellaris";
 }
-Json read_json(const fs::path& p){
- if(!session_input::regular(p)||fs::file_size(p)>1048576)return {};
- std::ifstream f(p,std::ios::binary);return Json::parse(f);
-}
-fs::path unpacked(const fs::path& external,const fs::path& game){
- if(external.parent_path()!=L"mod" || external.extension()!=L".mod" ||
-    external.filename().wstring().find(L':')!=std::wstring::npos)return {};
- auto file=user/external;
- if(!session_input::regular(file)||fs::file_size(file)>65536)return {};
+std::ifstream reader(const fs::path& file){
  std::ifstream f(file,std::ios::binary);
+ if(!f)throw std::system_error(errno,std::generic_category(),"open");
+ f.exceptions(std::ios::badbit);
+ return f;
+}
+Json read_json(const fs::path& file,const char* array){
+ auto f=reader(file);
+ auto data=Json::parse(f);
+ if(!data.at(array).is_array())throw std::runtime_error(std::string(array)+" must be an array");
+ return data;
+}
+fs::path unpacked(const fs::path& file){
+ if(_wcsicmp(file.extension().c_str(),L".mod"))throw std::runtime_error("expected .mod extension");
+ auto f=reader(file);
  std::string line;fs::path root;
+ bool archive=false;
  while(std::getline(f,line)){
   if(line.starts_with("\xef\xbb\xbf"))line.erase(0,3);
   auto first=line.find_first_not_of(" \t");
-  if(first==line.npos||line.compare(first,4,"path"))continue;
-  auto eq=line.find_first_not_of(" \t",first+4);
+  if(first==line.npos)continue;
+  auto key=line.substr(first,line.find_first_of(" \t=",first)-first);
+  if(key!="path"&&key!="archive")continue;
+  auto eq=line.find_first_not_of(" \t",first+key.size());
   if(eq==line.npos||line[eq]!='=')continue;
+  if(key=="archive"){archive=true;continue;}
   auto a=line.find_first_not_of(" \t",eq+1);
-  if(!root.empty()||a==line.npos||line[a]!='"')return {};
+  if(!root.empty())throw std::runtime_error("duplicate path");
+  if(a==line.npos||line[a]!='"')throw std::runtime_error("expected quoted path");
   auto b=line.find('"',a+1);
-  if(b==line.npos||b==a+1||line.find('\0')!=line.npos)return {};
+  if(b==line.npos||b==a+1||line.find('\0')!=line.npos)throw std::runtime_error("invalid path");
   auto tail=line.find_first_not_of(" \t\r",b+1);
-  if(tail!=line.npos&&line[tail]!='#')return {};
+  if(tail!=line.npos&&line[tail]!='#')throw std::runtime_error("unexpected text after path");
   auto path=fs::u8path(line.substr(a+1,b-a-1));
   if(path.is_relative())path=user/path;
   root=path.lexically_normal();
   if(!root.has_filename())root=root.parent_path();
  }
- if(root.empty()||!root.is_absolute()||root.native().starts_with(L"\\\\")||
-    root.filename().wstring().find(L':')!=std::wstring::npos)return {};
- auto parent=root.parent_path();
- auto ws=game.parent_path().parent_path()/L"workshop/content/281990";
- if(parent!=user/L"mod" && parent!=ws)return {};
- if(!session_input::regular(parent,true)||!session_input::regular(root,true))return {};
+ if(!f.eof())throw std::runtime_error("incomplete descriptor read");
+ if(root.empty())throw std::runtime_error(archive?"archive-only mod unsupported; skipped":"missing path");
+ if(!root.is_absolute()||!fs::is_directory(root))throw std::runtime_error("cannot locate mod directory "+utf8(root));
  return root;
 }
-void collect_requests(const Json& mods,const fs::path& game){
- for(const auto& item:mods){
-  if(!item.is_string())continue;
-  auto root=unpacked(fs::u8path(item.get<std::string>()),game);
-  if(root.empty())continue;
-  anchor::mods.push_back(root);
-  if(!session_input::regular(root/L"mis",true))continue;
-  auto req=root/L"mis"/L"requires.txt";
-  if(!session_input::regular(req))continue;
-  std::ifstream in(req,std::ios::binary);
-  std::string s;
-  while(std::getline(in,s)){
-   if(s.starts_with("\xef\xbb\xbf"))s.erase(0,3);
-   auto hash=s.find('#');if(hash!=s.npos)s.resize(hash);
-   auto left=s.find_first_not_of(" \t\r");if(left==s.npos)continue;
-   auto& roots=input.requests[s.substr(left,s.find_last_not_of(" \t\r")-left+1)];
-   if(std::find(roots.begin(),roots.end(),root)==roots.end())roots.push_back(root);
-  }
- }
-}
-bool intact(const Package& p){
- return session_input::pinned(p.path,p.digest.c_str()) && (p.words.empty() ||
-   session_input::pinned(fs::path(p.path).concat(L".words"),p.words.c_str()));
-}
-bool open(Package& p){
- if(!intact(p))return false;
- auto h=LoadLibraryExW(p.path.c_str(),nullptr,LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR|LOAD_LIBRARY_SEARCH_SYSTEM32);
- if(!h)return false;
- auto entry=GetProcAddress(h,"mis_plugin");
- wchar_t actual[MAX_PATH]{};HMODULE owner{};
- auto n=GetModuleFileNameW(h,actual,MAX_PATH);
- if(!n || n>=MAX_PATH || p.path!=actual || !entry ||
-    !GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                       reinterpret_cast<LPCWSTR>(entry),&owner) || owner!=h){
-  FreeLibrary(h);return false;
- }
- p.image=h;p.entry=reinterpret_cast<life::Entry>(entry);
- diagnostic(("loaded capability "+p.capability+" -> "+p.path.filename().string()).c_str());
- return true;
-}
-}
-const Inputs* select_packages() noexcept try{
- wchar_t exe[MAX_PATH]{};auto n=GetModuleFileNameW(nullptr,exe,MAX_PATH);
- if(!n||n>=MAX_PATH)return {};
- auto game=fs::path(exe).parent_path(),misdir=game/L"mis",plugins=misdir/L"plugins",index=misdir/L"plugins.json";
- user=user_directory();
- for(auto p:{game,misdir,plugins,misdir/L"profiles",user,user/L"mod"})
-  if(!session_input::regular(p,true))return {};
- if(!session_input::regular(index))return {};
- const auto config=read_json(index);
- const auto& providers=config.at("providers");
- auto mods=read_json(user/L"dlc_load.json").at("enabled_mods");
- if(!providers.is_array()||!mods.is_array())return nullptr;
- collect_requests(mods,game);
- input.installation=misdir;
- for(auto& row:providers){
-  if(!row.is_object()||!row.contains("capability")||!row["capability"].is_string()){
-   diagnostic("ignored provider without capability");continue;
-  }
-  auto key=row.at("capability").get<std::string>();
-  if(!input.requests.contains(key))continue;
-  auto disable=[&](const char* why){diagnostic(("disabled capability "+key+": "+why).c_str());};
+void collect_requests(const Json& mods,const fs::path& playset){
+ for(auto& [i,item]:mods.items()){
+  auto file=playset;
+  std::string stage="enabled_mods["+i+"]";
   try{
-   auto name=row.at("plugin").get<std::string>();
-   if(name.size()<5||name.size()>255||!name.ends_with(".dll")||
-      name.substr(0,name.size()-4).find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-")!=name.npos){
-    disable("invalid file name");continue;
+   auto name=item.get<std::string>();
+   if(name.find('\0')!=name.npos)throw std::runtime_error("NUL in descriptor name");
+   file=user/fs::u8path(name);
+   stage="read descriptor";
+   auto root=unpacked(file);
+   file=root/L"mis"/L"requires.txt";
+   stage="read requests";
+   if(!fs::exists(file))continue;
+   auto in=reader(file);
+   std::vector<std::string> keys;
+   std::string s;
+   while(std::getline(in,s)){
+    if(s.starts_with("\xef\xbb\xbf"))s.erase(0,3);
+    auto hash=s.find('#');if(hash!=s.npos)s.resize(hash);
+    auto left=s.find_first_not_of(" \t\r");if(left==s.npos)continue;
+    keys.push_back(s.substr(left,s.find_last_not_of(" \t\r")-left+1));
    }
-   auto path=plugins/name;
+   if(!in.eof())throw std::runtime_error("incomplete read");
+   for(auto& key:keys){
+    auto& roots=input.requests[key];
+    if(std::find(roots.begin(),roots.end(),root)==roots.end())roots.push_back(root);
+   }
+  }catch(const std::exception& e){report(file,stage+": "+e.what());}
+ }
+}
+void providers_from(const Json& providers,const fs::path& dir,const fs::path& index){
+ for(auto& [i,row]:providers.items()){
+  std::string stage="provider["+i+"]";
+  try{
+   auto key=row.at("capability").get<std::string>();
+   if(!input.requests.contains(key))continue;
+   stage+=" "+key;
+   auto path=dir/dll_name(row.at("plugin").get<std::string>());
    if(std::any_of(input.packages.begin(),input.packages.end(),[&](const Package& prev){
     return prev.capability==key||CompareStringOrdinal(prev.path.c_str(),-1,path.c_str(),-1,TRUE)==CSTR_EQUAL;
-   })){disable("duplicate provider row");continue;}
-   Package p{key,path,row.at("dll").get<std::string>(),row.value("words",std::string{})};
-   if(!intact(p)){disable("image or words digest mismatch");continue;}
-   if(row.contains("words")&&(p.words.empty()||!read_words(path,p.declarations))){
-    disable("invalid word declarations");continue;
+   }))throw std::runtime_error("duplicate provider for "+utf8(path));
+   Package p{key,path,check_file(path,row,"dll")};
+   auto words=fs::path(path).concat(L".words");
+   if(row.contains("words")||fs::exists(words)){
+    p.words=check_file(words,row,"words");
+    if(!read_words(path,p.declarations))throw std::runtime_error("cannot parse declarations in "+utf8(words));
    }
    input.packages.push_back(std::move(p));
-  }catch(...){disable("invalid provider data");}
+  }catch(const std::exception& e){report(index,stage+": "+e.what());}
  }
- if(input.packages.empty()||!anchor::install(misdir))return nullptr;
- if(!supply(misdir,config.at("platform"))){
-  diagnostic("MIS disabled: platform supply failed");return nullptr;
+ for(auto& [key,roots]:input.requests){
+  if(std::none_of(input.packages.begin(),input.packages.end(),[&](const Package& p){return p.capability==key;}))
+   for(auto& root:roots)report(root/L"mis"/L"requires.txt","resolve request: no available provider for "+key);
  }
- std::erase_if(input.packages,[](Package& p){
-  try{if(open(p))return false;}catch(...){}
-  diagnostic(("disabled capability "+p.capability+": load or entry failed").c_str());
-  return true;
- });
- return input.packages.empty()?nullptr:&input;
-}catch(...){diagnostic("playset input rejected");return nullptr;}
+}
+}
+const Inputs* select_packages() noexcept {
+ fs::path file;
+ std::string stage="locate executable";
+ try{
+  auto misdir=module_path(nullptr).parent_path()/L"mis";
+  file=misdir/L"plugins.json";
+  stage="read index";
+  auto config=read_json(file,"providers");
+  stage="resolve -userdir";
+  user=user_directory();
+  auto playset=user/L"dlc_load.json";
+  stage="read playset";
+  file=playset;
+  auto data=read_json(playset,"enabled_mods");
+  collect_requests(data.at("enabled_mods"),playset);
+  input.installation=misdir;
+  file=misdir/L"plugins.json";
+  stage="select providers";
+  providers_from(config.at("providers"),misdir/L"plugins",file);
+  if(input.packages.empty()){
+   if(input.requests.empty())report(playset,"no capabilities requested");
+   return nullptr;
+  }
+  if(!anchor::install(misdir))return nullptr;
+  stage="load platform";
+  supply(misdir,config.at("platform"));
+  std::erase_if(input.packages,[](Package& p){
+   try{
+    FARPROC entry{};
+    p.image=load_entry(p.path,"mis_plugin",entry);
+    p.entry=reinterpret_cast<life::Entry>(entry);
+    diagnostic(("loaded capability "+p.capability+" -> "+utf8(p.path.filename())).c_str());
+    return false;
+   }catch(const std::exception& e){report(p.path,"load "+p.capability+": "+e.what());return true;}
+  });
+  return input.packages.empty()?nullptr:&input;
+ }catch(const std::exception& e){report(file,stage+": "+e.what());return nullptr;}
+ catch(...){report(file,stage+": unexpected exception");return nullptr;}
+}
 }

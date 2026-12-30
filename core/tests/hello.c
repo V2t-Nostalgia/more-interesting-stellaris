@@ -92,8 +92,8 @@ int wmain(int argc, wchar_t **argv) {
     greet(&first);
     buffer[0] = 'W'; /* The plugin must have copied the argument. */
     CHECK(matches(&same) && matches(&same));
-    CHECK(!matches(&first) && !matches(&other) && !matches(&country));
-    puts("PASS copied message, repeated query, different id and kind");
+    CHECK(!matches(&first) && matches(&other) && !matches(&country));
+    puts("PASS copied message, repeated query, new borrow accepted, different kind rejected");
 
     same.message = NULL;
     CHECK(!matches(&same));

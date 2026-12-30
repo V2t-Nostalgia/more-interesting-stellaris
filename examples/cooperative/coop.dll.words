@@ -4,3 +4,6 @@ effect mis_each_landmark planet|effect:block
 effect coop_ballot planet|on_finished:block
 effect coop_count planet|
 effect coop_cancel planet|
+effect coop_ballot_instance planet|id:string on_finished:block
+effect coop_count_instance planet|id:string
+effect coop_cancel_instance planet|id:string

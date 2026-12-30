@@ -14,26 +14,36 @@
 ~~~text
 event_target:post37_a = {
     orbit_set_beacon = yes
+    set_planet_flag = post37_light
+    set_planet_flag = post37_mail
     mis_hello = { message = "等我回家" }
 }
-event_target:post37_b = { orbit_set_beacon = yes }
+event_target:post37_a = { remove_planet_flag = post37_light }
+event_target:post37_b = {
+    orbit_set_beacon = yes
+    set_planet_flag = post37_light
+}
 event_target:post37_a = {
     if = {
         limit = {
+            has_planet_flag = post37_mail
             mis_is_hello = { message = "等我回家" }
-            NOT = { orbit_has_beacon = yes }
+            NOT = { AND = { has_planet_flag = post37_light orbit_has_beacon = yes } }
         }
         log = "原星有信，灯已熄灭"
     }
 }
+# 完成所有查询后再清理
+event_target:post37_a = { remove_planet_flag = post37_mail }
+event_target:post37_b = { remove_planet_flag = post37_light }
 ~~~
 
-四个词都要求 planet 作用域。进入 event_target 块，就在那颗行星上写或查。最后一个 limit 要求两项同时成立。要证明灯到了 B，还要像原事件第 44–49 行那样进入 B，查询灯亮且原话不匹配。
+四个词都要求 planet 作用域。进入 event_target 块，就在那颗行星上写或查。最后一个 limit 要求两项同时成立。要证明灯到了 B，还要像原事件那样进入 B，确认灯亮且 B 没有收信旗标。
 
-- [Hello](../hello/hello.cpp) 的 mis_hello 保存最近一句非空 message 和当前行星。mis_is_hello 同时比较行星种类、编号和完整字符串。第 35 行故意查「平安抵达」，第 38 行再查原话。查错不会清除留言。在 B 再写一句会覆盖 A 的记录。
-- [Beacon](../beacon/beacon.c) 的 orbit_set_beacon 覆盖上次标记的行星，orbit_has_beacon 只比较当前行星和标记。两词都不带参数，用 yes 调用。移灯不会改动 Hello 的记录。
+- [Hello](../hello/hello.cpp) 的 mis_hello 保存最近一句非空 message。mis_is_hello 比较完整字符串，事件用 post37_mail 定位收信行星。先故意查「平安抵达」，再查原话。查错不会清除留言。在 B 再写一句会覆盖 A 的记录。
+- [Beacon](../beacon/beacon.c) 的 orbit_set_beacon 开启信标，orbit_has_beacon 查询开关。事件移动 post37_light，并在最后一次检查后清除两个行星旗标。两词都不带参数，用 yes 调用。移灯不会改动 Hello 的记录。
 
-在每次隐藏事件 post37.1 内先写后查。两个 DLL 各自只记最后一次写入，不能当作每颗星一份的信箱，也不要依赖跨事件或跨档的旧值。第 50–75 行把判断结果汇总给玩家国家，选定明天要显示的事件后立即清掉临时标志。第二天不再查询插件。
+在每次隐藏事件 post37.1 内先写后查。两个 DLL 各自只记最后一次写入，不能当作每颗星一份的信箱，也不要依赖跨事件或跨档的旧值。事件把判断结果汇总给玩家国家，选定明天要显示的事件后立即清掉临时标志。第二天不再查询插件。
 
 ## 从干净仓库构建已有插件
 

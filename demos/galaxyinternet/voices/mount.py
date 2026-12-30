@@ -97,12 +97,15 @@ def run(box,stop):''')
             for key, lines in desk.cards.items():
                 if key in desk.routes:
                     publish(box, desk.routes[key], key, lines)''')
-    insert('                msg=generate(nonce,ch)', '''                if ch in ('lin.departure','shen.watch') or ch in desk.cards:
-                    desk.routes[ch] = nonce
-                if ch in desk.cards:
+    insert('                msg=generate(nonce,ch)', '''                if ch in desk.cards:
                     msg = dict(type="mis.text.response", request_id=nonce, channel=ch, lines=desk.cards[ch])
                 else:
                     msg=generate(nonce,ch)''')
+    sent = '            tmp.rename(out)'
+    insert(sent, sent + '''
+            if ch in ('lin.departure','shen.watch') or ch in desk.cards:
+                if ch not in desk.routes or nonce[16:] > desk.routes[ch][16:]:
+                    desk.routes[ch] = nonce''')
     compile(text, 'responder.py', 'exec')
     return text
 

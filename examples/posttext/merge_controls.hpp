@@ -1,41 +1,29 @@
 // SPDX-License-Identifier: MIT
 #pragma once
-#include <map>
+#include "controls.hpp"
+#include <cstdio>
 #include <set>
 #include <span>
 #include <string>
 #include <string_view>
 #include <utility>
 namespace mis::posttext {
-// Supply one digest-checked snapshot per contributing package, in enabled order.
+// Supply one snapshot per contributing package, in enabled order.
 struct Declaration { std::string owner, bytes; };
 inline bool merge_controls(std::span<const Declaration> inputs, std::string& out) {
     using V=std::string_view;
     std::set<V> authors, names;
-    std::map<V,V> routes;
     std::string joined;
     for (const auto& input:inputs) {
-        if(input.owner.empty() || !authors.insert(input.owner).second ||
-           input.bytes.empty() || input.bytes.size()>4096) return false;
-        V rest=input.bytes;
-        while(!rest.empty()) {
-            auto end=rest.find('\n');
-            auto line=rest.substr(0,end);
-            rest.remove_prefix(end==V::npos ? rest.size() : end+1);
-            if(line.ends_with('\r'))line.remove_suffix(1);
-            auto sep=line.find('=');
-            if(!sep || sep>15 || names.size()>=32)return false;
-            auto name=line.substr(0,sep), channel=line.substr(sep+1);
-            if(name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_")!=V::npos ||
-               channel.empty() || channel.size()>48 ||
-               channel.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_.-")!=V::npos ||
-               !names.insert(name).second)return false;
-            auto [it,added]=routes.emplace(channel,input.owner);
-            if(!added && it->second!=input.owner)return false;
-            joined.append(line).push_back('\n');
-        }
+        if(input.owner.empty() || !authors.insert(input.owner).second)return false;
+        parse_controls(input.bytes,names,[&](V name,V key){
+            joined.append(name).append("=").append(key).push_back('\n');
+        },[&](size_t line,const char* reason){
+            std::fprintf(stderr,"posttext work %s controls.txt line %zu skipped: %s\n",
+                         input.owner.c_str(),line,reason);
+        });
     }
-    if(joined.empty() || joined.size()>4096)return false;
+    if(joined.empty())return false;
     out.swap(joined);
     return true;
 }

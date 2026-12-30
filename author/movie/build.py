@@ -27,6 +27,7 @@ def build(name):
     files = {
         f"mod/{slug}.mod": descriptor + f'path="mod/{slug}"\n',
         f"mod/{slug}/descriptor.mod": descriptor,
+        f"mod/{slug}/mis/requires.txt": "camera\n",
         f"mod/{slug}/events/{slug}.txt": event,
         f"mod/{slug}/common/on_actions/{slug}.txt":
             f"on_game_start_country = {{ events = {{ {slug}.1 }} }}\n",

@@ -14,11 +14,13 @@
 #include <map>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #include "item_at.h"
 #include "param_check.h"
 #ifdef MIS_LANGUAGE_SOURCE
 #include "sources.h"
+#include "word_file.h"
 #include "script/domains.h"
 #include <fstream>
 #include <filesystem>
@@ -69,8 +71,9 @@ std::optional<double> read_number(mis_call& c,mis_ref r,std::string_view key) no
     return checked(c,r)==obj ? n : std::nullopt;
 }
 struct Enter {
+    Context* previous=active_word;
     explicit Enter(Context& c) { active_word=&c; }
-    ~Enter(){active_word=nullptr;}
+    ~Enter(){active_word=previous;}
 };
 }
 bool prepare_words(PlanetWords p) noexcept {
@@ -106,10 +109,11 @@ struct Word {
     uint64_t registration{};
     bool world_effect{}, page{};
 #ifdef MIS_LANGUAGE_SOURCE
-    std::string declared{};
     bool sync{};
     mis_plan_fn plan{};
 #endif
+    std::string plugin{};
+    bool failed{};
     Slot factory[2]{};
     Slot methods[30]{};
 };
@@ -142,31 +146,72 @@ std::map<Object*, Instance> instances;
 bool collecting = true;
 thread_local std::list<Word>* pending=nullptr;
 bool rejected=false;
+std::string plugin;
+
+bool reject_word(std::string reason) {
+    rejected=true;
+    diagnostic(("Disabled "+plugin+" during word registration: "+reason).c_str());
+    return false;
+}
 
 void add(const mis_word* spec, Run run, Test test, Getter get=nullptr) {
     if (!pending || !collecting) return;
-    if (!spec || !spec->name || !*spec->name || (!run && !test && !get) || (get && spec->params && *spec->params)) { rejected=true; return diagnostic("invalid plugin word"); }
+    if (!spec || !spec->name || !*spec->name) { reject_word("missing word name"); return; }
+    const std::string name=spec->name;
+    if (!run && !test && !get) { reject_word(name+" has no callback"); return; }
+    if (get && spec->params && *spec->params) { reject_word(name+" text cannot take parameters"); return; }
     for (const auto* group : {&words,pending})
         for (const auto& w : *group)
-            if (w.name == spec->name) { rejected=true; return diagnostic("duplicate plugin word"); }
+            if (w.name==name) { reject_word(name+" already registered by "+w.plugin); return; }
     uint64_t mask = 0;
     std::istringstream scopes(spec->scopes ? spec->scopes : "");
-    for (std::string name; scopes >> name;) {
-        if (name == "planet") mask |= 2;
-        else if (name == "country") mask |= 4;
+    for (std::string domain; scopes >> domain;) {
+        if (domain == "planet") mask |= 2;
+        else if (domain == "country") mask |= 4;
 #ifdef MIS_WORD_BORROW
-        else if (name == "fleet" && refs::source.kind==64 && refs::source.resolve && !get) mask |= 64;
-        else if (name == "ship" && refs::source.ship_effects && run && !test && !get) mask |= 8;
+        else if (domain == "fleet" && refs::source.kind==64 && refs::source.resolve && !get) mask |= 64;
+        else if (domain == "ship" && refs::source.ship_effects && run && !test && !get) mask |= 8;
 #endif
-        else { rejected=true; return diagnostic("unsupported scope"); }
+        else { reject_word(name+" unsupported scope "+domain); return; }
     }
-    if (!mask) { rejected=true; return diagnostic("missing scope"); }
+    if (!mask) { reject_word(name+" missing scope"); return; }
     pending->push_back({spec->name, spec->doc ? spec->doc : "", mask,
                      spec->params ? spec->params : "", run, test, get});
-#ifdef MIS_LANGUAGE_SOURCE
-    pending->back().declared=spec->scopes;
-#endif
+    pending->back().plugin=plugin;
 }
+
+// Catch at the callback itself, including before applying trigger negation.
+template<class F>
+bool invoke_word(Word& word,F callback) noexcept {
+    try {
+        bool result=callback();
+        word.failed=false;
+        return result;
+    } catch (...) {
+        if (!word.failed) {
+            word.failed=true;
+            try {
+                diagnostic((word.plugin+" word "+word.name+" threw a C++ exception during "+
+                            (word.test?"trigger evaluation":"effect execution")).c_str());
+            } catch (...) {} // Logging must not unwind through the engine either.
+        }
+        return false;
+    }
+}
+
+bool run_effect(Word& word,mis_call& call) {
+    return invoke_word(word,[&]{word.run(&call); return true;});
+}
+
+#ifdef MIS_LANGUAGE_SOURCE
+// The provider accepts a plain function pointer and calls it synchronously.
+void invoke_sync(Object* self,const Scope* scope,Word& word,mis_call& call) {
+    static thread_local Word* active{};
+    struct Restore { Word* previous; ~Restore(){active=previous;} } restore{active};
+    active=&word;
+    sources.invoke(self,scope,word.publisher,&call,[](mis_call* c){run_effect(*active,*c);});
+}
+#endif
 
 void log_message(mis_call* call, const char* text) {
     if (!call || !text) return;
@@ -184,15 +229,35 @@ const char* argument(mis_call* call, const char* key) {
 
 uint64_t supported(Object* self) { return instances.at(self).word->scopes; }
 
+struct Chain {
+    static inline thread_local Chain* top{};
+    Chain* previous=top;
+    Word* word;
+    explicit Chain(Word* w):word(w){top=this;}
+    ~Chain(){top=previous;}
+    bool recursive() const {
+        for(auto p=previous;p;p=p->previous)if(p->word==word){
+            std::string path=word->name;
+            for(auto q=previous;q;q=q->previous)path=q->word->name+" -> "+path;
+            diagnostic(("Recursive word rejected: "+path).c_str());
+            return true;
+        }
+        return false;
+    }
+};
 struct Dispatch {
     Dispatch() { ++life::word_depth; }
     ~Dispatch() { --life::word_depth; }
 };
+#ifdef MIS_WORD_BORROW
+script::Origin effect_origin(const Word& word) noexcept {
+    return word.world_effect ? script::Origin::presentation : script::Origin::sync_effect;
+}
+#endif
 template<class Invoke>
 bool dispatch(Instance& item,const Scope* scope,Invoke invoke) {
 #ifdef MIS_WORD_BORROW
     if(refs::source.resolve) {
-        if(life::word_depth)return false;
         Dispatch guard;
         // Keep ordinary words on unrelated baseline scopes local. Never expose
         // the source's protected kind without a validated callback borrow.
@@ -209,8 +274,9 @@ bool dispatch(Instance& item,const Scope* scope,Invoke invoke) {
             return invoke(c);
         }
         auto world=life::current();
-        if(!world || scope->id==UINT32_MAX || item.word->world_effect)return false;
-        const auto origin=item.word->run ? script::Origin::sync_effect : script::Origin::sync_trigger;
+        if(!world || scope->id==UINT32_MAX)return false;
+        if(item.word->world_effect && (scope->kind!=2 || item.word->page))return false;
+        const auto origin=item.word->run ? effect_origin(*item.word) : script::Origin::sync_trigger;
         std::span<const std::string_view> keys{};
         auto route=refs::source.authorize(item.word->publisher,item.word->name,origin,keys);
         if(!route || life::current()!=world)return false;
@@ -221,10 +287,14 @@ bool dispatch(Instance& item,const Scope* scope,Invoke invoke) {
         auto r=ticket.value();
         if(!r.kind)return false;
         mis_call c{r,item.args};
-        refs::Context context{&c,{origin,route,world,r},scope,raw};
+        refs::Context context{&c,{origin,route,world,r,reinterpret_cast<uintptr_t>(item.word->publisher)},scope,raw};
         refs::Enter enter(context);
         refs::Callback pin(c,r,item.word->scopes,keys);
         if(!refs::script_alive(r,world))return false;
+        if(origin==script::Origin::presentation) {
+            script::LocalOnly local;
+            return invoke(c);
+        }
         return invoke(c);
     }
 #endif
@@ -234,9 +304,11 @@ bool dispatch(Instance& item,const Scope* scope,Invoke invoke) {
 }
 void execute(Object* self, const Scope* scope) {
     auto& item = instances.at(self);
+    Chain path(item.word);
+    if(path.recursive())return;
 #if defined(MIS_WORD_BORROW) && defined(MIS_PLANET_START)
     if(!item.word->run || self->methods!=item.word->methods)return;
-    refs::Site site(script::Origin::sync_effect,self,scope,item.word->publisher,item.word->name);
+    refs::Site site(effect_origin(*item.word),self,scope,item.word->publisher,item.word->name);
 #endif
     if (item.args.valid && item.positive && scope && (item.word->scopes & scope->kind)) {
 #ifdef MIS_WITH_life
@@ -246,32 +318,36 @@ void execute(Object* self, const Scope* scope) {
 #endif
 #ifdef MIS_LANGUAGE_SOURCE
         if(item.word->sync){
-            if(!script::domain(scope->kind) || scope->id==UINT32_MAX || life::word_depth)return;
+            if(!script::domain(scope->kind) || scope->id==UINT32_MAX)return;
             if(refs::source.accepts(scope->kind)){
                 dispatch(item,scope,[&](mis_call& c){
-                    sources.invoke(self,scope,item.word->publisher,&c,item.word->run);
+                    invoke_sync(self,scope,*item.word,c);
                     return true;
                 });
                 return;
             }
             Dispatch guard;
             mis_call call{{uint32_t(scope->kind),scope->id},item.args};
-            sources.invoke(self,scope,item.word->publisher,&call,item.word->run);
+            invoke_sync(self,scope,*item.word,call);
             return;
         }
 #endif
-        dispatch(item,scope,[&](mis_call& c){item.word->run(&c);return true;});
+        dispatch(item,scope,[&](mis_call& c){return run_effect(*item.word,c);});
     }
 }
 
 bool evaluate(Object* self, const Scope* scope) {
     auto& item = instances.at(self);
+    Chain path(item.word);
+    if(path.recursive())return false;
 #if defined(MIS_WORD_BORROW) && defined(MIS_PLANET_START)
     if(!item.word->test || self->methods!=item.word->methods)return false;
     refs::Site site(script::Origin::sync_trigger,self,scope,item.word->publisher,item.word->name);
 #endif
     if (!item.args.valid || !scope || !(item.word->scopes & scope->kind)) return false;
-    return dispatch(item,scope,[&](mis_call& c){return (item.word->test(&c)!=0)==item.positive;});
+    return dispatch(item,scope,[&](mis_call& c){
+        return invoke_word(*item.word,[&]{return (item.word->test(&c)!=0)==item.positive;});
+    });
 }
 
 #include "ordered.inc"
@@ -357,6 +433,8 @@ bool read(Object* self, void* reader, uint64_t scopes) {
           });
     }
 #ifdef MIS_LANGUAGE_SOURCE
+    if(item.args.valid && item.word->plan)
+        item.args.location=item.word->plugin+" / "+item.word->name+" at "+item.args.location;
     mis_call loading{{},item.args};
     if (item.args.valid && item.word->plan &&
         !sources.record(self,&loading,item.word->plan,item.word->scopes,scopes)) {

@@ -9,10 +9,10 @@
 
 |脚本|插件做什么|缺插件时的同名脚本|
 |---|---|---|
-|orbit_set_beacon = yes|复制当前行星的 kind 和 id，覆盖上次记录|[动作](mod/common/scripted_effects/beacon.txt) 只写 BEACON fallback|
-|orbit_has_beacon = yes|只读比较当前种类和编号|[条件](mod/common/scripted_triggers/beacon.txt) 恒假|
+|orbit_set_beacon = yes|在当前行星回调内开启信标|[动作](mod/common/scripted_effects/beacon.txt) 只写 BEACON fallback|
+|orbit_has_beacon = yes|查询信标是否开启，位置由事件另查|[条件](mod/common/scripted_triggers/beacon.txt) 恒假|
 
-**只示范同一同步事件内先写后查。** 这里的静态变量可能一直留在 DLL 中，不随事件自动清空，也不写入存档。每次事件必须重新写入。不要跨事件、跨档或重开后沿用它，不要保存 mis_call。若宿主只保证引用在单次回调内有效，就不能照搬这个跨回调比较例子。
+**只示范同一同步事件内先写后查。** 这里的静态变量可能一直留在 DLL 中，不随事件自动清空，也不写入存档。每次事件必须重新写入。不要跨事件、跨档或重开后沿用它，不要保存 mis_call。行星号只在本次回调内有效。事件用 orbit36_beacon_here 标出当前位置，移动时清除旧标志，最后一次查询后清除新标志。单独调用条件只能查开关，判断位置必须同时查 has_planet_flag。
 
 ## 1. 用安装头编译
 
@@ -56,7 +56,7 @@ every_country = {
 
 ## 4. 判断结果并做缺插件对照
 
-先查宿主 mis.log 中是否同时登记 orbit_set_beacon 和 orbit_has_beacon，再查游戏 logs/game.log 中当次 BEACON 记录。原脚本第 22、29 行分别向 A、B 写入。以下顺序对应 A1、B1、A2、B2。
+先查宿主 mis.log 中是否同时登记 orbit_set_beacon 和 orbit_has_beacon，再查游戏 logs/game.log 中当次 BEACON 记录。事件先后向 A、B 写入。以下顺序对应 A1、B1、A2、B2。
 
 |配置|四次查询|动作退路次数|排队后下一天|
 |---|---|---|---|

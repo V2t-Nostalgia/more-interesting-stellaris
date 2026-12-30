@@ -2,6 +2,9 @@
 #include "borrow.h"
 #include "../services.h"
 #include <list>
+#ifdef MIS_INSTALLED
+namespace mis::script { void discard(const void*) noexcept; }
+#endif
 namespace mis::life {
 unsigned dispatch_depth() noexcept {return word_depth;}
 namespace {
@@ -143,6 +146,9 @@ bool staged_world() noexcept {
 bool valid() noexcept { return !armed || (owner && !draft.empty() && !bad); }
 void commit(bool ok) noexcept {
     if (!owner || draft.empty()) return;
+#ifdef MIS_INSTALLED
+    if(!ok || bad)script::discard(reinterpret_cast<const void*>(draft.front().key));
+#endif
     if (ok && !bad && (!draft.front().pairs.empty() || !draft.front().ticks.empty()))
         live.splice(live.end(),draft);
     else draft.clear();

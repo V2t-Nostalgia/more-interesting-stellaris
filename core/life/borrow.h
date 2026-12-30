@@ -16,12 +16,13 @@ inline bool valid(mis_ref r,uint32_t raw,const void* resolved) noexcept {
     return current() && issuer.matches(r,current(),raw,resolved);
 }
 class Callback final {
+    lease::Planet::Borrow previous_=issuer.suspend();
     mis_ref value_;
 public:
-    Callback(uint32_t raw,const void* obj,uint32_t kind=2) noexcept:value_(acquire(raw,obj,kind)){}
+    Callback(uint32_t raw,const void* obj,uint32_t kind=2) noexcept{held=false;value_=acquire(raw,obj,kind);}
     Callback(const Callback&)=delete;
     Callback& operator=(const Callback&)=delete;
-    ~Callback(){if(value_.kind){issuer.release();held=false;}}
+    ~Callback(){issuer.restore(previous_);held=previous_.object!=nullptr;}
     mis_ref value() const noexcept{return value_;}
 };
 }

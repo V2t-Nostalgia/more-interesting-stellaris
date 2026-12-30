@@ -83,7 +83,7 @@ def reader(assets, font, output):
             files = {"documents/mod/" + name: archive.read(name) for name in archive.namelist()}
         # Installer payload. Never interpreted as a Mod-provided command.
         files["game/mis/galaxyinternet/backend.py"] = (HERE / "backend.py").read_bytes()
-        files["game/mis/plugins/posttext.dll.words"] = b"effect mis_refresh_text country|channel:string\n"
+        # The base package owns posttext.dll and its matching word declaration.
         write(output, files)
 
 

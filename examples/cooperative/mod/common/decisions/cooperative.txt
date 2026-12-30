@@ -18,6 +18,20 @@ cooperative = {
                     }
                 }
                 log = "COOP funded"
+                # Two votes on this planet. The second result arrives first.
+                coop_ballot_instance = { id = 101 on_finished = { log = "COOP vote A" } }
+                coop_ballot_instance = { id = 202 on_finished = { log = "COOP vote B" } }
+                coop_count_instance = { id = 202 }
+                coop_count_instance = { id = 202 }
+                coop_count_instance = { id = 101 }
+                coop_count_instance = { id = 101 }
+                # Cancel only the later vote and ignore its late result.
+                coop_ballot_instance = { id = 303 on_finished = { log = "COOP vote C" } }
+                coop_ballot_instance = { id = 404 on_finished = { log = "COOP WRONG cancelled D" } }
+                coop_cancel_instance = { id = 404 }
+                coop_count_instance = { id = 404 }
+                coop_count_instance = { id = 303 }
+                # The original unnumbered sequence uses its own slot.
                 coop_ballot = { on_finished = { set_planet_flag = coop_aborted } }
                 coop_cancel = yes
                 coop_count = yes

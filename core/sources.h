@@ -28,7 +28,7 @@ namespace anchor {
     bool accept() noexcept;
 }
 struct Sources {
-    decltype(&planet_start::verified_sources) script;
+    decltype(&planet_start::verified_sources) session;
     decltype(&language::api) api;
     decltype(&language::record) record;
     decltype(&language::forget) forget;
@@ -37,7 +37,7 @@ struct Sources {
     bool (*attach)() noexcept;
     bool (*bind)(HMODULE,life::Entry) noexcept;
     explicit operator bool()const noexcept {
-        return script && api && record && forget && invoke && prepare && attach && bind;
+        return session && api && record && forget && invoke && prepare && attach && bind;
     }
 };
 using Supply=bool(*)(const Engine&,Sources&) noexcept;

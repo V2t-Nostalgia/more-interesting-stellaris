@@ -10,7 +10,8 @@ namespace fs=std::filesystem;
 using namespace std::string_literals;
 static fs::path tree;
 static std::string mountName;
-static std::vector<fs::path> mods;
+static constexpr char entry[]="mis/main.lua";
+static std::string scriptRoot;
 static std::vector<HMODULE> images;
 static std::atomic<bool> waiting{}, published{};
 static unsigned generation;
@@ -37,25 +38,35 @@ static void note(const std::string& s){
 static std::string hash(std::string_view bytes){
     BCRYPT_ALG_HANDLE h{};
     unsigned char out[32];
-    if(BCryptOpenAlgorithmProvider(&h,BCRYPT_SHA256_ALGORITHM,nullptr,0))throw std::runtime_error("sha256");
+    if(BCryptOpenAlgorithmProvider(&h,BCRYPT_SHA256_ALGORITHM,nullptr,0))throw std::runtime_error("Anchor cannot initialize SHA-256 because BCryptOpenAlgorithmProvider failed.");
     auto result=BCryptHash(h,nullptr,0,(PUCHAR)bytes.data(),static_cast<ULONG>(bytes.size()),out,sizeof out);
     BCryptCloseAlgorithmProvider(h,0);
-    if(result||bytes.size()>ULONG_MAX)throw std::runtime_error("digest");
+    if(result||bytes.size()>ULONG_MAX)throw std::runtime_error("Anchor cannot compute SHA-256 because BCryptHash failed or the input exceeds ULONG_MAX.");
     std::string hex;
     constexpr char digits[]="0123456789abcdef";
     for(auto b:out){hex+=digits[b>>4];hex+=digits[b&15];}
     return hex;
 }
 static std::string binary(HMODULE image){
-    wchar_t path[MAX_PATH];
-    auto n=GetModuleFileNameW(image,path,MAX_PATH);
-    if(!n||n>=MAX_PATH)throw std::runtime_error("image");
-    std::ifstream in(fs::path(path),std::ios::binary);
+    fs::path path;
+    try{path=session_input::module_path(image);}
+    catch(const std::system_error& e){
+        throw std::runtime_error("Anchor cannot resolve module handle "+std::to_string(reinterpret_cast<uintptr_t>(image))+
+                                 " with GetModuleFileNameW (Windows error "+std::to_string(e.code().value())+").");
+    }
+    std::ifstream in(path,std::ios::binary);
     std::string bytes(std::istreambuf_iterator<char>(in),{});
-    if(in.bad()||bytes.empty()||fs::file_size(path)!=bytes.size())throw std::runtime_error("image read");
+    if(in.bad()||bytes.empty()||fs::file_size(path)!=bytes.size())throw std::runtime_error("Anchor cannot read module "+session_input::utf8(path)+" completely because the file is inaccessible, empty or differs in size from the bytes read.");
     auto digest=hash(bytes);
     note("image "+fs::path(path).filename().string()+" "+std::to_string(bytes.size())+" "+digest);
     return digest;
+}
+static void verify_sources(){
+    auto dir=origin(key);
+    if(!dir || !fs::equivalent(tree,fs::u8path(dir)))
+        throw std::runtime_error("Anchor verification failed because common/mis/anchor.txt is missing or shadowed by another mount.");
+    auto root=origin(entry);
+    if(scriptRoot!=(root?root:""))throw std::runtime_error("Anchor verification failed because the source of mis/main.lua changed.");
 }
 static void publish(){
     // Fixed-width component digests. File names, installation paths and discovery
@@ -68,17 +79,16 @@ static void publish(){
 
     // The current simulation VM has one virtual entry. Use its actual winner,
     // not a filesystem walk of every mounted presentation asset.
-    constexpr char entry[]="mis/main.lua";
     if(auto root=origin(entry)){
-        std::string dir=root;
+        scriptRoot=root;
         std::unique_ptr<void,decltype(close)> file(open(entry),close);
-        if(!file)throw std::runtime_error("script open");
+        if(!file)throw std::runtime_error("Anchor cannot open mis/main.lua because PhysFS returned no file handle.");
         auto n=length(file.get());
-        if(n<0||n>ULONG_MAX)throw std::runtime_error("script length");
+        if(n<0||n>ULONG_MAX)throw std::runtime_error("Anchor cannot hash mis/main.lua because PhysFS returned a negative length or a size above ULONG_MAX.");
         std::string bytes(static_cast<size_t>(n),'\0');
-        if(read(file.get(),bytes.data(),bytes.size())!=n)throw std::runtime_error("script read");
+        if(read(file.get(),bytes.data(),bytes.size())!=n)throw std::runtime_error("Anchor cannot hash mis/main.lua because PhysFS did not return the expected number of bytes.");
         auto digest=hash(bytes);
-        note("script "+dir+"/"+entry+" "+std::to_string(n)+" "+digest);
+        note("script "+scriptRoot+"/"+entry+" "+std::to_string(n)+" "+digest);
         material+="simulation "+digest+"\n";
     }
     line="# "+hash(material)+"\n";
@@ -86,29 +96,19 @@ static void publish(){
     std::ofstream out(temp,std::ios::binary|std::ios::trunc);
     out.write(line.data(),line.size());
     out.close();
-    if(!out)throw std::runtime_error("write");
+    if(!out)throw std::runtime_error("Anchor cannot publish "+session_input::utf8(temp)+" because writing or closing the temporary file failed.");
     fs::rename(temp,tree/key);
-    auto dir=origin(key);
-    if(!dir || !fs::equivalent(tree,fs::u8path(dir)))
-        throw std::runtime_error("anchor missing or shadowed");
+    verify_sources();
     note("written bytes="+std::to_string(line.size())+" "+line.substr(0,line.size()-1));
     published=true;
 }
 
-static bool mounted(){
-    std::unique_ptr<char*,decltype(release)> list(search(),release);
-    if(!list)throw std::runtime_error("search path unavailable");
-    for(auto& path:mods){
-        bool found=false;
-        for(auto p=list.get();*p;++p){
-            std::error_code ec;
-            auto dir=fs::u8path(*p);
-            if(dir.is_absolute()&&fs::equivalent(path,dir,ec)){found=true;break;}
-        }
-        if(!found)return false;
-    }
-    for(auto p=list.get();*p;++p)note("search "+std::string(*p));
-    return true;
+// Wait for the engine to consume common data after init, even when no
+// unpacked mod declares MIS. Only PhysFS can resolve the winning script.
+static bool common_path(const char* path){
+    if(!path)return false;
+    while(*path=='/')++path;
+    return !_strnicmp(path,"common",6)&&(!path[6]||path[6]=='/');
 }
 // PhysFS can call from a worker. Close the shared gate there, never
 // tear down owner-thread providers or register words from that thread.
@@ -122,17 +122,22 @@ bool accept() noexcept {
     std::lock_guard lock(boundary);
     if(services::closed())return false;
     if(!published)fail("anchor unavailable at template registration");
+    else try{verify_sources();}
+    catch(const std::exception& e){fail(e.what());return false;}
+    catch(...){fail("anchor verification failed");return false;}
     return published;
 }
 // Run synchronously before the engine can enumerate the new common subtree.
 static void ready(const char* where,const char* name) noexcept {
-    if(!waiting)return;
+    if(!waiting||!common_path(name))return;
     std::lock_guard lock(boundary);
     if(!waiting||services::closed())return;
     try{
-        if(!mounted())return;
+        std::unique_ptr<char*,decltype(release)> list(search(),release);
+        if(!list)throw std::runtime_error("Anchor cannot inspect mounted sources because PhysFS returned no search path.");
+        for(auto p=list.get();*p;++p)note("search "+std::string(*p));
         waiting=false;
-        note("all mounted count="+std::to_string(mods.size())+" before "+where+" "+(name?name:""));
+        note("before "s+where+" "+(name?name:""));
         publish();
     }catch(const std::exception& e){fail(e.what());}
     catch(...){fail("anchor publication failed");}
@@ -158,8 +163,8 @@ static int onInit(const char* argv){
     auto ok=init(argv);
     if(!installed||services::closed())return ok;
     try{
-        if(!ok)throw std::runtime_error("PhysFS init failed");
-        if(!mount(mountName.c_str(),nullptr,1))throw std::runtime_error("mount failed");
+        if(!ok)throw std::runtime_error("Anchor cannot initialize because PHYSFS_init returned failure.");
+        if(!mount(mountName.c_str(),nullptr,1))throw std::runtime_error("Anchor cannot mount "+mountName+" because PHYSFS_mount returned failure.");
         note("init="+std::to_string(++generation)+" success mount=1 "+mountName);
         waiting=generation>=2&&!images.empty()&&!published;
     }catch(const std::exception& e){fail(e.what());}
@@ -223,9 +228,9 @@ static bool install(const fs::path& dir) noexcept try{
     if(!observe(init,onInit,{0x48,0x89,0x5c,0x24,8})){
         note("MIS disabled: PHYSFS_init unexpected prologue or unavailable");return false;
     }
-    if(!observe(enumerate,onEnum,{0x4c,0x89,0x44,0x24,0x18}))throw std::runtime_error("enumerate observer unavailable");
-    if(!observe(open,onOpen,{0x40,0x55,0x56,0x57,0x41,0x54}))throw std::runtime_error("open observer unavailable");
-    if(!observe(read,onRead,{0x40,0x53,0x56,0x41,0x56}))throw std::runtime_error("read observer unavailable");
+    if(!observe(enumerate,onEnum,{0x4c,0x89,0x44,0x24,0x18}))throw std::runtime_error("Anchor cannot observe PHYSFS_enumerate because the entry prefix differs or the hook could not be installed.");
+    if(!observe(open,onOpen,{0x40,0x55,0x56,0x57,0x41,0x54}))throw std::runtime_error("Anchor cannot observe PHYSFS_openRead because the entry prefix differs or the hook could not be installed.");
+    if(!observe(read,onRead,{0x40,0x53,0x56,0x41,0x56}))throw std::runtime_error("Anchor cannot observe PHYSFS_readBytes because the entry prefix differs or the hook could not be installed.");
     note("installed; MIS pending mounts");
     installed=true;
     return true;
@@ -235,7 +240,7 @@ void loaded(HMODULE h){
     if(images.empty()){
         HMODULE self{};
         if(!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-           reinterpret_cast<LPCWSTR>(&loaded),&self))throw std::runtime_error("core image");
+           reinterpret_cast<LPCWSTR>(&loaded),&self))throw std::runtime_error("Anchor cannot identify the core module because GetModuleHandleExW failed (Windows error "+std::to_string(GetLastError())+").");
         images.push_back(self);
     }
     images.push_back(h);

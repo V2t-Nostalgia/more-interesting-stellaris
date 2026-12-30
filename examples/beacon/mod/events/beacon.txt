@@ -20,21 +20,25 @@ event = {
         }
         event_target:orbit36_a = {
             orbit_set_beacon = yes
-            if = { limit = { orbit_has_beacon = yes } log = "BEACON A1 yes" set_global_flag = orbit36_first }
+            set_planet_flag = orbit36_beacon_here
+            if = { limit = { has_planet_flag = orbit36_beacon_here orbit_has_beacon = yes } log = "BEACON A1 yes" set_global_flag = orbit36_first }
             else = { log = "BEACON A1 no" }
         }
         event_target:orbit36_b = {
-            if = { limit = { orbit_has_beacon = yes } log = "BEACON B1 yes" }
+            if = { limit = { has_planet_flag = orbit36_beacon_here orbit_has_beacon = yes } log = "BEACON B1 yes" }
             else = { log = "BEACON B1 no" set_global_flag = orbit36_dark }
+            event_target:orbit36_a = { remove_planet_flag = orbit36_beacon_here }
             orbit_set_beacon = yes
+            set_planet_flag = orbit36_beacon_here
         }
         event_target:orbit36_a = {
-            if = { limit = { orbit_has_beacon = yes } log = "BEACON A2 yes" }
+            if = { limit = { has_planet_flag = orbit36_beacon_here orbit_has_beacon = yes } log = "BEACON A2 yes" }
             else = { log = "BEACON A2 no" set_global_flag = orbit36_left }
         }
         event_target:orbit36_b = {
-            if = { limit = { orbit_has_beacon = yes } log = "BEACON B2 yes" set_global_flag = orbit36_last }
+            if = { limit = { has_planet_flag = orbit36_beacon_here orbit_has_beacon = yes } log = "BEACON B2 yes" set_global_flag = orbit36_last }
             else = { log = "BEACON B2 no" }
+            remove_planet_flag = orbit36_beacon_here
         }
         every_country = {
             limit = { is_ai = no exists = home_planet NOT = { has_country_flag = orbit36_mp_sent } }

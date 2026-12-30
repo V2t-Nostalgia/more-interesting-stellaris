@@ -7,10 +7,10 @@ namespace mis::planet_start {
 namespace {
 thread_local Sources inputs{};
 thread_local life::Edge enter{};
-thread_local bool admitted{};
+thread_local bool admitted{}, with_words{};
 bool begin(uint64_t id) noexcept {
     if(!admitted || !id || life::word_depth || life::retiring() || life::current() ||
-       !refs::begin_world(id))return false;
+       (with_words && !refs::begin_world(id)))return false;
 #ifdef MIS_JOINT_VIEWS
     if(!text::begin(id)){refs::revoke();return false;}
     if(!pair.arm(id,end_text,end_media)){refs::revoke();text::end();return false;}
@@ -20,7 +20,7 @@ bool begin(uint64_t id) noexcept {
     return false;
 #else
     if(enter(id))return true;
-    refs::revoke();
+    if(with_words)refs::revoke();
     return false;
 #endif
 }
@@ -37,29 +37,33 @@ void detach() noexcept {
 }
 #ifndef MIS_JOINT_VIEWS
 bool withdraw(uint64_t) noexcept {
-    refs::revoke();
+    if(with_words)refs::revoke();
     return true;
 }
 #endif
-bool prepare() noexcept {
-    #ifdef MIS_INSTALLED
-    inputs=sources.script();
+bool prepare(bool scripts) noexcept {
+#ifdef MIS_INSTALLED
+    inputs=sources.session();
 #else
     inputs=verified_sources();
 #endif
-    auto& w=inputs.words;
-    if(!w.sites || !w.authorize || !w.resolve || (w.kind==2 && !w.number) || !inputs.install || !inputs.remove ||
+    if(!inputs.install || !inputs.remove ||
        !life::connect(inputs.frames ? nullptr : attach, inputs.frames ? attach : nullptr, detach, withdraw)){
         inputs={};
-        diagnostic("planet source unavailable");
+        diagnostic("session source unavailable");
         return false;
     }
-    if(!refs::prepare_words(w)){
-        life::shutdown(); // before host(), registration or any world
-        diagnostic("planet source frozen or occupied");
-        return false;
+    if(scripts){
+        auto& w=inputs.words;
+        if(!w.sites || !w.authorize || !w.resolve || (w.kind==2 && !w.number) ||
+           !refs::prepare_words(w)){
+            life::shutdown(); // before host(), registration or any world
+            diagnostic("word source unavailable");
+            return false;
+        }
+        with_words=true;
     }
-    diagnostic("planet source registered; world pending");
+    diagnostic("session source registered; world pending");
     return true;
 }
 }

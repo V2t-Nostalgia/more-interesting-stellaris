@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Windows Forms port of tools/launcher/steam.h (Steam KeyValues and app discovery).
+#define TRACE
 using System;
 using System.Linq;
 using System.IO;
@@ -49,25 +50,31 @@ public sealed class Steam {
         var found=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach(var root in roots.Where(x=>!String.IsNullOrWhiteSpace(x))) {
             libs.Add(root);
-            var vdf=Path.Combine(root,@"steamapps\libraryfolders.vdf");
-            if(!File.Exists(vdf))continue;
-            foreach(var pair in Block(vdf,"libraryfolders")){
-                if(pair.Key.Length==0||!pair.Key.All(char.IsDigit))continue;
-                var row=pair.Value as Dictionary<string,object>;
-                libs.Add((string)(row==null?pair.Value:row["path"]));
-            }
+            try {
+                var vdf=Path.Combine(root,@"steamapps\libraryfolders.vdf");
+                if(!File.Exists(vdf))continue;
+                foreach(var pair in Block(vdf,"libraryfolders")){
+                    if(pair.Key.Length==0||!pair.Key.All(char.IsDigit))continue;
+                    var row=pair.Value as Dictionary<string,object>;
+                    object value=pair.Value;
+                    if(row!=null && !row.TryGetValue("path",out value))continue;
+                    if(value is string)libs.Add((string)value);
+                }
+            } catch(Exception e){System.Diagnostics.Trace.WriteLine("Steam library list "+root+@"\steamapps\libraryfolders.vdf could not be read: "+e.GetType().Name);}
         }
         foreach(var lib in libs){
-            if(!Path.IsPathRooted(lib))continue;
-            var folder=Path.Combine(lib,"steamapps");
-            var f=Path.Combine(folder,"appmanifest_281990.acf");
-            if(!File.Exists(f))continue;
-            var app=Block(f,"AppState");
-            if((string)app["appid"]!="281990"||(string)app["StateFlags"]!="4")continue;
-            var name=(string)app["installdir"];
-            if(String.IsNullOrEmpty(name)||name!=Path.GetFileName(name)||name=="."||name=="..")continue;
-            var game=Path.GetFullPath(Path.Combine(folder,"common",name));
-            if(File.Exists(Path.Combine(game,"stellaris.exe")))found.Add(game);
+            try {
+                if(!Path.IsPathRooted(lib))continue;
+                var folder=Path.Combine(lib,"steamapps");
+                var f=Path.Combine(folder,"appmanifest_281990.acf");
+                if(!File.Exists(f))continue;
+                var app=Block(f,"AppState");
+                if((string)app["appid"]!="281990"||(string)app["StateFlags"]!="4")continue;
+                var name=(string)app["installdir"];
+                if(String.IsNullOrEmpty(name)||name!=Path.GetFileName(name)||name=="."||name=="..")continue;
+                var game=Path.GetFullPath(Path.Combine(folder,"common",name));
+                if(File.Exists(Path.Combine(game,"stellaris.exe")))found.Add(game);
+            } catch(Exception e){System.Diagnostics.Trace.WriteLine("Steam manifest "+lib+@"\steamapps\appmanifest_281990.acf could not be read: "+e.GetType().Name);}
         }
         return found.Count==1?found.First():null;
     }

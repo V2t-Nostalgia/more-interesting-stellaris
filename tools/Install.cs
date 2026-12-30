@@ -3,16 +3,23 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 
 sealed class Install {
-    readonly string game,docs,user,receipt;
-    readonly List<string> rows=new List<string>();
-    readonly bool installed;
+    readonly string game,user,receipt;
+    readonly List<Entry> rows=new List<Entry>();
+    public string Locations { get { return "游戏目录："+game+"\n用户目录："+user; } }
+
+    sealed class Entry {
+        public string key,root,path,owner;
+    }
+    bool installed;
 
     static bool Exists(string path) {
         try {
-            if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)
-                throw new IOException("不能使用链接或重定向路径\n"+path);
+            File.GetAttributes(path);
             return true;
         } catch(FileNotFoundException){return false;}
           catch(DirectoryNotFoundException){return false;}
@@ -22,67 +29,152 @@ sealed class Install {
         return path.StartsWith(root.TrimEnd('\\')+"\\",StringComparison.OrdinalIgnoreCase);
     }
 
-    void Check(string path) {
-        if(Path.GetFullPath(path)!=path || path.IndexOf(':',2)>=0 ||
-           path.Equals(receipt,StringComparison.OrdinalIgnoreCase) ||
-           !(Below(path,game)||Below(path,user)))
-            throw new IOException("无效目标路径\n"+path);
-        for(string d=path;d!=null;d=Path.GetDirectoryName(d))Exists(d);
-    }
+    [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
+    static extern SafeFileHandle CreateFile(string path,uint access,FileShare share,
+        IntPtr security,FileMode mode,uint flags,IntPtr template);
+    [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
+    static extern uint GetFinalPathNameByHandle(SafeFileHandle file,StringBuilder path,uint size,uint flags);
 
-    public Install(string root) {
-        if(String.IsNullOrEmpty(root)||!File.Exists(Path.Combine(root,"stellaris.exe")))
-            throw new IOException("请选择 Steam 库中群星的 stellaris.exe。");
-        game=Path.GetFullPath(root);
-        docs=Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-        if(!Directory.Exists(docs))throw new IOException("无法定位系统文档目录。");
-        user=Path.Combine(docs,"Paradox Interactive","Stellaris");
-        receipt=Path.Combine(game,"MIS.install");
-        for(string d=game;d!=null;d=Path.GetDirectoryName(d))Exists(d);
-        installed=Exists(receipt);
-        string header="MIS\t"+game+"\t"+user;
-        if(!installed){rows.Add(header);return;}
-        rows.AddRange(File.ReadAllLines(receipt));
-        if(rows.Count==0||rows[0]!=header)throw new IOException("清单不匹配，请核对安装和文档目录。");
-        foreach(string row in rows.Skip(1)){
-            int split=row.IndexOf('\t');
-            if(split<=0)throw new IOException("安装清单损坏。");
-            var key=row.Substring(0,split);
-            if(key!="D" && !System.Text.RegularExpressions.Regex.IsMatch(key,@"^\d+ \d+ \d+$"))
-                throw new IOException("安装清单损坏。");
-            string path=row.Substring(split+1);
-            if(row.StartsWith("D\t")&&(path==user||path==Path.GetDirectoryName(user))){
-                for(string d=path;d!=null;d=Path.GetDirectoryName(d))Exists(d);
-            } else Check(path);
+    // Resolve existing junctions, then append any not-yet-created components.
+    static string Physical(string path) {
+        if(!Exists(path)){
+            string parent=Path.GetDirectoryName(path);
+            if(parent==null)throw new DirectoryNotFoundException(path);
+            return Path.Combine(Physical(parent),Path.GetFileName(path));
+        }
+        using(var file=CreateFile(path,0,FileShare.ReadWrite|FileShare.Delete,IntPtr.Zero,
+                                  FileMode.Open,0x02000000,IntPtr.Zero)){
+            if(!file.IsInvalid){
+                uint size=GetFinalPathNameByHandle(file,null,0,0);
+                if(size!=0){
+                    var result=new StringBuilder(checked((int)size));
+                    uint n=GetFinalPathNameByHandle(file,result,size,0);
+                    if(n>0 && n<size)return result.ToString();
+                }
+            }
+            throw new IOException("无法解析安装路径\n"+path+"\n"+
+                new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error()).Message);
         }
     }
 
+    void Check(string path,string root) {
+        if(!Below(path,root) || Path.GetFullPath(path)!=path || path.IndexOf(':',2)>=0 ||
+           path.Equals(receipt,StringComparison.OrdinalIgnoreCase))
+            throw new IOException("无效目标路径\n"+path);
+        string boundary=Physical(root);
+        for(string d=path;!String.Equals(d,root,StringComparison.OrdinalIgnoreCase);d=Path.GetDirectoryName(d)){
+            if(d==null || !Below(Physical(d),boundary))
+                throw new IOException("目标超出安装目录\n"+d);
+        }
+    }
+
+    internal static string Option(string[] args) {
+        foreach(string arg in args.Reverse())
+            if(arg.StartsWith("-userdir=",StringComparison.OrdinalIgnoreCase)){
+                if(arg.Length==9)throw new IOException("-userdir= 后缺少用户目录。");
+                return arg.Substring(9);
+            }
+        return "";
+    }
+
+    internal static string UserDirectory(string documents,string option) {
+        if(!String.IsNullOrEmpty(option))return Path.GetFullPath(option);
+        if(String.IsNullOrEmpty(documents))throw new IOException("无法定位系统文档目录。");
+        return Path.Combine(documents,"Paradox Interactive","Stellaris");
+    }
+
+    public static Install Open(string root,string option) {
+        return new Install(root,String.IsNullOrEmpty(option)?Environment.GetFolderPath(
+            Environment.SpecialFolder.MyDocuments,Environment.SpecialFolderOption.DoNotVerify):null,option);
+    }
+    internal Install(string root,string documents):this(root,documents,"") {}
+    internal Install(string root,string documents,string option) {
+        if(String.IsNullOrEmpty(root)||!File.Exists(Path.Combine(root,"stellaris.exe")))
+            throw new IOException("请选择 Steam 库中群星的 stellaris.exe。");
+        game=Path.GetFullPath(root);
+        if(game!=Path.GetPathRoot(game))game=game.TrimEnd('\\');
+        user=UserDirectory(documents,option);
+        if(user!=Path.GetPathRoot(user))user=user.TrimEnd('\\');
+        receipt=Path.Combine(game,"MIS.install");
+        if(!Below(Physical(receipt),Physical(game)))throw new IOException("清单超出游戏目录\n"+receipt);
+        installed=Exists(receipt);
+        if(!installed)return;
+        var lines=File.ReadAllLines(receipt);
+        var header=lines.Length==0?new string[0]:lines[0].Split('\t');
+        bool legacy=header.Length==3 && header[0]=="MIS";
+        if(!legacy && (lines.Length==0 || lines[0]!="MIS\t2"))throw new IOException("安装清单损坏。");
+        foreach(string line in lines.Skip(1)){
+            var fields=line.Split('\t');
+            string key=fields[0];
+            if(fields.Length!=(legacy?2:4) ||
+               (key!="D" && !System.Text.RegularExpressions.Regex.IsMatch(key,@"^\d+ \d+ \d+$")))
+                throw new IOException("安装清单损坏。");
+            string rootDir,relative,owner="";
+            if(legacy){
+                string old=fields[1];
+                if(key=="D" && (old==header[2] || old==Path.GetDirectoryName(header[2])))continue;
+                int index=Below(old,header[2])?2:Below(old,header[1])?1:0;
+                if(index==0)throw new IOException("无效目标路径\n"+old);
+                rootDir=index==1?game:user;
+                relative=Relative(old,header[index]);
+            } else {
+                if(fields[1]!="G" && fields[1]!="U")throw new IOException("安装清单损坏。");
+                rootDir=fields[1]=="G"?game:user;
+                relative=fields[2];
+                owner=fields[3];
+            }
+            string path=Path.Combine(rootDir,relative);
+            Check(path,rootDir);
+            rows.Add(new Entry {key=key,root=rootDir,path=path,owner=owner});
+        }
+    }
+
+    static string Relative(string path,string root) {
+        return path.Substring(root.TrimEnd('\\').Length+1);
+    }
+
     // Never follow a link in the supplied tree. Nothing from the package is run.
-    void Plan(string source,string target,Dictionary<string,string> files) {
-        if(!Exists(source))return;
+    static bool Source(string path) {
+        if(!Exists(path))return false;
+        if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)
+            throw new IOException("请将解压包中的链接换成普通文件或目录\n"+path);
+        return true;
+    }
+
+    bool Owned(string path) {
+        return File.Exists(path) && rows.Any(r=>String.Equals(r.path,path,StringComparison.OrdinalIgnoreCase)
+            && r.key==Stamp(path));
+    }
+
+    sealed class SourceFile {
+        public string path,root;
+    }
+
+    void Plan(string source,string target,string root,Dictionary<string,SourceFile> files) {
+        if(!Source(source))return;
         foreach(string p in Directory.EnumerateFileSystemEntries(source)){
             string dest=Path.Combine(target,Path.GetFileName(p));
-            Check(dest);
-            if(!Exists(p))throw new IOException("源文件已变更\n"+p);
-            if(Directory.Exists(p))Plan(p,dest,files);
+            Check(dest,root);
+            if(!Source(p))throw new IOException("源文件已变更\n"+p);
+            if(Directory.Exists(p))Plan(p,dest,root,files);
             else {
-                if(Exists(dest))throw new IOException("已有同名文件或目录，未覆盖\n"+dest);
-                files.Add(dest,p);
+                if(Exists(dest)&&!Owned(dest))throw new IOException("已有同名文件或目录，未覆盖\n"+dest);
+                files.Add(dest,new SourceFile {path=p,root=root});
             }
         }
     }
 
-    void Parents(string dir,List<string> created) {
-        if(dir==docs||dir==game||Exists(dir))return;
-        Parents(Path.GetDirectoryName(dir),created);
+    void Parents(string dir,string root,List<string> created) {
+        if(Exists(dir))return;
+        if(dir!=root)Parents(Path.GetDirectoryName(dir),root,created);
         Directory.CreateDirectory(dir);
         created.Add(dir);
-        rows.Add("D\t"+dir);
+        if(dir!=root)rows.Add(new Entry {key="D",root=root,path=dir});
     }
 
     static string Stamp(string path) {
         var f=new FileInfo(path);
-        return f.Length+" "+f.CreationTimeUtc.Ticks+" "+f.LastWriteTimeUtc.Ticks+"\t"+path;
+        return f.Length+" "+f.CreationTimeUtc.Ticks+" "+f.LastWriteTimeUtc.Ticks;
     }
 
     static void RemoveEmpty(string dir) {
@@ -90,50 +182,140 @@ sealed class Install {
             Directory.Delete(dir,false);
     }
 
-    public void Copy(string package) {
-        var files=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+    // Loose files have no package identity. Reinstalling one cannot retire another.
+    const string Loose="files";
+
+    static bool SameBytes(string first,string second) {
+        using(var a=new BinaryReader(File.OpenRead(first)))
+        using(var b=new BinaryReader(File.OpenRead(second))){
+            if(a.BaseStream.Length!=b.BaseStream.Length)return false;
+            while(a.BaseStream.Position<a.BaseStream.Length)
+                if(!a.ReadBytes(65536).SequenceEqual(b.ReadBytes(65536)))return false;
+            return true;
+        }
+    }
+
+    // Old receipts merged all packages. A matching mod subtree identifies its work.
+    bool SamePackage(Entry row,string owner,HashSet<string> mods) {
+        if(owner==Loose)return false;
+        if(!String.IsNullOrEmpty(row.owner))return String.Equals(row.owner,owner,StringComparison.OrdinalIgnoreCase);
+        return row.root==user && mods.Any(dir=>Below(row.path,dir) ||
+            String.Equals(row.path,dir+".mod",StringComparison.OrdinalIgnoreCase));
+    }
+
+    public List<string> Copy(string package) {
+        var kept=new List<string>();
+
+        var files=new Dictionary<string,SourceFile>(StringComparer.OrdinalIgnoreCase);
         if(!Exists(package))throw new IOException("找不到解压包。");
-        Plan(Path.Combine(package,"game"),game,files);
-        Plan(Path.Combine(package,"documents"),user,files);
+        string proxy=Path.Combine(game,"d3d9.dll");
+        if(File.Exists(Path.Combine(package,"game","d3d9.dll")) && Exists(proxy) && !Owned(proxy))
+            throw new IOException(proxy+"\n已有其他程序的文件或被改动的代理，无法确认为 MIS 所有。"+
+                "MIS 必须使用此文件才能启动，不能与 ReShade 等代理串接。本包未安装。"+
+                "请先备份并移走该文件，或用原程序卸载后再试。");
+        Plan(Path.Combine(package,"game"),game,game,files);
+        Plan(Path.Combine(package,"documents"),user,user,files);
         if(files.Count==0)throw new IOException("请选择含 game 或 documents 文件的解压目录。");
+        var backups=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+        var prior=new List<Entry>(rows);
+        var mods=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        string modRoot=Path.Combine(user,"mod");
+        foreach(string path in files.Keys.Where(p=>files[p].root==user && Below(p,modRoot))){
+            string relative=Relative(path,modRoot);
+            string name=relative.Split('\\')[0];
+            if(name==relative && !name.EndsWith(".mod",StringComparison.OrdinalIgnoreCase))continue;
+            mods.Add(Path.Combine(modRoot,name.EndsWith(".mod",StringComparison.OrdinalIgnoreCase)?
+                Path.GetFileNameWithoutExtension(name):name));
+        }
+        string owner=mods.Count>0?"mod:"+String.Join("|",mods.Select(Path.GetFileName)
+            .OrderBy(name=>name,StringComparer.OrdinalIgnoreCase)):
+            files.ContainsKey(proxy)?"game:d3d9.dll":Loose;
+
+        // Check every claim before moving any old file, including withdrawn ones.
+        foreach(var row in prior){
+            SourceFile incoming;
+            if(row.key=="D" || !files.TryGetValue(row.path,out incoming) || SamePackage(row,owner,mods))continue;
+            // Pre-v2 game entries had no owner. Preserve in-place migration for identified packages.
+            if(owner!=Loose && row.root==game && String.IsNullOrEmpty(row.owner))continue;
+            // Older "package:<folder>" labels also conveyed no identity.
+            if(owner==Loose && (row.owner==Loose || String.IsNullOrEmpty(row.owner) ||
+                row.owner.StartsWith("package:",StringComparison.OrdinalIgnoreCase))){
+                if(!File.Exists(row.path))continue;
+                if(SameBytes(row.path,incoming.path)){
+                    files.Remove(row.path);
+                    continue;
+                }
+            }
+            throw new IOException("安装路径冲突，本包未安装，原文件未覆盖。\n"+row.path+
+                "\n清单归属："+row.owner+"\n本次安装："+owner);
+        }
+        if(files.Count==0)return kept;
         var made=new List<string>();
         var dirs=new List<string>();
         string temp=receipt+"."+Guid.NewGuid().ToString("N");
         try {
+            foreach(var row in prior){
+                if(row.key=="D")continue;
+                bool replacing=files.ContainsKey(row.path);
+                if(!replacing && !SamePackage(row,owner,mods))continue;
+                Check(row.path,row.root);
+                if(File.Exists(row.path)){
+                    if(Stamp(row.path)!=row.key){
+                        if(replacing)throw new IOException("文件已更改，未覆盖\n"+row.path);
+                        kept.Add(row.path);
+                    } else {
+                        string backup=row.path+"."+Guid.NewGuid().ToString("N");
+                        File.Move(row.path,backup);
+                        backups.Add(row.path,backup);
+                    }
+                }
+                rows.Remove(row);
+            }
             foreach(var pair in files){
                 string dest=pair.Key;
-                Parents(Path.GetDirectoryName(dest),dirs);
-                using(var src=File.OpenRead(pair.Value))
+                string root=pair.Value.root;
+                Check(dest,root);
+                Parents(Path.GetDirectoryName(dest),root,dirs);
+                using(var src=File.OpenRead(pair.Value.path))
                 using(var output=new FileStream(dest,FileMode.CreateNew,FileAccess.Write,FileShare.None)){
                     made.Add(dest);
                     src.CopyTo(output);
                 }
-                rows.Add(Stamp(dest));
+                rows.Add(new Entry {key=Stamp(dest),root=root,path=dest,owner=owner});
             }
             using(var stream=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None))
             using(var writer=new StreamWriter(stream)){
                 made.Add(temp);
-                foreach(string line in rows)writer.WriteLine(line);
+                writer.WriteLine("MIS\t2");
+                foreach(var row in rows)writer.WriteLine(row.key+"\t"+(row.root==game?"G":"U")+
+                    "\t"+Relative(row.path,row.root)+"\t"+row.owner);
             }
             if(installed)File.Replace(temp,receipt,null);
             else File.Move(temp,receipt);
+            installed=true;
         } catch {
             made.Reverse();
             foreach(string p in made)File.Delete(p);
+            foreach(var backup in backups)File.Move(backup.Value,backup.Key);
+            rows.Clear();
+            rows.AddRange(prior);
             dirs.Reverse();
             foreach(string dir in dirs)RemoveEmpty(dir);
             throw;
         }
+        foreach(string backup in backups.Values)File.Delete(backup);
+        return kept;
     }
 
     public int Remove() {
         if(!installed)throw new IOException("没有本安装器的清单。");
         int kept=0;
-        foreach(string row in rows.Skip(1).Reverse()){
-            string path=row.Substring(row.IndexOf('\t')+1);
-            if(row.StartsWith("D\t"))RemoveEmpty(path);
+        foreach(var row in rows.AsEnumerable().Reverse()){
+            string path=row.path;
+            Check(path,row.root);
+            if(row.key=="D")RemoveEmpty(path);
             else if(File.Exists(path)){
-                if(Stamp(path)==row)File.Delete(path);
+                if(Stamp(path)==row.key)File.Delete(path);
                 else kept++;
             }
         }

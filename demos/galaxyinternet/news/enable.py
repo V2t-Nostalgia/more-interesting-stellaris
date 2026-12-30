@@ -7,9 +7,14 @@ import sys
 def enable(peer):
     start = peer.index('                log=box.parents[2]')
     end = peer.index('            else:\n                msg=generate(nonce,ch)', start)
-    peer = peer[:start] + '''                news_nonce = nonce
-                msg = desk.poll(nonce, ch)
+    peer = peer[:start] + '''                msg = desk.poll(nonce, ch)
 ''' + peer[end:]
+    sent = '            tmp.rename(out)'
+    if peer.count(sent) != 1:
+        raise ValueError('expected a single joint publication')
+    peer = peer.replace(sent, sent + """
+            if ch == 'news.contact' and (news_nonce is None or nonce[16:] > news_nonce[16:]):
+                news_nonce = nonce""")
     marker = '    pending={}'
     if peer.count(marker) != 1 or 'def dispatch_news(' not in peer:
         raise ValueError("expected joint.py output")

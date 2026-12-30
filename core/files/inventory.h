@@ -7,11 +7,11 @@
 #include <nlohmann/json.hpp>
 
 namespace mis::files {
-// One trusted delivery profile, one enabled unpacked Mod. Never follow a link
-// or build a pathname from a manifest file key. Call before publishing a view.
+// One trusted delivery profile, one enabled unpacked Mod. Never build
+// a pathname from a manifest file key. Call before publishing a view.
 using Digests = std::map<std::string,std::string,std::less<>>;
 inline bool folder_name(const std::string& name) {
-    if(name.empty() || name.size()>128) return false;
+    if(name.empty()) return false;
     for(unsigned char c:name)
         if(!(c>='a'&&c<='z') && !(c>='A'&&c<='Z') &&
            !(c>='0'&&c<='9') && c!='_' && c!='-') return false;
@@ -34,7 +34,7 @@ bool verify_mod(const nlohmann::json& profile,const std::filesystem::path& mods,
         auto dir=mods/name;
         if(!regular(dir,true) || !spec.at("files").is_object()) return false;
         auto entries=spec.at("files").get<Digests>();
-        if(entries.empty() || entries.size()>4096 || !entries.contains("descriptor.mod")) return false;
+        if(!entries.contains("descriptor.mod")) return false;
         size_t seen=0;
         for(const auto& item:fs::recursive_directory_iterator(dir)){
             const auto& p=item.path();

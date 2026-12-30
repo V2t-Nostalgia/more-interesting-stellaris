@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 #pragma once
-#include <array>
+#include <vector>
 #include <cstdint>
 #include <string>
 #include <map>
@@ -11,7 +11,7 @@ namespace mis::text {
 // No control, plugin string pointer or callback survives update().
 class PageText {
     struct State {
-        std::array<std::string,32> last{};
+        std::vector<std::string> last;
         bool active=true, updating=false;
     };
     std::map<std::uint64_t,std::shared_ptr<State>> live_;
@@ -44,7 +44,8 @@ public:
         // Retiring a receiver inside query/write revokes it immediately.
         // Keep its strings alive only until this stack frame unwinds.
         auto page=it->second;
-        if (page->updating || slots.size()>page->last.size()) return false;
+        if (page->updating) return false;
+        page->last.resize(slots.size());
         struct Reset { bool& flag; ~Reset() { flag = false; } } reset{page->updating};
         page->updating=true;
         for (unsigned i = 0; i < slots.size(); ++i) {

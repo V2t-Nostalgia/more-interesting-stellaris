@@ -2,6 +2,8 @@
 #define MIS_BUILD_PLUGIN
 #include <mis/sync.hpp>
 #include <mis/expression.hpp>
+#include <charconv>
+#include <cstddef>
 namespace {
 const mis_host* api;
 mis_item_at_fn items;
@@ -72,19 +74,55 @@ int award(mis_call* c){
 void begin(mis_call* c){if(!sync->arm(c))api->log(c,"COOP busy");}
 void confirm(mis_call* c){if(sync->take(c))sync->play(c);}
 void cancel(mis_call* c){if(sync->take(c))api->log(c,"COOP discarded");}
+
+// Zero belongs to the legacy words. Never fall back to that slot on bad input.
+uint64_t occurrence(mis_call* c){
+    if(sync->size < offsetof(mis_sync_v1_api,take_instance)+sizeof(sync->take_instance)
+       || !sync->arm_instance || !sync->take_instance){
+        api->log(c,"COOP numbered votes require instance support");
+        return 0;
+    }
+    std::string_view text;
+    if(mis::Block{c,items}.get("id",text) && !text.empty()){
+        uint64_t id{};
+        auto end=text.data()+text.size();
+        auto result=std::from_chars(text.data(),end,id);
+        if(result.ec==std::errc{} && result.ptr==end && id!=0)return id;
+    }
+    api->log(c,"COOP expected one positive decimal occurrence id");
+    return 0;
+}
+void begin_instance(mis_call* c){
+    auto id=occurrence(c);
+    if(id && !sync->arm_instance(c,id))api->log(c,"COOP busy");
+}
+void confirm_instance(mis_call* c){
+    auto id=occurrence(c);
+    if(id && sync->take_instance(c,id))sync->play(c);
+}
+void cancel_instance(mis_call* c){
+    auto id=occurrence(c);
+    if(id && sync->take_instance(c,id))api->log(c,"COOP discarded");
+}
 void deliver(mis_call* c){sync->play(c);}
 }
 extern "C" __declspec(dllexport) void mis_sync_v1(const mis_host* h,const mis_sync_v1_api* s){
-    if(h!=api || !s || s->size<sizeof(*s))return;
+    if(!api || h!=api || !s || s->size<offsetof(mis_sync_v1_api,arm_instance))return;
     sync=s;
     const mis_word a{"coop_grant","planet","target:string amount:string minimum:int effect:block","Pay eligible planet"};
     const mis_word b{"mis_each_landmark","planet","effect:block","Visit star and capitals"};
     const mis_word d{"coop_ballot","planet","on_finished:block","Open vote"};
     const mis_word e{"coop_count","planet","","Count once"};
     const mis_word f{"coop_cancel","planet","","Discard vote"};
+    const mis_word open{"coop_ballot_instance","planet","id:string on_finished:block","Open a numbered vote"};
+    const mis_word count{"coop_count_instance","planet","id:string","Count this vote once"};
+    const mis_word discard{"coop_cancel_instance","planet","id:string","Discard this vote"};
     s->effect(&a,award,deliver);
     s->effect(&b,landmarks,deliver);
     s->effect(&d,ballot,begin);
     s->effect(&e,nullptr,confirm);
     s->effect(&f,nullptr,cancel);
+    s->effect(&open,ballot,begin_instance);
+    s->effect(&count,nullptr,confirm_instance);
+    s->effect(&discard,nullptr,cancel_instance);
 }

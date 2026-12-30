@@ -21,8 +21,8 @@ int main(){
     assert(!test({a,bad}));
     bad=b;bad.second["mis/event_media/A.txt"]="# shadow";
     assert(!test({a,bad}));
-    bad=b;bad.second["mis/event_media/b.txt"]="broken";
-    assert(!test({a,bad}));
+    bad=b;bad.second["mis/event_media/b.txt"]="broken\nGFX_rain = \"mis/event_videos/b.mjf\"";
+    assert(test({a,bad}));
     assert(out.size()==4);
     assert(test({b,a})&&out.size()==4);
     assert(test({a})&&out.size()==2&&!out.contains("mis/event_videos/b.mjf"));

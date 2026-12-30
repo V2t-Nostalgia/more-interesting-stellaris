@@ -45,4 +45,4 @@ python -B demos/galaxyinternet/playset/standalone.py content demos/galaxyinterne
 python -B -X utf8 demos/galaxyinternet/playset/standalone.py reader ASSETS FONT main.zip
 ```
 
-主站输出分为 documents/mod 里的普通 Mod 和 game 里的安装方组件。安装方提供可信文本插件、页面服务和运行环境。backend.py 原样随安装件配送，只有世界进入和退出时的生命周期，不枚举客站、不接收作者程序。主站构建不读取客站，不生成联合清单。旧联合目录包与此模式占用同一组入口，切换时请停用旧目录包。
+主站输出分为 documents/mod 里的普通 Mod 和 game 里的安装方组件。安装方提供可信文本插件、页面服务和运行环境。沿用 01-MIS 基础包的 game/mis/plugins/posttext.dll 和同目录的 posttext.dll.words，词表行为 `world_effect mis_refresh_text country|channel:string`。reader 不再往主站包写入第二份词表。backend.py 原样随安装件配送，只有世界进入和退出时的生命周期，不枚举客站、不接收作者程序。主站构建不读取客站，不生成联合清单。旧联合目录包与此模式占用同一组入口，切换时请停用旧目录包。
